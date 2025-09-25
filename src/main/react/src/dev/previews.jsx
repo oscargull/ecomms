@@ -6,6 +6,7 @@ import Backdrop from "../components/Backdrop.jsx";
 import Modal from "../components/Modal.jsx";
 import App from "../App.jsx";
 import LoginForm from "../components/LoginForm.jsx";
+import Home from "../pages/Home.jsx";
 
 const ComponentPreviews = () => {
     return (
@@ -30,6 +31,9 @@ const ComponentPreviews = () => {
             </ComponentPreview>
             <ComponentPreview path="/LoginForm">
                 <LoginForm/>
+            </ComponentPreview>
+            <ComponentPreview path="/Home">
+                <Home/>
             </ComponentPreview>
         </Previews>
     )

@@ -78,6 +78,9 @@ public class AuthService {
         }catch (BadCredentialsException bcex){
             System.out.println("Auth error"  + bcex.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Error: invalid password");
+        }catch (UsernameNotFoundException ufex){
+            System.out.println("Auth error"  + ufex.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Error: username not found");
         }
        //return ResponseEntity.notFound().build();
     }

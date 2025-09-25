@@ -1,0 +1,40 @@
+
+.main-container {
+    background-size: cover;
+    background-position: center;
+    /*top: 0;*/
+    /*left: 0;*/
+    width: 100vw;
+    height: 100vh;
+}
+
+.navbar{
+    position: fixed;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    z-index: 1000;
+}
+
+.home-page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.main-container {
+    flex: 1;
+    position: relative;
+}
+
+#map-container {
+    height: 100%;
+    width: 100%;
+    background: #e0e0e0; /* Visible when loading */
+}
+
+.leaflet-container {
+    background: transparent !important;
+}
+
+

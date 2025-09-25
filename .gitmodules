@@ -1,0 +1,3 @@
+[submodule "lib/mapgenerator"]
+	path = lib/mapgenerator
+	url = https://github.com/probabletrain/mapgenerator

@@ -76,6 +76,10 @@ public class SecurityConfig {
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/about", "/login","/api/login", "/search", "/account", "/index.html",
+                                //temporary ones:
+                                "/home",
+                                "/productos",
+
                                 "/static/**",
                                 "/assets/**",
                                 "/*.js",
