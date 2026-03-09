@@ -1,0 +1,151 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.env
+/.env
+
+# STS 
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# React 
+src/main/react/logs
+src/main/react/*.log
+src/main/react/npm-debug.log*
+src/main/react/yarn-debug.log*
+src/main/react/yarn-error.log*
+src/main/react/pnpm-debug.log*
+src/main/react/lerna-debug.log*
+
+**/node_modules/
+
+# React build 
+src/main/react/dist
+src/main/react/dist-ssr
+src/main/react/build
+build/
+dist/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# React/Vite 
+src/main/react/.vite
+src/main/react/.cache
+.cache/
+.vite/
+
+src/main/react/*.local
+
+# IntelliJ IDEA 
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+# NetBeans 
+/nbproject/private/
+/nbbuild/
+/nbdist/
+/.nb-gradle/
+
+# VS Code 
+.vscode/
+
+# Eclipse 
+.classpath
+.project
+.settings/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.loadpath
+.recommenders
+
+# Windows 
+*.lnk
+*.url
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# hyperlinks 
+/Agent*
+/agent*
+
+
+# macOS 
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# Linux 
+*~
+.directory
+.Trash-*
+
+# Firebase Service Account (credenciales sensibles)
+**/firebase-service-account.json
+src/main/resources/firebase-service-account.json
+
+# Logs 
+*.log
+logs/
+*.log.*
+
+# Package Files 
+*.jar
+!**/src/main/**/*.jar
+!**/src/test/**/*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Compiled class files 
+*.class
+
+# Coverage reports 
+*.lcov
+.nyc_output
+coverage/
+*.coverage
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Temporary files 
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Agents
+.claude
+.docs
+.plans

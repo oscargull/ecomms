@@ -1,0 +1,98 @@
+services:
+
+  #app:
+  #  build: .
+  #  ports:
+  #    - "8080:8080"
+  #  env_file:
+  #    .env  # stores passwords
+  #  environment:
+  #    SPRING_PROFILES_ACTIVE: docker  # uses application-docker.properties
+  #    SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/amazin_db
+  #    SPRING_DATASOURCE_USERNAME: admin
+  #    SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+  #  depends_on:
+  #     db:
+  #       condition: service_healthy
+  #     n8n:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+
+  db:
+    image: postgres:18
+    container_name: db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: amazin_db
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+#  mariadb:
+#    image: mariadb:latest
+#    ports:
+#      - "3307:3306"  # mapping container's mariadb port to local 3307
+#    environment:
+#      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+#      MYSQL_DATABASE: amazin_db
+#      MYSQL_USER: admin
+#      MYSQL_PASSWORD: ${DB_PASSWORD}
+#    healthcheck: # TODO mariadb healtcheck
+#      test: ["CMD-SHELL", "mariadb ping -u root -p$${MYSQL_ROOT_PASSWORD}"]
+#      interval: 5s
+#      timeout: 5s
+#      retries: 3
+#      start_period: 10s
+#    volumes:
+#      - db_data:/var/lib/mysql
+#      - ./db_init.sql:/docker-entrypoint-initdb.d/1.sql   # optional db init file
+
+  n8n:
+    image: n8nio/n8n
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=Europe/Madrid
+      - TZ=Europe/Madrid
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+        #restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+      #  restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./redis.conf:/usr/local/etc/redis/redis.conf
+      - redis_data:/data
+    command: /bin/sh -c "redis-server --requirepass $$REDIS_PASSWORD"   
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "$${REDIS_PASSWORD}", "--no-auth-warning", "ping"]
+      #test: ["CMD", "redis-cli", "-h", "localhost", "-p", "6379", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5s
+
+
+volumes:
+  db_data:
+  n8n_data:
+  redis_data:
