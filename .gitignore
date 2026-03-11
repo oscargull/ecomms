@@ -149,3 +149,5 @@ coverage/
 .claude
 .docs
 .plans
+
+.deprecated/
