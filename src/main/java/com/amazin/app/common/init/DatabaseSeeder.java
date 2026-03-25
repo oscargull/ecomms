@@ -7,6 +7,7 @@ import com.amazin.app.usuario.model.UsuarioEntity;
 import com.amazin.app.usuario.repository.RoleRepository;
 import com.amazin.app.usuario.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -18,6 +19,9 @@ import java.util.Set;
 
 @Component
 public class DatabaseSeeder implements CommandLineRunner {
+
+	@Value("${ADMIN_PASSWORD}")
+	private String adminPassword;
 
 	private final RoleRepository roleRepository;
 	private final UserRepository userRepository;
@@ -69,10 +73,10 @@ public class DatabaseSeeder implements CommandLineRunner {
 			return;
 		}
 
-		String adminPassword = System.getProperty("ADMIN_PASSWORD");
-		if (adminPassword == null || adminPassword.isBlank()) {
-			adminPassword = System.getenv("ADMIN_PASSWORD");
-		}
+		// String adminPassword = System.getProperty("ADMIN_PASSWORD");
+		// if (adminPassword == null || adminPassword.isBlank()) {
+		// adminPassword = System.getenv("ADMIN_PASSWORD");
+		// }
 
 		if (adminPassword == null || adminPassword.isBlank()) {
 			System.err.println("WARNING: ADMIN_PASSWORD not set. Admin user will not be created.");

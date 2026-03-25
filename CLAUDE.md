@@ -5,7 +5,7 @@
 ## Vault Entry Point
 
 **Obsidian MCP** look for AMAZIN.md via the MCP
-**Filepath:** ~/Documents/Obsidian/main/AMAZIN.md
+**Filepath:** ~/Documents/Obsidian/main/Amazin/AMAZIN.md
 
 ## Context Rules
 - **Project ID:** `amazin` (use in all tags)

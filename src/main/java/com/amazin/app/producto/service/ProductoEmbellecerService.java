@@ -25,7 +25,7 @@ public class ProductoEmbellecerService {
     
     private static final Logger logger = LoggerFactory.getLogger(ProductoEmbellecerService.class);
 
-    @Value("${embedding.service.url}")
+    @Value("${embedding.service.url:http://localhost:8002}")
     private String beautifyServiceUrl;
 
    // @Value("${app.features.data-beautifying.enabled:true}")

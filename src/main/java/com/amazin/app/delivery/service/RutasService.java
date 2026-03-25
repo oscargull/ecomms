@@ -58,7 +58,7 @@ public class RutasService {
     @Value("${app.routing.osrm-url:https://router.project-osrm.org/route/v1/driving}")
     private String osrmBaseUrl;
 
-    @Value("${app.routing.router-api-url}")
+    @Value("${app.routing.router-api-url:http://localhost:5000}")
     private String routerApiUrl;
 
     public RutaDTO calcularRutaOptima(Long compraId) {

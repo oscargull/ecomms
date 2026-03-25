@@ -20,7 +20,7 @@ public class AiUtilsConfig {
 
     private final ServiceConfigRepository serviceConfigRepository;
 
-    @Value("${embedding.service.url}")
+    @Value("${embedding.service.url:http://localhost:8002}")
     private String embeddingServiceUrl;
 
     public ServiceConfigEntity obtenerOCrear() {
