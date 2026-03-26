@@ -37,4 +37,4 @@ import { CommonModule } from '@angular/common';
     }
   `]
 })
-export class HomePage { }
+export class WelcomePage { }

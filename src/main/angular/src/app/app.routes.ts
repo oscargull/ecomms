@@ -8,7 +8,7 @@ import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 
 // Pages
-import { HomePage } from './features/home/home.page';
+import { WelcomePage } from './features/welcome/welcome.page';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { BrowseComponent } from './features/marketplace/browse/browse.component';
@@ -24,6 +24,7 @@ import { CustomersComponent } from './features/store/customers/customers.compone
 import { AnalyticsComponent } from './features/store/analytics/analytics.component';
 import { AdminDashboardComponent } from './features/admin/dashboard/dashboard.component';
 import { StatsPageComponent } from './features/public-stats/stats-page/stats-page.component';
+import { MainMapComponent } from './features/map/components/main-map/main-map.component';
 
 export const routes: Routes = [
   // Public routes (guest layout)
@@ -31,10 +32,11 @@ export const routes: Routes = [
     path: '',
     component: GuestLayoutComponent,
     children: [
-      { path: '', component: HomePage },
+      { path: '', component: WelcomePage },
       { path: 'browse', component: BrowseComponent },
-      { path: 'product/:id', component: ProductDetailComponent },
+      // { path: 'product/:id', component: ProductDetailComponent },
       { path: 'stats', component: StatsPageComponent },
+      { path: 'map', component: MainMapComponent },
     ]
   },
 
