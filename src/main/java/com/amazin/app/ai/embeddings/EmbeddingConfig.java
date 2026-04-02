@@ -19,7 +19,8 @@ import org.springframework.context.annotation.Primary;
  * <p>
  * Dependencies:
  * <ul>
- *   <li>{@link com.amazin.app.config.AiConfig} - Provides OpenAiApi and OllamaApi beans</li>
+ * <li>{@link com.amazin.app.config.AiConfig} - Provides OpenAiApi and OllamaApi
+ * beans</li>
  * </ul>
  */
 @Configuration
@@ -38,7 +39,7 @@ public class EmbeddingConfig {
 	 */
 	@Bean
 	@Primary
-	public EmbeddingModel openAiEmbeddingModel(OpenAiApi openAiApi) {
+	public EmbeddingModel customOpenAiEmbeddingModel(OpenAiApi openAiApi) {
 		return new OpenAiEmbeddingModel(openAiApi);
 	}
 
@@ -50,7 +51,7 @@ public class EmbeddingConfig {
 	 * @return configured OllamaEmbeddingModel
 	 */
 	@Bean
-	public EmbeddingModel ollamaEmbeddingModel(OllamaApi ollamaApi) {
+	public EmbeddingModel customOllamaEmbeddingModel(OllamaApi ollamaApi) {
 		OllamaEmbeddingOptions options = OllamaEmbeddingOptions.builder()
 				.model(ollamaEmbeddingModel)
 				.keepAlive("5m")

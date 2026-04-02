@@ -1,0 +1,20 @@
+{
+  "routes": {
+    "/": {},
+    "/admin": {},
+    "/analytics": {},
+    "/browse": {},
+    "/cart": {},
+    "/checkout": {},
+    "/customers": {},
+    "/favorites": {},
+    "/inventory": {},
+    "/login": {},
+    "/map": {},
+    "/my-store": {},
+    "/orders": {},
+    "/orders-incoming": {},
+    "/register": {},
+    "/stats": {}
+  }
+}

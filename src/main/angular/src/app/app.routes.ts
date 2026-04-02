@@ -24,7 +24,7 @@ import { CustomersComponent } from './features/store/customers/customers.compone
 import { AnalyticsComponent } from './features/store/analytics/analytics.component';
 import { AdminDashboardComponent } from './features/admin/dashboard/dashboard.component';
 import { StatsPageComponent } from './features/public-stats/stats-page/stats-page.component';
-import { MainMapComponent } from './features/map/components/main-map/main-map.component';
+import { MainMapComponent } from './features/map/components/main-map.component';
 
 export const routes: Routes = [
   // Public routes (guest layout)

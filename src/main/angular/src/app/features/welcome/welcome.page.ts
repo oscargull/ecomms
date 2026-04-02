@@ -1,40 +1,83 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { Meta, Title } from '@angular/platform-browser';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { Subject, takeUntil } from 'rxjs';
+import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-toggle.component';
 
 /**
- * Public landing/home page
+ * Public landing/home page with i18n support
  */
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, TranslocoModule, LangToggleComponent],
   template: `
-    <div class="home-page">
-      <section class="hero">
-        <h1>Welcome to Amazin</h1>
-        <p>Buy and sell from your local community</p>
-      </section>
-      <section class="featured">
-        <!-- Featured stores/products -->
-      </section>
-    </div>
+    <ng-container *transloco="let t">
+      <div class="min-h-screen bg-gray-50">
+        <section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
+          <!-- Language toggle -->
+          <div class="absolute right-4 top-4">
+            <app-lang-toggle />
+          </div>
+
+          <h1 class="text-4xl font-bold tracking-tight text-white sm:text-6xl">
+            {{ t('welcome.title') }}
+          </h1>
+          <p class="mx-auto mt-6 max-w-lg text-xl text-slate-300">
+            {{ t('welcome.subtitle') }}
+          </p>
+          <button routerLink="/browse" class="mt-8 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            {{ t('welcome.cta') }}
+          </button>
+        </section>
+
+        <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <!-- Featured content -->
+        </section>
+      </div>
+    </ng-container>
   `,
-  styles: [`
-    .hero {
-      text-align: center;
-      padding: 60px 20px;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-      color: white;
-      border-radius: 12px;
-      margin-bottom: 40px;
-    }
-    .hero h1 {
-      font-size: 48px;
-      margin: 0 0 16px;
-    }
-    .featured {
-      padding: 20px 0;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WelcomePage { }
+export class WelcomePage implements OnInit, OnDestroy {
+  private readonly destroy$ = new Subject<void>();
+
+  constructor(
+    private readonly meta: Meta,
+    private readonly title: Title,
+    private readonly translocoService: TranslocoService
+  ) {}
+
+  ngOnInit(): void {
+    // Set initial meta tags based on current language
+    this.updateMetaTags();
+
+    // Update meta tags when language changes
+    this.translocoService.langChanges$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.updateMetaTags();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private updateMetaTags(): void {
+    const lang = this.translocoService.getActiveLang();
+    const title = lang === 'es'
+      ? 'Amazin - Compra y Vende Localmente | Mercado Comunitario'
+      : 'Amazin - Buy & Sell Locally | Community Marketplace';
+    const description = lang === 'es'
+      ? 'Descubre ofertas locales y conecta con tu comunidad'
+      : 'Discover local deals and connect with your community marketplace';
+
+    this.title.setTitle(title);
+    this.meta.updateTag({ name: 'description', content: description });
+    this.meta.updateTag({ property: 'og:image', content: '/assets/og-home.jpg' });
+  }
+}
