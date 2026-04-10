@@ -21,7 +21,7 @@ import { TranslocoService } from '@jsverse/transloco';
       <mat-button-toggle value="es">ES</mat-button-toggle>
     </mat-button-toggle-group>
   `,
-  styles: [/*css*/ `
+  styles: [/*css*/`
     :host {
       display: inline-block;
     }

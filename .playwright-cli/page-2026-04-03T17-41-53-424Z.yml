@@ -1,0 +1,177 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e4]:
+      - link "og@portfolio:~$ _" [ref=e5] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e7]: og@portfolio:~$
+        - generic [ref=e8]: _
+      - navigation [ref=e9]:
+        - link "~/ home" [ref=e10] [cursor=pointer]:
+          - /url: "#hero"
+        - link "~/ writing" [ref=e11] [cursor=pointer]:
+          - /url: "#writing"
+        - link "~/ projects" [ref=e12] [cursor=pointer]:
+          - /url: "#projects"
+        - link "~/ about" [ref=e13] [cursor=pointer]:
+          - /url: "#about"
+        - link "~/ contact" [ref=e14] [cursor=pointer]:
+          - /url: "#contact"
+  - main [ref=e15]:
+    - generic [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - text: ripped by
+          - link "@thecodepost" [ref=e20] [cursor=pointer]:
+            - /url: https://www.twitter.com/thecodepost
+            - strong [ref=e21]: "@thecodepost"
+          - text: .
+          - text: Press "Space" to jump your Dino and start the game.
+        - table [ref=e26]:
+          - rowgroup [ref=e27]:
+            - row "X Post Button" [ref=e28]:
+              - cell
+              - cell [ref=e29]:
+                - iframe [ref=e30]:
+                  - generic [ref=f2e3]:
+                    - strong [ref=f2e4]: developers.google.com
+                    - text: refused to connect.
+              - cell "X Post Button" [ref=e31]:
+                - iframe [ref=e32]:
+                  - link "Post" [ref=f4e4] [cursor=pointer]:
+                    - /url: https://twitter.com/intent/tweet?hashtags=trexgame&original_referer=http%3A%2F%2Flocalhost%3A4321%2F&ref_src=twsrc%5Etfw%7Ctwcamp%5Ebuttonembed%7Ctwterm%5Eshare%7Ctwgr%5E&text=Cool%20Hidden%20T-Rex%20game&url=http%3A%2F%2Fapps.thecodepost.org%2Ftrex%2Ftrex.html&via=thecodepost
+                    - generic [ref=f4e6]: Post
+      - generic [ref=e33]:
+        - generic [ref=e34]: $ whoami
+        - heading "og is a developer & designer" [level=1] [ref=e35]
+        - paragraph [ref=e36]: Software engineering, design, and the space between.
+        - link "$ ./read_latest.sh â†’" [ref=e37] [cursor=pointer]:
+          - /url: "#writing"
+          - text: $ ./read_latest.sh
+          - generic [ref=e38]: â†’
+    - generic [ref=e40]:
+      - generic [ref=e41]:
+        - heading /* ---- WRITING ---- */ [level=2] [ref=e42]
+        - generic [ref=e43]:
+          - button "*.md" [ref=e44]
+          - button "engineering/" [ref=e45]
+          - button "design/" [ref=e46]
+          - button "thoughts/" [ref=e47]
+      - generic [ref=e48]:
+        - article [ref=e49]:
+          - generic [ref=e50]:
+            - generic [ref=e51]: "[ Engineering ]"
+            - generic [ref=e52]: "[ Astro ]"
+          - heading "Building a Developer Portfolio with Astro" [level=3] [ref=e53]
+          - paragraph [ref=e54]: How I created this portfolio using Astro and Tailwind CSS.
+          - paragraph [ref=e55]: 2026-03-18
+        - article [ref=e56]:
+          - generic [ref=e57]:
+            - generic [ref=e58]: "[ Design ]"
+            - generic [ref=e59]: "[ Thoughts ]"
+          - heading "Design Systems at Scale" [level=3] [ref=e60]
+          - paragraph [ref=e61]: Lessons learned from building design systems for multiple products.
+          - paragraph [ref=e62]: 2026-03-15
+        - article [ref=e63]:
+          - generic [ref=e64]:
+            - generic [ref=e65]: "[ Design ]"
+            - generic [ref=e66]: "[ CSS ]"
+          - heading "The Art of Dark Mode" [level=3] [ref=e67]
+          - paragraph [ref=e68]: Creating comfortable dark themes that are actually usable.
+          - paragraph [ref=e69]: 2026-03-10
+    - generic [ref=e71]:
+      - heading /* ---- PROJECTS ---- */ [level=2] [ref=e73]
+      - generic [ref=e74]:
+        - article [ref=e75]:
+          - generic [ref=e76]:
+            - generic [ref=e77]: "[ Astro ]"
+            - generic [ref=e78]: "[ Tailwind ]"
+            - generic [ref=e79]: "[ TypeScript ]"
+          - heading "Portfolio" [level=3] [ref=e80]
+          - paragraph [ref=e81]: This website - built with Astro & Tailwind
+          - link "$ ./live.sh --open" [ref=e82] [cursor=pointer]:
+            - /url: "#"
+        - article [ref=e83]:
+          - generic [ref=e84]:
+            - generic [ref=e85]: "[ Rust ]"
+            - generic [ref=e86]: "[ CLI ]"
+          - heading "CLI Tools" [level=3] [ref=e87]
+          - paragraph [ref=e88]: Collection of useful command-line utilities
+          - link "$ ./live.sh --open" [ref=e89] [cursor=pointer]:
+            - /url: "#"
+        - article [ref=e90]:
+          - generic [ref=e91]:
+            - generic [ref=e92]: "[ React ]"
+            - generic [ref=e93]: "[ Figma ]"
+            - generic [ref=e94]: "[ Storybook ]"
+          - heading "Design System" [level=3] [ref=e95]
+          - paragraph [ref=e96]: Reusable component library for web projects
+    - generic [ref=e98]:
+      - heading /* ---- ABOUT ---- */ [level=2] [ref=e100]
+      - generic [ref=e101]:
+        - generic [ref=e102]:
+          - paragraph [ref=e103]: Hello, I'm og! I'm a developer and designer based on the internet. I build things that live on the web, focusing on clean interfaces and thoughtful interactions.
+          - paragraph [ref=e104]: Currently exploring the intersection of design and engineering, with a particular interest in static sites, developer tools, and design systems.
+        - generic [ref=e105]:
+          - heading "// dependencies" [level=3] [ref=e106]
+          - generic [ref=e107]:
+            - generic [ref=e108]: "\"TypeScript\""
+            - generic [ref=e109]: "\"Astro\""
+            - generic [ref=e110]: "\"React\""
+            - generic [ref=e111]: "\"Tailwind\""
+            - generic [ref=e112]: "\"Node.js\""
+            - generic [ref=e113]: "\"Rust\""
+            - generic [ref=e114]: "\"Figma\""
+            - generic [ref=e115]: "\"Git\""
+    - generic [ref=e117]:
+      - heading /* ---- CONTACT ---- */ [level=2] [ref=e119]
+      - generic [ref=e120]:
+        - paragraph [ref=e122]: Interested in working together or just want to chat? Feel free to reach out.
+        - generic [ref=e123]:
+          - heading "// connect" [level=3] [ref=e124]
+          - link "~/email hello@example.com" [ref=e125] [cursor=pointer]:
+            - /url: mailto:hello@example.com
+          - link "~/github" [ref=e126] [cursor=pointer]:
+            - /url: https://github.com
+  - contentinfo [ref=e127]:
+    - generic [ref=e130]:
+      - generic [ref=e131]:
+        - generic [ref=e132]:
+          - generic [ref=e133]: "â—\x8f"
+          - generic [ref=e134]: online
+        - generic [ref=e135]: "last_boot: 2026-03-18"
+      - generic [ref=e136]:
+        - generic [ref=e137]: "scroll: 0%"
+        - generic [ref=e138]: "mode: dark"
+    - generic [ref=e140]:
+      - generic [ref=e141]:
+        - generic [ref=e142]:
+          - generic [ref=e145]: og@portfolio
+          - paragraph [ref=e146]: ~/Developer & Designer
+        - generic [ref=e147]:
+          - link "github" [ref=e148] [cursor=pointer]:
+            - /url: https://github.com
+            - text: ~/github
+          - link "figma" [ref=e149] [cursor=pointer]:
+            - /url: https://figma.com
+            - text: ~/figma
+          - link "discord" [ref=e150] [cursor=pointer]:
+            - /url: https://discord.com
+            - text: ~/discord
+      - paragraph [ref=e152]: /* Â© 2026. Compiled with Astro + Tailwind */
+  - generic [ref=e155]:
+    - button "Menu" [ref=e156]:
+      - img [ref=e158]
+      - generic: Menu
+    - button "Inspect" [ref=e162]:
+      - img [ref=e164]
+      - generic: Inspect
+    - button "Audit" [ref=e166]:
+      - generic [ref=e167]:
+        - img [ref=e168]
+        - img [ref=e171]
+      - generic: Audit
+    - button "Settings" [ref=e174]:
+      - img [ref=e176]
+      - generic: Settings
+  - iframe [ref=e179]:
+    

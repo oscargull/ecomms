@@ -1,9 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-/**
- * Reusable button component with variants
- */
+
+//Reusable button component
 @Component({
   selector: 'app-button',
   standalone: true,

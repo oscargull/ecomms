@@ -4,16 +4,15 @@ import { RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
+import { ButtonComponent } from '../../shared/components/ui/button/button.component';
 import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-toggle.component';
 
-/**
- * Public landing/home page with i18n support
- */
+//Public landing/home page with i18n support
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslocoModule, LangToggleComponent],
-  template: `
+  template: /*html*/`
     <ng-container *transloco="let t">
       <div class="min-h-screen bg-gray-50">
         <section class="relative overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 px-4 py-16 text-center sm:px-6 sm:py-24 lg:px-8">
@@ -28,6 +27,10 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
           <p class="mx-auto mt-6 max-w-lg text-xl text-slate-300">
             {{ t('welcome.subtitle') }}
           </p>
+
+          <ButtonComponent routerLink="/browse" class="mt-8 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+            {{ t('welcome.cta') }}
+          </ButtonComponent>
           <button routerLink="/browse" class="mt-8 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
             {{ t('welcome.cta') }}
           </button>
@@ -41,6 +44,7 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
+
 export class WelcomePage implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
@@ -48,7 +52,7 @@ export class WelcomePage implements OnInit, OnDestroy {
     private readonly meta: Meta,
     private readonly title: Title,
     private readonly translocoService: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Set initial meta tags based on current language
