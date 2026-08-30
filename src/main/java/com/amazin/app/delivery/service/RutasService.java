@@ -1,18 +1,18 @@
 package com.amazin.app.delivery.service;
 
-import com.amazin.app.delivery.dto.RutaDTO;
-import com.amazin.app.delivery.dto.RutaWaypointDTO;
-import com.amazin.app.delivery.dto.RankRutasRequestDTO;
-import com.amazin.app.delivery.dto.RankRutasResponseDTO;
-import com.amazin.app.delivery.dto.RankedRutaDTO;
+import com.amazin.app.delivery.dto.RouteDTO;
+import com.amazin.app.delivery.dto.RouteWaypointDTO;
+import com.amazin.app.delivery.dto.RankRoutesRequestDTO;
+import com.amazin.app.delivery.dto.RankRoutesResponseDTO;
+import com.amazin.app.delivery.dto.RankedRouteDTO;
 import com.amazin.app.delivery.model.DeliveryRouteLogEntity;
 import com.amazin.app.delivery.repository.DeliveryRouteLogRepository;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
-import com.amazin.app.transaccion.compra.repository.CompraRepository;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
+import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -43,14 +43,14 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class RutasService {
+public class RoutesService {
 
     private static final double MAX_CITY_DISTANCE_KM = 10.0;
     private static final double MIN_SIM_SECONDS = 20.0;
     private static final double MAX_SIM_SECONDS = 60.0;
 
-    private final CompraRepository compraRepository;
-    private final CompraItemRepository compraItemRepository;
+    private final PurchaseRepository purchaseRepository;
+    private final PurchaseItemRepository purchaseItemRepository;
     private final DeliveryRouteLogRepository deliveryRouteLogRepository;
     private final ObjectMapper objectMapper;
     private final RestTemplate restTemplate = new RestTemplate();
@@ -61,110 +61,110 @@ public class RutasService {
     @Value("${app.routing.router-api-url:http://localhost:5000}")
     private String routerApiUrl;
 
-    public RutaDTO calcularRutaOptima(Long compraId) {
-        CompraEntity compra = compraRepository.findById(compraId)
-                .orElseThrow(() -> new IllegalArgumentException("Compra no encontrada: " + compraId));
+    public RouteDTO calculateOptimalRoute(Long purchaseId) {
+        PurchaseEntity purchase = purchaseRepository.findById(purchaseId)
+                .orElseThrow(() -> new IllegalArgumentException("Purchase no encontrada: " + purchaseId));
 
-        List<CompraItemEntity> compraItems = compraItemRepository.findByCompra_CompraId(compraId);
-        if (CollectionUtils.isEmpty(compraItems)) {
-            throw new IllegalStateException("No existen items asociados a la compra " + compraId);
+        List<PurchaseItemEntity> purchaseItems = purchaseItemRepository.findByPurchase_PurchaseId(purchaseId);
+        if (CollectionUtils.isEmpty(purchaseItems)) {
+            throw new IllegalStateException("No existen items asociados a la purchase " + purchaseId);
         }
 
-        LocalizacionEntity clienteLocation = Optional.ofNullable(compra.getCliente())
-                .map(c -> c.getLocalizacion())
-                .orElseThrow(() -> new IllegalStateException("El cliente no tiene localización registrada"));
+        LocationEntity customerLocation = Optional.ofNullable(purchase.getCustomer())
+                .map(c -> c.getLocation())
+                .orElseThrow(() -> new IllegalStateException("El customer no tiene localización registrada"));
 
-        Coordinate clienteCoordinate = toCoordinate(clienteLocation, "cliente");
+        Coordinate customerCoordinate = toCoordinate(customerLocation, "customer");
 
-        List<StoreWaypoint> storeWaypoints = aggregateStoreWaypoints(compraItems);
+        List<StoreWaypoint> storeWaypoints = aggregateStoreWaypoints(purchaseItems);
         if (storeWaypoints.isEmpty()) {
-            throw new IllegalStateException("No hay tiendas con ubicación válida para la compra " + compraId);
+            throw new IllegalStateException("No hay stores con location válida para la purchase " + purchaseId);
         }
 
-        // Intentar primero obtener ruta de AmazinRouter (votada por las tiendas)
+        // Intentar primero get route de AmazinRouter (votada por las stores)
         try {
-            log.info("🚛 [DeliveryRoute] Intentando obtener ruta de AmazinRouter para compra {}", compraId);
-            RankRutasResponseDTO rankedRoutes = getRankedRoutes(compraId, 1);
+            log.info("🚛 [DeliveryRoute] Intentando get route de AmazinRouter para purchase {}", purchaseId);
+            RankRoutesResponseDTO rankedRoutes = getRankedRoutes(purchaseId, 1);
             
-            if (rankedRoutes != null && rankedRoutes.getRankedRutas() != null 
-                    && !rankedRoutes.getRankedRutas().isEmpty()) {
-                RankedRutaDTO selectedRoute = rankedRoutes.getRankedRutas().get(0);
-                log.info("🚛 [DeliveryRoute] ✓ Ruta de AmazinRouter obtenida - routeIndex: {}, efficiency: {}%", 
+            if (rankedRoutes != null && rankedRoutes.getRankedRoutes() != null 
+                    && !rankedRoutes.getRankedRoutes().isEmpty()) {
+                RankedRouteDTO selectedRoute = rankedRoutes.getRankedRoutes().get(0);
+                log.info("🚛 [DeliveryRoute] ✓ Route de AmazinRouter obtenida - routeIndex: {}, efficiency: {}%", 
                         selectedRoute.getRouteIndex(), selectedRoute.getEfficiencyPercentage());
                 
-                // Convertir RankedRutaDTO a RutaDTO
-                RutaDTO routeDTO = buildRouteDTOFromRankedRoute(compra, storeWaypoints, 
-                        clienteCoordinate, selectedRoute);
+                // Convertir RankedRouteDTO a RouteDTO
+                RouteDTO routeDTO = buildRouteDTOFromRankedRoute(purchase, storeWaypoints, 
+                        customerCoordinate, selectedRoute);
                 persistRouteLog(routeDTO, extractOrderedStoresFromRankedRoute(storeWaypoints, selectedRoute));
                 
-                log.info("🚛 [DeliveryRoute] ✓ Ruta generada desde AmazinRouter para compra {}", compraId);
+                log.info("🚛 [DeliveryRoute] ✓ Route generada desde AmazinRouter para purchase {}", purchaseId);
                 return routeDTO;
             }
         } catch (Exception e) {
-            log.warn("🚛 [DeliveryRoute] ⚠️ No se pudo obtener ruta de AmazinRouter para compra {}: {}. " +
-                    "Usando OSRM como fallback.", compraId, e.getMessage());
+            log.warn("🚛 [DeliveryRoute] ⚠️ No se pudo get route de AmazinRouter para purchase {}: {}. " +
+                    "Usando OSRM como fallback.", purchaseId, e.getMessage());
         }
 
-        // Fallback a OSRM si AmazinRouter no está disponible o falla
-        log.info("🚛 [DeliveryRoute] Usando OSRM como fallback para compra {}", compraId);
+        // Fallback a OSRM si AmazinRouter no está available o falla
+        log.info("🚛 [DeliveryRoute] Usando OSRM como fallback para purchase {}", purchaseId);
         List<StoreWaypoint> orderedStores = orderWaypoints(storeWaypoints);
 
         List<Coordinate> coordinates = new ArrayList<>();
         orderedStores.forEach(store -> coordinates.add(new Coordinate(store.lat(), store.lon())));
-        coordinates.add(clienteCoordinate); // final destination
+        coordinates.add(customerCoordinate); // final destination
 
         OsrmRouteResponse routeResponse = requestRouteFromOsrm(coordinates);
         OsrmRouteResponse.Route osrmRoute = routeResponse.firstRoute()
-                .orElseThrow(() -> new IllegalStateException("OSRM no devolvió una ruta válida"));
+                .orElseThrow(() -> new IllegalStateException("OSRM no devolvió una route válida"));
 
-        RutaDTO routeDTO = buildRouteDTO(compra, orderedStores, clienteCoordinate, osrmRoute);
+        RouteDTO routeDTO = buildRouteDTO(purchase, orderedStores, customerCoordinate, osrmRoute);
         persistRouteLog(routeDTO, orderedStores);
 
         return routeDTO;
     }
 
-    public Optional<RutaDTO> obtenerUltimaRuta(Long compraId) {
-        return deliveryRouteLogRepository.findTopByCompraIdOrderByCreatedAtDesc(compraId)
+    public Optional<RouteDTO> getLatestRoute(Long purchaseId) {
+        return deliveryRouteLogRepository.findTopByPurchaseIdOrderByCreatedAtDesc(purchaseId)
                 .flatMap(log -> deserializeRoute(log.getRoutePayloadJson()));
     }
 
-    public Optional<RutaDTO> findByRouteId(UUID routeId) {
+    public Optional<RouteDTO> findByRouteId(UUID routeId) {
         return deliveryRouteLogRepository.findByRouteId(routeId)
                 .flatMap(log -> deserializeRoute(log.getRoutePayloadJson()));
     }
 
 
     /**
-     * Obtiene rutas rankeadas por eficiencia desde el servicio de router externo.
-     * Genera alternativas de ruta basadas en los items de compra y las rankea.
+     * Obtiene routes rankeadas por eficiencia desde el service de router externo.
+     * Genera alternativas de route basadas en los items de purchase y las rankea.
      */
-    public RankRutasResponseDTO getRankedRoutes(Long compraId, Integer topK) {
-        CompraEntity compra = compraRepository.findById(compraId)
-                .orElseThrow(() -> new IllegalArgumentException("Compra no encontrada: " + compraId));
+    public RankRoutesResponseDTO getRankedRoutes(Long purchaseId, Integer topK) {
+        PurchaseEntity purchase = purchaseRepository.findById(purchaseId)
+                .orElseThrow(() -> new IllegalArgumentException("Purchase no encontrada: " + purchaseId));
 
-        List<CompraItemEntity> compraItems = compraItemRepository.findByCompra_CompraId(compraId);
-        if (CollectionUtils.isEmpty(compraItems)) {
-            throw new IllegalStateException("No existen items asociados a la compra " + compraId);
+        List<PurchaseItemEntity> purchaseItems = purchaseItemRepository.findByPurchase_PurchaseId(purchaseId);
+        if (CollectionUtils.isEmpty(purchaseItems)) {
+            throw new IllegalStateException("No existen items asociados a la purchase " + purchaseId);
         }
 
-        LocalizacionEntity clienteLocation = Optional.ofNullable(compra.getCliente())
-                .map(c -> c.getLocalizacion())
-                .orElseThrow(() -> new IllegalStateException("El cliente no tiene localización registrada"));
+        LocationEntity customerLocation = Optional.ofNullable(purchase.getCustomer())
+                .map(c -> c.getLocation())
+                .orElseThrow(() -> new IllegalStateException("El customer no tiene localización registrada"));
 
-        Coordinate clienteCoordinate = toCoordinate(clienteLocation, "cliente");
-        List<StoreWaypoint> storeWaypoints = aggregateStoreWaypoints(compraItems);
+        Coordinate customerCoordinate = toCoordinate(customerLocation, "customer");
+        List<StoreWaypoint> storeWaypoints = aggregateStoreWaypoints(purchaseItems);
         if (storeWaypoints.isEmpty()) {
-            throw new IllegalStateException("No hay tiendas con ubicación válida para la compra " + compraId);
+            throw new IllegalStateException("No hay stores con location válida para la purchase " + purchaseId);
         }
 
-        // generar alternativas de ruta (permutaciones de tiendas)
-        List<Map<String, Object>> routeAlternatives = generateRouteAlternatives(storeWaypoints, clienteCoordinate);
-        log.info("Generadas {} alternativas de ruta para compra {} (tiendas: {}, topK solicitado: {})", 
-                routeAlternatives.size(), compraId, storeWaypoints.size(), topK);
+        // generate alternativas de route (permutaciones de stores)
+        List<Map<String, Object>> routeAlternatives = generateRouteAlternatives(storeWaypoints, customerCoordinate);
+        log.info("Generadas {} alternativas de route para purchase {} (stores: {}, topK solicitado: {})", 
+                routeAlternatives.size(), purchaseId, storeWaypoints.size(), topK);
 
         // Preparar request para el router API
         int finalTopK = topK != null ? topK : 3;
-        RankRutasRequestDTO request = RankRutasRequestDTO.builder()
+        RankRoutesRequestDTO request = RankRoutesRequestDTO.builder()
                 .routeAlternatives(routeAlternatives)
                 .topK(finalTopK)
                 .build();
@@ -175,41 +175,41 @@ public class RutasService {
             String url = routerApiUrl + "/rank-routes";
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<RankRutasRequestDTO> entity = new HttpEntity<>(request, headers);
+            HttpEntity<RankRoutesRequestDTO> entity = new HttpEntity<>(request, headers);
 
-            ResponseEntity<RankRutasResponseDTO> response = restTemplate.exchange(
+            ResponseEntity<RankRoutesResponseDTO> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
                     entity,
-                    RankRutasResponseDTO.class
+                    RankRoutesResponseDTO.class
             );
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                RankRutasResponseDTO body = response.getBody();
-                int routesCount = body.getRankedRutas() != null ? body.getRankedRutas().size() : 0;
-                log.info("Rutas rankeadas obtenidas exitosamente para compra {}: {} rutas encontradas", compraId, routesCount);
+                RankRoutesResponseDTO body = response.getBody();
+                int routesCount = body.getRankedRoutes() != null ? body.getRankedRoutes().size() : 0;
+                log.info("Routes rankeadas retrieved successfully para purchase {}: {} routes encontradas", purchaseId, routesCount);
                 if (routesCount > 0) {
-                    log.debug("Primera ruta: routeIndex={}, efficiencyScore={}, efficiencyPercentage={}%", 
-                            body.getRankedRutas().get(0).getRouteIndex(),
-                            body.getRankedRutas().get(0).getEfficiencyScore(),
-                            body.getRankedRutas().get(0).getEfficiencyPercentage());
+                    log.debug("Primera route: routeIndex={}, efficiencyScore={}, efficiencyPercentage={}%", 
+                            body.getRankedRoutes().get(0).getRouteIndex(),
+                            body.getRankedRoutes().get(0).getEfficiencyScore(),
+                            body.getRankedRoutes().get(0).getEfficiencyPercentage());
                 }
                 return body;
             } else {
-                throw new IllegalStateException("El router API no devolvió una respuesta válida");
+                throw new IllegalStateException("El router API no devolvió una response válida");
             }
         } catch (Exception e) {
-            log.error("Error al llamar al router API para compra {}", compraId, e);
-            throw new IllegalStateException("Error al obtener rutas rankeadas: " + e.getMessage(), e);
+            log.error("Failed to llamar al router API para purchase {}", purchaseId, e);
+            throw new IllegalStateException("Failed to get routes rankeadas: " + e.getMessage(), e);
         }
     }
 
-    // genera alternativas de ruta basadas en permutaciones de tiendas
+    // genera alternativas de route basadas en permutaciones de stores
     // limita a máximo 5 permutaciones si hay muchas
     private List<Map<String, Object>> generateRouteAlternatives(List<StoreWaypoint> stores, Coordinate destination) {
         List<Map<String, Object>> alternatives = new ArrayList<>();
         
-        // generar permutaciones de tiendas
+        // generate permutaciones de stores
         List<List<StoreWaypoint>> permutations = generatePermutations(stores);
         
         // limitar a máximo 5 permutaciones si hay muchas
@@ -218,23 +218,23 @@ public class RutasService {
             Collections.shuffle(permutations);
         }
         
-        log.debug("Generando {} alternativas de ruta de {} permutaciones posibles (tiendas: {})", 
+        log.debug("Generando {} alternativas de route de {} permutaciones posibles (stores: {})", 
                 maxPermutations, permutations.size(), stores.size());
         
         for (int i = 0; i < maxPermutations; i++) {
             List<StoreWaypoint> perm = permutations.get(i);
             List<Map<String, Object>> waypoints = new ArrayList<>();
             
-            // agregar waypoints de tiendas en el orden de la permutación
+            // add waypoints de stores en el orden de la permutación
             for (StoreWaypoint store : perm) {
                 Map<String, Object> waypoint = new HashMap<>();
                 waypoint.put("lat", store.lat());
                 waypoint.put("lon", store.lon());
-                waypoint.put("name", store.nombre());
+                waypoint.put("name", store.name());
                 waypoints.add(waypoint);
             }
             
-            // agregar destino al final
+            // add destino al final
             Map<String, Object> destWaypoint = new HashMap<>();
             destWaypoint.put("lat", destination.lat());
             destWaypoint.put("lon", destination.lon());
@@ -243,7 +243,7 @@ public class RutasService {
             
             Map<String, Object> alternative = new HashMap<>();
             alternative.put("waypoints", waypoints);
-            alternative.put("name", "Ruta " + (i + 1));
+            alternative.put("name", "Route " + (i + 1));
             alternatives.add(alternative);
         }
         
@@ -251,7 +251,7 @@ public class RutasService {
     }
 
     /**
-     * Genera permutaciones de una lista de tiendas (solo para listas pequeñas)
+     * Genera permutaciones de una lista de stores (solo para listas pequeñas)
      */
     private List<List<StoreWaypoint>> generatePermutations(List<StoreWaypoint> stores) {
         List<List<StoreWaypoint>> result = new ArrayList<>();
@@ -284,7 +284,7 @@ public class RutasService {
         }
     }
 
-    public void actualizarRendimiento(UUID routeId, RutaDTO.RutaPerformance performance, String deviationsJson) {
+    public void updateRendimiento(UUID routeId, RouteDTO.RoutePerformance performance, String deviationsJson) {
         deliveryRouteLogRepository.findByRouteId(routeId).ifPresent(log -> {
             log.setActualDurationSeconds(performance.getActualDurationSeconds());
             log.setActualDistanceMeters(performance.getActualDistanceMeters());
@@ -295,11 +295,11 @@ public class RutasService {
         });
     }
 
-    private void persistRouteLog(RutaDTO routeDTO, List<StoreWaypoint> orderedStores) {
+    private void persistRouteLog(RouteDTO routeDTO, List<StoreWaypoint> orderedStores) {
         DeliveryRouteLogEntity logEntity = new DeliveryRouteLogEntity();
         logEntity.setRouteId(routeDTO.getRouteId());
-        logEntity.setCompraId(routeDTO.getCompraId());
-        logEntity.setClienteId(routeDTO.getClienteId());
+        logEntity.setPurchaseId(routeDTO.getPurchaseId());
+        logEntity.setCustomerId(routeDTO.getCustomerId());
         logEntity.setNumberOfStores(orderedStores.size());
         logEntity.setTotalDistanceMeters(routeDTO.getMetrics().getTotalDistanceMeters());
         logEntity.setTotalDurationSeconds(routeDTO.getMetrics().getTotalDurationSeconds());
@@ -311,10 +311,10 @@ public class RutasService {
         deliveryRouteLogRepository.save(logEntity);
     }
 
-    private RutaDTO buildRouteDTO(
-            CompraEntity compra,
+    private RouteDTO buildRouteDTO(
+            PurchaseEntity purchase,
             List<StoreWaypoint> orderedStores,
-            Coordinate clienteCoordinate,
+            Coordinate customerCoordinate,
             OsrmRouteResponse.Route osrmRoute) {
 
         UUID routeId = UUID.randomUUID();
@@ -331,19 +331,19 @@ public class RutasService {
                 .map(coord -> List.of(coord.get(1), coord.get(0))) // convert to [lat, lon]
                 .collect(Collectors.toList());
 
-        Long clienteId = compra.getCliente().getClienteId();
-        List<RutaWaypointDTO> waypointDTOs = buildWaypointDTOs(
+        Long customerId = purchase.getCustomer().getCustomerId();
+        List<RouteWaypointDTO> waypointDTOs = buildWaypointDTOs(
                 orderedStores,
                 legDistances,
                 legDurations,
-                clienteCoordinate,
-                clienteId);
+                customerCoordinate,
+                customerId);
 
         double totalDistance = osrmRoute.distance();
         double osrmDuration = osrmRoute.duration();
         double simulatedDuration = scaleDurationForDemo(totalDistance);
 
-        RutaDTO.RutaMetrics metrics = RutaDTO.RutaMetrics.builder()
+        RouteDTO.RouteMetrics metrics = RouteDTO.RouteMetrics.builder()
                 .totalDistanceMeters(totalDistance)
                 .totalDurationSeconds(osrmDuration)
                 .osrmDurationSeconds(osrmDuration)
@@ -353,13 +353,13 @@ public class RutasService {
                 .routeGeometry(geometry)
                 .build();
 
-        RutaDTO.RutaPerformance performance = RutaDTO.RutaPerformance.builder()
+        RouteDTO.RoutePerformance performance = RouteDTO.RoutePerformance.builder()
                 .build();
 
-        return RutaDTO.builder()
+        return RouteDTO.builder()
                 .routeId(routeId)
-                .compraId(compra.getCompraId())
-                .clienteId(compra.getCliente().getClienteId())
+                .purchaseId(purchase.getPurchaseId())
+                .customerId(purchase.getCustomer().getCustomerId())
                 .waypoints(waypointDTOs)
                 .metrics(metrics)
                 .performance(performance)
@@ -368,13 +368,13 @@ public class RutasService {
     }
 
     /**
-     * Construye un RutaDTO desde una ruta rankeada de AmazinRouter
+     * Construye un RouteDTO desde una route rankeada de AmazinRouter
      */
-    private RutaDTO buildRouteDTOFromRankedRoute(
-            CompraEntity compra,
+    private RouteDTO buildRouteDTOFromRankedRoute(
+            PurchaseEntity purchase,
             List<StoreWaypoint> storeWaypoints,
-            Coordinate clienteCoordinate,
-            RankedRutaDTO rankedRoute) {
+            Coordinate customerCoordinate,
+            RankedRouteDTO rankedRoute) {
 
         UUID routeId = UUID.randomUUID();
         LocalDateTime now = LocalDateTime.now();
@@ -392,17 +392,17 @@ public class RutasService {
                         .collect(Collectors.toList())
                 : new ArrayList<>();
 
-        // Extraer waypoints ordenados de la ruta rankeada
+        // Extract ordered waypoints from the ranked route
         List<StoreWaypoint> orderedStores = extractOrderedStoresFromRankedRoute(storeWaypoints, rankedRoute);
 
-        // Calcular distancias y duraciones de los legs
+        // Calculate distances and durations of the legs
         List<Double> legDistances = new ArrayList<>();
         List<Double> legDurations = new ArrayList<>();
         
         double totalDistanceMeters = rankedRoute.getDistanceKm() * 1000.0;
         double totalDurationSeconds = rankedRoute.getDurationMinutes() * 60.0;
         
-        // Distribuir distancia y duración entre los legs
+        // Distribute distance and duration among the legs
         int numLegs = orderedStores.size() + 1; // stores + destination
         double avgLegDistance = totalDistanceMeters / numLegs;
         double avgLegDuration = totalDurationSeconds / numLegs;
@@ -412,17 +412,17 @@ public class RutasService {
             legDurations.add(avgLegDuration);
         }
 
-        Long clienteId = compra.getCliente().getClienteId();
-        List<RutaWaypointDTO> waypointDTOs = buildWaypointDTOs(
+        Long customerId = purchase.getCustomer().getCustomerId();
+        List<RouteWaypointDTO> waypointDTOs = buildWaypointDTOs(
                 orderedStores,
                 legDistances,
                 legDurations,
-                clienteCoordinate,
-                clienteId);
+                customerCoordinate,
+                customerId);
 
         double simulatedDuration = scaleDurationForDemo(totalDistanceMeters);
 
-        RutaDTO.RutaMetrics metrics = RutaDTO.RutaMetrics.builder()
+        RouteDTO.RouteMetrics metrics = RouteDTO.RouteMetrics.builder()
                 .totalDistanceMeters(totalDistanceMeters)
                 .totalDurationSeconds(totalDurationSeconds)
                 .osrmDurationSeconds(totalDurationSeconds)
@@ -432,13 +432,13 @@ public class RutasService {
                 .routeGeometry(geometry)
                 .build();
 
-        RutaDTO.RutaPerformance performance = RutaDTO.RutaPerformance.builder()
+        RouteDTO.RoutePerformance performance = RouteDTO.RoutePerformance.builder()
                 .build();
 
-        return RutaDTO.builder()
+        return RouteDTO.builder()
                 .routeId(routeId)
-                .compraId(compra.getCompraId())
-                .clienteId(compra.getCliente().getClienteId())
+                .purchaseId(purchase.getPurchaseId())
+                .customerId(purchase.getCustomer().getCustomerId())
                 .waypoints(waypointDTOs)
                 .metrics(metrics)
                 .performance(performance)
@@ -447,42 +447,42 @@ public class RutasService {
     }
 
     /**
-     * Extrae el orden de tiendas desde una ruta rankeada de AmazinRouter
+     * Extrae el orden de stores desde una route rankeada de AmazinRouter
      */
     private List<StoreWaypoint> extractOrderedStoresFromRankedRoute(
             List<StoreWaypoint> storeWaypoints,
-            RankedRutaDTO rankedRoute) {
+            RankedRouteDTO rankedRoute) {
 
         if (rankedRoute.getWaypoints() == null || rankedRoute.getWaypoints().isEmpty()) {
-            log.warn("Ruta rankeada no tiene waypoints, usando orden original");
+            log.warn("Route rankeada no tiene waypoints, usando orden original");
             return storeWaypoints;
         }
 
-        // Crear un mapa de negocioId -> StoreWaypoint para búsqueda rápida
+        // Create un mapa de businessId -> StoreWaypoint para search rápida
         Map<Long, StoreWaypoint> storeMap = storeWaypoints.stream()
                 .collect(Collectors.toMap(
-                        StoreWaypoint::negocioId,
+                        StoreWaypoint::businessId,
                         store -> store,
                         (existing, replacement) -> existing
                 ));
 
-        // Extraer waypoints en el orden de la ruta rankeada
+        // Extract waypoints en el orden de la route rankeada
         List<StoreWaypoint> orderedStores = new ArrayList<>();
         for (Map<String, Object> waypoint : rankedRoute.getWaypoints()) {
-            Object negocioIdObj = waypoint.get("negocioId");
-            if (negocioIdObj != null) {
-                Long negocioId = negocioIdObj instanceof Number
-                        ? ((Number) negocioIdObj).longValue()
-                        : Long.parseLong(negocioIdObj.toString());
+            Object businessIdObj = waypoint.get("businessId");
+            if (businessIdObj != null) {
+                Long businessId = businessIdObj instanceof Number
+                        ? ((Number) businessIdObj).longValue()
+                        : Long.parseLong(businessIdObj.toString());
                 
-                StoreWaypoint store = storeMap.get(negocioId);
+                StoreWaypoint store = storeMap.get(businessId);
                 if (store != null && !orderedStores.contains(store)) {
                     orderedStores.add(store);
                 }
             }
         }
 
-        // Si no se encontraron todas las tiendas, agregar las faltantes al final
+        // Si no se findon all las stores, add las faltantes al final
         for (StoreWaypoint store : storeWaypoints) {
             if (!orderedStores.contains(store)) {
                 orderedStores.add(store);
@@ -492,14 +492,14 @@ public class RutasService {
         return orderedStores;
     }
 
-    private List<RutaWaypointDTO> buildWaypointDTOs(
+    private List<RouteWaypointDTO> buildWaypointDTOs(
             List<StoreWaypoint> orderedStores,
             List<Double> legDistances,
             List<Double> legDurations,
-            Coordinate clienteCoordinate,
-            Long clienteId) {
+            Coordinate customerCoordinate,
+            Long customerId) {
 
-        List<RutaWaypointDTO> waypointDTOs = new ArrayList<>();
+        List<RouteWaypointDTO> waypointDTOs = new ArrayList<>();
         double cumulativeDistance = 0d;
         double cumulativeDuration = 0d;
 
@@ -509,10 +509,10 @@ public class RutasService {
                 cumulativeDistance += legDistances.get(i - 1);
                 cumulativeDuration += legDurations.get(i - 1);
             }
-            waypointDTOs.add(RutaWaypointDTO.builder()
+            waypointDTOs.add(RouteWaypointDTO.builder()
                     .sequence(i)
                     .type("store")
-                    .negocioId(store.negocioId())
+                    .businessId(store.businessId())
                     .lat(store.lat())
                     .lon(store.lon())
                     .itemsCount(store.itemsCount())
@@ -527,12 +527,12 @@ public class RutasService {
             cumulativeDuration += legDurations.get(legDurations.size() - 1);
         }
 
-        waypointDTOs.add(RutaWaypointDTO.builder()
+        waypointDTOs.add(RouteWaypointDTO.builder()
                 .sequence(orderedStores.size())
                 .type("destination")
-                .clienteId(clienteId)
-                .lat(clienteCoordinate.lat())
-                .lon(clienteCoordinate.lon())
+                .customerId(customerId)
+                .lat(customerCoordinate.lat())
+                .lon(customerCoordinate.lon())
                 .cumulativeDistanceMeters(cumulativeDistance)
                 .cumulativeDurationSeconds(cumulativeDuration)
                 .build());
@@ -547,30 +547,30 @@ public class RutasService {
     }
 
 
-    private List<StoreWaypoint> aggregateStoreWaypoints(List<CompraItemEntity> compraItems) {
+    private List<StoreWaypoint> aggregateStoreWaypoints(List<PurchaseItemEntity> purchaseItems) {
         Map<Long, StoreWaypoint> storeMap = new LinkedHashMap<>();
 
-        for (CompraItemEntity item : compraItems) {
-            NegocioEntity negocio = item.getNegocio();
-            if (negocio == null || negocio.getLocalizacion() == null) {
+        for (PurchaseItemEntity item : purchaseItems) {
+            BusinessEntity business = item.getBusiness();
+            if (business == null || business.getLocation() == null) {
                 continue;
             }
 
-            Coordinate coord = toCoordinate(negocio.getLocalizacion(), "negocio " + negocio.getNegocioId());
-            storeMap.compute(negocio.getNegocioId(), (id, existing) -> {
-                int items = item.getCantidad() != null ? item.getCantidad() : 1;
+            Coordinate coord = toCoordinate(business.getLocation(), "business " + business.getBusinessId());
+            storeMap.compute(business.getBusinessId(), (id, existing) -> {
+                int items = item.getQuantity() != null ? item.getQuantity() : 1;
                 if (existing == null) {
                     return new StoreWaypoint(
-                            negocio.getNegocioId(),
-                            negocio.getNombre(),
+                            business.getBusinessId(),
+                            business.getName(),
                             coord.lat(),
                             coord.lon(),
                             items
                     );
                 } else {
                     return new StoreWaypoint(
-                            existing.negocioId(),
-                            existing.nombre(),
+                            existing.businessId(),
+                            existing.name(),
                             existing.lat(),
                             existing.lon(),
                             existing.itemsCount() + items
@@ -628,11 +628,11 @@ public class RutasService {
         return R * c;
     }
 
-    private Coordinate toCoordinate(LocalizacionEntity localizacion, String owner) {
-        BigDecimal lat = localizacion.getLatitud();
-        BigDecimal lon = localizacion.getLongitud();
+    private Coordinate toCoordinate(LocationEntity location, String owner) {
+        BigDecimal lat = location.getLatitude();
+        BigDecimal lon = location.getLongitude();
         if (lat == null || lon == null) {
-            throw new IllegalStateException("Latitud/longitud faltantes para " + owner);
+            throw new IllegalStateException("Latitude/longitude faltantes para " + owner);
         }
         return new Coordinate(lat.doubleValue(), lon.doubleValue());
     }
@@ -645,25 +645,25 @@ public class RutasService {
         String url = String.format("%s/%s?overview=full&geometries=geojson&steps=false", osrmBaseUrl, coordinatePath);
         OsrmRouteResponse response = restTemplate.getForObject(url, OsrmRouteResponse.class);
         if (response == null || !"Ok".equalsIgnoreCase(response.code())) {
-            throw new IllegalStateException("Error al consultar OSRM: " + (response != null ? response.message() : "sin respuesta"));
+            throw new IllegalStateException("Failed to get OSRM: " + (response != null ? response.message() : "sin response"));
         }
         return response;
     }
 
 
-    private String buildFeaturesPayload(RutaDTO dto) {
+    private String buildFeaturesPayload(RouteDTO dto) {
         Map<String, Object> payload = new HashMap<>();
         payload.put("route_id", dto.getRouteId().toString());
         payload.put("timestamp", dto.getCreatedAt() != null ? dto.getCreatedAt().toString() : LocalDateTime.now().toString());
-        payload.put("compra_id", dto.getCompraId());
+        payload.put("purchase_id", dto.getPurchaseId());
 
         List<Map<String, Object>> waypointPayload = dto.getWaypoints().stream()
                 .map(wp -> {
                     Map<String, Object> map = new HashMap<>();
                     map.put("sequence", wp.getSequence());
                     map.put("type", wp.getType());
-                    map.put("negocio_id", wp.getNegocioId());
-                    map.put("cliente_id", wp.getClienteId());
+                    map.put("business_id", wp.getBusinessId());
+                    map.put("customer_id", wp.getCustomerId());
                     map.put("lat", wp.getLat());
                     map.put("lon", wp.getLon());
                     map.put("items_count", wp.getItemsCount());
@@ -688,29 +688,29 @@ public class RutasService {
         }
     }
 
-    private Optional<RutaDTO> deserializeRoute(String payloadJson) {
+    private Optional<RouteDTO> deserializeRoute(String payloadJson) {
         if (payloadJson == null) {
             return Optional.empty();
         }
         try {
-            return Optional.of(objectMapper.readValue(payloadJson, RutaDTO.class));
+            return Optional.of(objectMapper.readValue(payloadJson, RouteDTO.class));
         } catch (JsonProcessingException e) {
-            log.error("No se pudo deserializar la ruta almacenada", e);
+            log.error("No se pudo deserialize la route almacenada", e);
             return Optional.empty();
         }
     }
 
-    private String serialize(RutaDTO dto) {
+    private String serialize(RouteDTO dto) {
         try {
             return objectMapper.writeValueAsString(dto);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("No se pudo serializar la ruta", e);
+            throw new IllegalStateException("No se pudo serializar la route", e);
         }
     }
 
     private record Coordinate(double lat, double lon) {}
 
-    private record StoreWaypoint(Long negocioId, String nombre, double lat, double lon, int itemsCount) {}
+    private record StoreWaypoint(Long businessId, String name, double lat, double lon, int itemsCount) {}
 
     private record OsrmRouteResponse(String code,
                                      String message,

@@ -1,4 +1,4 @@
-package com.amazin.app.usuario.model;
+package com.amazin.app.user.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -9,21 +9,21 @@ import org.springframework.stereotype.Component;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class UsuarioDTO {
-    @JsonProperty("usuario_id")
-    private Integer usuarioId;
+public class UserDTO {
+    @JsonProperty("user_id")
+    private Integer userId;
 
-    @JsonProperty("nom_usuario")
+    @JsonProperty("username")
     private String username;
 
     private String password;
-    private String nombre;
+    private String name;
     private String email;
 
     private java.util.List<String> roles;
 
-    @JsonProperty("activo")
-    private Boolean activo;
+    @JsonProperty("active")
+    private Boolean active;
 
     @JsonProperty("is_premium")
     private Boolean isPremium;

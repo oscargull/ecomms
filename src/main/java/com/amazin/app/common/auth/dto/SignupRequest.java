@@ -11,21 +11,21 @@ import java.util.List;
 @Getter @Setter
 public class SignupRequest {
     
-    @NotBlank(message = "El nombre de usuario es obligatorio")
-    @Size(min = 5, max = 20, message = "El nombre de usuario debe tener entre 5 y 20 caracteres")
+    @NotBlank(message = "El name de user es obligatorio")
+    @Size(min = 5, max = 20, message = "El name de user debe tener entre 5 y 20 caracteres")
     private String username;
     
     @NotBlank(message = "La contraseña es obligatoria")
     @Size(min = 6, max = 255, message = "La contraseña debe tener al menos 6 caracteres")
     private String password;
     
-    @Size(max = 100, message = "El nombre debe tener máximo 100 caracteres")
-    private String nombre;
+    @Size(max = 100, message = "El name debe tener máximo 100 caracteres")
+    private String name;
     
     @Email(message = "El email debe tener un formato válido")
     @Size(max = 100, message = "El email debe tener máximo 100 caracteres")
     private String email;
 
-    private List<String> roles; // Optional: list of role names like ["USER", "CLIENTE"]
+    private List<String> roles; // Optional: list of role names like ["USER", "CUSTOMER"]
 
 }

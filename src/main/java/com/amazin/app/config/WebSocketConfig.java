@@ -7,20 +7,20 @@ import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
 /**
- * Configuración de WebSocket para el dashboard de administración en tiempo real y notificaciones toast.
- * Permite comunicación bidireccional entre el cliente React y el servidor Spring Boot.
- * Soporta mensajes broadcast (/topic) y mensajes punto a punto a usuarios específicos (/user/{username}/queue).
+ * Configuración de WebSocket para el dashboard de administración en time real y notifications toast.
+ * Permite comunicación biaddressal entre el customer React y el server Spring Boot.
+ * Soporta messages broadcast (/topic) y messages punto a punto a users específicos (/user/{username}/queue).
  */
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     /**
-     * Configura el broker de mensajes simple.
-     * - /topic: para broadcasting (todos los clientes suscritos)
-     * - /queue: para mensajes punto a punto
-     * - /user: prefijo para mensajes a usuarios específicos (Spring agrega automáticamente /queue)
-     * - /app: prefijo para mensajes enviados desde el cliente
+     * Configura el broker de messages simple.
+     * - /topic: para broadcasting (all los customers suscritos)
+     * - /queue: para messages punto a punto
+     * - /user: prefijo para messages a users específicos (Spring agrega automáticamente /queue)
+     * - /app: prefijo para messages enviados desde el customer
      */
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {

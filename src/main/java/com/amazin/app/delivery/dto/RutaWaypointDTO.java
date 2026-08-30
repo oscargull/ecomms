@@ -11,11 +11,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RutaWaypointDTO {
+public class RouteWaypointDTO {
     private int sequence;
     private String type;
-    private Long negocioId;
-    private Long clienteId;
+    private Long businessId;
+    private Long customerId;
     private double lat;
     private double lon;
     private Integer itemsCount;

@@ -17,21 +17,21 @@ export default function BusinessCard({ business, onSendMessage, onSetCommission 
         </div>
       </div>
       <div className="business-body">
-        <h5 className="business-name">{business.nombre}</h5>
+        <h5 className="business-name">{business.name}</h5>
         <p className="business-location mb-1">
           <i className="bi bi-geo-alt me-1"></i>
-          {business.ciudad || 'Sin ciudad'}
+          {business.city || 'Sin ciudad'}
         </p>
         <p className="mb-1">
           <small className="text-muted">
             <i className="bi bi-box-seam me-1"></i>
-            Productos activos: <strong>{business.productosActivos}</strong>
+            Productos activos: <strong>{business.activeProducts}</strong>
           </small>
         </p>
         <p className="mb-0">
           <small className="text-muted">
             <i className="bi bi-truck me-1"></i>
-            Entregas: <strong>{business.totalPedidos}</strong>
+            Entregas: <strong>{business.totalOrders}</strong>
           </small>
         </p>
       </div>
@@ -48,8 +48,8 @@ export default function BusinessCard({ business, onSendMessage, onSetCommission 
           </small>
           <small className="text-muted d-block">
             Estado:{' '}
-            <span className={business.activo ? 'text-success' : 'text-danger'}>
-              {business.activo ? 'Activo' : 'Inactivo'}
+            <span className={business.active ? 'text-success' : 'text-danger'}>
+              {business.active ? 'Activo' : 'Inactivo'}
             </span>
           </small>
         </div>

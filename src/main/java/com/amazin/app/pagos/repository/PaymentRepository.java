@@ -1,11 +1,11 @@
-package com.amazin.app.pagos.repository;
+package com.amazin.app.payments.repository;
 
-import com.amazin.app.pagos.model.Payment;
+import com.amazin.app.payments.model.Payment;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 /**
- * TODO: Agregar métodos de consulta personalizados si son necesarios
+ * TODO: Add méall de query personalizados si son necesarios
  */
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, String> {

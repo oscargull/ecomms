@@ -1,36 +1,36 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class PedidoItemMapper {
+public class OrderItemMapper {
 
-    public PedidoItemDTO toDTO(PedidoItemEntity entity) {
+    public OrderItemDTO toDTO(OrderItemEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        PedidoItemDTO dto = new PedidoItemDTO();
-        dto.setPedidoItemId(entity.getPedidoItemId());
-        dto.setPedidoId(entity.getPedido() != null ? entity.getPedido().getPedidoId() : null);
-        dto.setProductoId(entity.getProducto() != null ? entity.getProducto().getProductoId() : null);
-        dto.setCantidad(entity.getCantidad());
-        dto.setPrecioUnitario(entity.getPrecioUnitario());
-        dto.setPrecioSubtotal(entity.getPrecioSubtotal());
+        OrderItemDTO dto = new OrderItemDTO();
+        dto.setOrderItemId(entity.getOrderItemId());
+        dto.setOrderId(entity.getOrder() != null ? entity.getOrder().getOrderId() : null);
+        dto.setProductId(entity.getProduct() != null ? entity.getProduct().getProductId() : null);
+        dto.setQuantity(entity.getQuantity());
+        dto.setUnitPrice(entity.getUnitPrice());
+        dto.setSubtotal(entity.getSubtotal());
 
         return dto;
     }
 
-    public PedidoItemEntity toEntity(PedidoItemDTO dto) {
+    public OrderItemEntity toEntity(OrderItemDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        PedidoItemEntity entity = new PedidoItemEntity();
-        entity.setPedidoItemId(dto.getPedidoItemId());
-        entity.setCantidad(dto.getCantidad());
-        entity.setPrecioUnitario(dto.getPrecioUnitario());
-        entity.setPrecioSubtotal(dto.getPrecioSubtotal());
+        OrderItemEntity entity = new OrderItemEntity();
+        entity.setOrderItemId(dto.getOrderItemId());
+        entity.setQuantity(dto.getQuantity());
+        entity.setUnitPrice(dto.getUnitPrice());
+        entity.setSubtotal(dto.getSubtotal());
 
         return entity;
     }

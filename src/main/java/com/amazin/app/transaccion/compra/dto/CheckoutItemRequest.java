@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.compra.dto;
+package com.amazin.app.transaction.purchase.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -14,30 +14,30 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class CheckoutItemRequest {
 
-    private Long productoId;
+    private Long productId;
 
-    private String codigo;
+    private String code;
 
-    @NotBlank(message = "El nombre del producto es obligatorio")
-    private String titulo;
+    @NotBlank(message = "El name del product es obligatorio")
+    private String title;
 
-    private String descripcion;
+    private String description;
 
-    private String categoria;
+    private String category;
 
-    private String urlImagen;
+    private String imageUrl;
 
-    private String marca;
+    private String brand;
 
-    @NotNull(message = "La cantidad es obligatoria")
-    @Min(value = 1, message = "La cantidad mínima es 1")
-    private Integer cantidad;
+    @NotNull(message = "La quantity es obligatoria")
+    @Min(value = 1, message = "La quantity mínima es 1")
+    private Integer quantity;
 
-    @NotNull(message = "El precio unitario es obligatorio")
-    private BigDecimal precioUnitario;
+    @NotNull(message = "El price unitario es obligatorio")
+    private BigDecimal unitPrice;
 
-    @NotNull(message = "La tienda seleccionada es obligatoria")
-    private Long negocioId;
+    @NotNull(message = "La store seleccionada es obligatoria")
+    private Long businessId;
 }
 
 

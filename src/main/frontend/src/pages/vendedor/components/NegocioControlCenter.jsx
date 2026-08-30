@@ -35,10 +35,10 @@ export default function NegocioControlCenter({ selectedBusiness }) {
       <div className="p-4 border-bottom bg-light">
         <div className="d-flex align-items-center justify-content-between mb-3">
           <div className="d-flex align-items-center">
-            {selectedBusiness.imagen_url ? (
+            {selectedBusiness.image_url ? (
               <img 
-                src={selectedBusiness.imagen_url} 
-                alt={selectedBusiness.nombre}
+                src={selectedBusiness.image_url} 
+                alt={selectedBusiness.name}
                 className="rounded me-3"
                 style={{ width: '60px', height: '60px', objectFit: 'cover' }}
               />
@@ -51,9 +51,9 @@ export default function NegocioControlCenter({ selectedBusiness }) {
               </div>
             )}
             <div>
-              <h4 className="mb-0 fw-bold">{selectedBusiness.nombre || 'Mi Negocio'}</h4>
+              <h4 className="mb-0 fw-bold">{selectedBusiness.name || 'Mi Negocio'}</h4>
               <small className="text-muted">
-                {selectedBusiness.direccion || 'Sin dirección'}
+                {selectedBusiness.address || 'Sin dirección'}
               </small>
             </div>
           </div>

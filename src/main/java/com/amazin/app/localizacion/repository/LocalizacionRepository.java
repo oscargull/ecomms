@@ -1,7 +1,7 @@
-package com.amazin.app.localizacion.repository;
+package com.amazin.app.location.repository;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.location.model.LocationEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,37 +10,37 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface LocalizacionRepository extends JpaRepository<LocalizacionEntity, Long> {
+public interface LocationRepository extends JpaRepository<LocationEntity, Long> {
 
     @Query(value = """
             SELECT n.*
-            FROM negocios n
-            JOIN localizaciones l ON n.localizacion_id = l.id
+            FROM businesses n
+            JOIN locations l ON n.location_id = l.id
             WHERE
                 6371 * acos(
-                    cos(radians(:lat)) * cos(radians(l.latitud)) *
-                    cos(radians(l.longitud) - radians(:lng)) +
-                    sin(radians(:lat)) * sin(radians(l.latitud))
+                    cos(radians(:lat)) * cos(radians(l.latitude)) *
+                    cos(radians(l.longitude) - radians(:lng)) +
+                    sin(radians(:lat)) * sin(radians(l.latitude))
                 ) < :radius
             """, nativeQuery = true)
-    List<NegocioEntity> findNegociosWithinRadius(@Param("lat") Double latitud,
-                                                 @Param("lng") Double longitud,
+    List<BusinessEntity> findBusinessesWithinRadius(@Param("lat") Double latitude,
+                                                 @Param("lng") Double longitude,
                                                  @Param("radius") Double radioKm);
 
     @Query(value = """
             SELECT n.*
-            FROM negocios n
-            JOIN localizaciones nl ON n.localizacion_id = nl.id
-            JOIN clientes c ON c.cliente_id = :clienteId
-            JOIN localizaciones cl ON c.localizacion_id = cl.id
+            FROM businesses n
+            JOIN locations nl ON n.location_id = nl.id
+            JOIN customers c ON c.customer_id = :customerId
+            JOIN locations cl ON c.location_id = cl.id
             WHERE
                 6371 * acos(
-                    cos(radians(cl.latitud)) * cos(radians(nl.latitud)) *
-                    cos(radians(nl.longitud) - radians(cl.longitud)) +
-                    sin(radians(cl.latitud)) * sin(radians(nl.latitud))
+                    cos(radians(cl.latitude)) * cos(radians(nl.latitude)) *
+                    cos(radians(nl.longitude) - radians(cl.longitude)) +
+                    sin(radians(cl.latitude)) * sin(radians(nl.latitude))
                 ) < :radius
             """, nativeQuery = true)
-    List<NegocioEntity> findNegociosCercaDeCliente(@Param("clienteId") Long clienteId,
+    List<BusinessEntity> findBusinessesNearCustomer(@Param("customerId") Long customerId,
                                                    @Param("radius") Double radioKm);
 }
 

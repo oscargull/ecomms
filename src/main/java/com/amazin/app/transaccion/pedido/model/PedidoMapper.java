@@ -1,45 +1,45 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class PedidoMapper {
+public class OrderMapper {
 
-    public PedidoDTO toDTO(PedidoEntity entity) {
+    public OrderDTO toDTO(OrderEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        PedidoDTO dto = new PedidoDTO();
-        dto.setPedidoId(entity.getPedidoId());
-        dto.setNegocioId(entity.getNegocio() != null ? entity.getNegocio().getNegocioId() : null);
-        dto.setProveedorId(entity.getProveedor() != null ? entity.getProveedor().getProveedorId() : null);
-        dto.setEstado(entity.getEstado());
-        dto.setFechaPedido(entity.getFechaPedido());
-        dto.setFechaEntregaEsperada(entity.getFechaEntregaEsperada());
-        dto.setFechaEntregaReal(entity.getFechaEntregaReal());
-        dto.setDescripcion(entity.getDescripcion());
-        dto.setPrecioTotal(entity.getPrecioTotal());
-        dto.setTiempoEntregaEstimado(entity.getTiempoEntregaEstimado());
-        dto.setTiempoEntregaReal(entity.getTiempoEntregaReal());
-        dto.setEstadoEntrega(entity.getEstadoEntrega());
+        OrderDTO dto = new OrderDTO();
+        dto.setOrderId(entity.getOrderId());
+        dto.setBusinessId(entity.getBusiness() != null ? entity.getBusiness().getBusinessId() : null);
+        dto.setSupplierId(entity.getSupplier() != null ? entity.getSupplier().getSupplierId() : null);
+        dto.setStatus(entity.getStatus());
+        dto.setOrderDate(entity.getOrderDate());
+        dto.setExpectedDeliveryDate(entity.getExpectedDeliveryDate());
+        dto.setActualDeliveryDate(entity.getActualDeliveryDate());
+        dto.setDescription(entity.getDescription());
+        dto.setTotalPrice(entity.getTotalPrice());
+        dto.setEstimatedDeliveryTime(entity.getEstimatedDeliveryTime());
+        dto.setActualDeliveryTime(entity.getActualDeliveryTime());
+        dto.setDeliveryStatus(entity.getDeliveryStatus());
 
         return dto;
     }
 
-    public PedidoEntity toEntity(PedidoDTO dto) {
+    public OrderEntity toEntity(OrderDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        PedidoEntity entity = new PedidoEntity();
-        entity.setPedidoId(dto.getPedidoId());
-        entity.setEstado(dto.getEstado());
-        entity.setFechaPedido(dto.getFechaPedido());
-        entity.setFechaEntregaEsperada(dto.getFechaEntregaEsperada());
-        entity.setFechaEntregaReal(dto.getFechaEntregaReal());
-        entity.setDescripcion(dto.getDescripcion());
-        entity.setPrecioTotal(dto.getPrecioTotal());
+        OrderEntity entity = new OrderEntity();
+        entity.setOrderId(dto.getOrderId());
+        entity.setStatus(dto.getStatus());
+        entity.setOrderDate(dto.getOrderDate());
+        entity.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());
+        entity.setActualDeliveryDate(dto.getActualDeliveryDate());
+        entity.setDescription(dto.getDescription());
+        entity.setTotalPrice(dto.getTotalPrice());
 
         return entity;
     }

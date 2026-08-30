@@ -1,7 +1,7 @@
-package com.amazin.app.usuario.controller;
+package com.amazin.app.user.controller;
 
-import com.amazin.app.usuario.model.UsuarioDTO;
-import com.amazin.app.usuario.service.AdminUsuarioService;
+import com.amazin.app.user.model.UserDTO;
+import com.amazin.app.user.service.AdminUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,64 +12,64 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/usuarios")
+@RequestMapping("/api/admin/users")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 @RequiredArgsConstructor
 @Slf4j
-public class AdminUsuarioController {
+public class AdminUserController {
 
-    private final AdminUsuarioService adminUsuarioService;
+    private final AdminUserService adminUserService;
 
     @GetMapping
-    public List<UsuarioDTO> listarUsuarios(
+    public List<UserDTO> listUsers(
             @RequestParam(required = false) String role,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String search
     ) {
-        return adminUsuarioService.listarUsuarios(role, status, search);
+        return adminUserService.listUsers(role, status, search);
     }
 
     @PostMapping
-    public ResponseEntity<?> crearUsuario(@Valid @RequestBody UsuarioDTO dto) {
+    public ResponseEntity<?> createUser(@Valid @RequestBody UserDTO dto) {
         try {
-            UsuarioDTO creado = adminUsuarioService.crearUsuario(dto);
-            return ResponseEntity.ok(creado);
+            UserDTO created = adminUserService.createUser(dto);
+            return ResponseEntity.ok(created);
         } catch (IllegalArgumentException ex) {
-            // Comentario en español: devolvemos 400 cuando hay errores de validación de negocio.
+            // Comment en español: devolvemos 400 cuando hay errores de validation de business.
             return ResponseEntity.badRequest().body(ex.getMessage());
         } catch (Exception e) {
-            log.error("Error creando usuario admin", e);
-            return ResponseEntity.internalServerError().body("No se pudo crear el usuario");
+            log.error("Error creando user admin", e);
+            return ResponseEntity.internalServerError().body("No se pudo create el user");
         }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarUsuario(
+    public ResponseEntity<?> updateUser(
             @PathVariable Integer id,
-            @Valid @RequestBody UsuarioDTO dto
+            @Valid @RequestBody UserDTO dto
     ) {
         try {
-            UsuarioDTO actualizado = adminUsuarioService.actualizarUsuario(id, dto);
-            return ResponseEntity.ok(actualizado);
+            UserDTO updated = adminUserService.updateUser(id, dto);
+            return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException ex) {
             return ResponseEntity.badRequest().body(ex.getMessage());
         } catch (Exception e) {
-            log.error("Error actualizando usuario id={}", id, e);
-            return ResponseEntity.internalServerError().body("No se pudo actualizar el usuario");
+            log.error("Error actualizando user id={}", id, e);
+            return ResponseEntity.internalServerError().body("No se pudo update el user");
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminarUsuario(@PathVariable Integer id) {
+    public ResponseEntity<?> deleteUser(@PathVariable Integer id) {
         try {
-            adminUsuarioService.eliminarUsuario(id);
+            adminUserService.deleteUser(id);
             return ResponseEntity.noContent().build();
         } catch (IllegalStateException ex) {
-            // Comentario en español: devolvemos 409 cuando hay restricciones de integridad referencial.
+            // Comment en español: devolvemos 409 cuando hay restricciones de integridad referencel.
             return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
         } catch (Exception e) {
-            log.error("Error eliminando usuario id={}", id, e);
-            return ResponseEntity.internalServerError().body("No se pudo eliminar el usuario");
+            log.error("Error eliminando user id={}", id, e);
+            return ResponseEntity.internalServerError().body("No se pudo delete el user");
         }
     }
 }

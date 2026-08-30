@@ -1,6 +1,6 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.product.model.ProductEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,38 +9,38 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "pedido_items")
+@Table(name = "order_items")
 @Getter @Setter
 @NoArgsConstructor
-public class PedidoItemEntity {
+public class OrderItemEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "pedido_item_id")
-    private Long pedidoItemId;
+    @Column(name = "order_item_id")
+    private Long orderItemId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "pedido_id", nullable = false)
-    private PedidoEntity pedido;
+    @JoinColumn(name = "order_id", nullable = false)
+    private OrderEntity order;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "producto_id", nullable = false)
-    private ProductoEntity producto;
+    @JoinColumn(name = "product_id", nullable = false)
+    private ProductEntity product;
 
-    @Column(name = "cantidad", nullable = false)
-    private Integer cantidad = 1;
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity = 1;
 
-    @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precioUnitario;
+    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal unitPrice;
 
-    @Column(name = "precio_subtotal", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precioSubtotal;
+    @Column(name = "subtotal", nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
 
-    public PedidoItemEntity(PedidoEntity pedido, ProductoEntity producto, Integer cantidad, BigDecimal precioUnitario) {
-        this.pedido = pedido;
-        this.producto = producto;
-        this.cantidad = cantidad;
-        this.precioUnitario = precioUnitario;
-        this.precioSubtotal = precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+    public OrderItemEntity(OrderEntity order, ProductEntity product, Integer quantity, BigDecimal unitPrice) {
+        this.order = order;
+        this.product = product;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+        this.subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
 }
 

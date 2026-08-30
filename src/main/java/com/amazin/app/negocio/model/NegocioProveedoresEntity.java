@@ -1,34 +1,34 @@
-package com.amazin.app.negocio.model;
+package com.amazin.app.business.model;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
+import com.amazin.app.supplier.model.SupplierEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 @Table(
-    name = "negocio_proveedores",
+    name = "business_suppliers",
     uniqueConstraints = @UniqueConstraint(
-        name = "uk_negocio_proveedor",
-        columnNames = {"negocio_id", "proveedor_id"}
+        name = "uk_business_supplier",
+        columnNames = {"business_id", "supplier_id"}
     )
 )
 @Getter
 @Setter
-public class NegocioProveedoresEntity {
+public class BusinessSuppliersEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "negocio_proveedor_id")
-    private Long negocioProveedorId;
+    @Column(name = "business_supplier_id")
+    private Long businessSupplierId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "negocio_id", nullable = false)
-    private NegocioEntity negocio;
+    @JoinColumn(name = "business_id", nullable = false)
+    private BusinessEntity business;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "proveedor_id", nullable = false)
-    private ProveedorEntity proveedor;
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private SupplierEntity supplier;
 }
 
 

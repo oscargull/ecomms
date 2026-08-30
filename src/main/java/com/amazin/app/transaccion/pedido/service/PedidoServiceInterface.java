@@ -1,26 +1,26 @@
-package com.amazin.app.transaccion.pedido.service;
+package com.amazin.app.transaction.order.service;
 
-import com.amazin.app.transaccion.pedido.model.PedidoEntity;
+import com.amazin.app.transaction.order.model.OrderEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface PedidoServiceInterface {
+public interface OrderServiceInterface {
     
-    PedidoEntity crearPedido(PedidoEntity pedido);
+    OrderEntity createOrder(OrderEntity order);
     
-    PedidoEntity actualizarPedido(Long id, PedidoEntity pedidoActualizado);
+    OrderEntity updateOrder(Long id, OrderEntity orderUpdated);
     
-    void eliminarPedido(Long id);
+    void deleteOrder(Long id);
     
-    List<PedidoEntity> listarPedidos();
+    List<OrderEntity> listOrders();
     
-    List<PedidoEntity> listarPorEstado(PedidoEntity.EstadoPedido estado);
+    List<OrderEntity> listByStatus(OrderEntity.OrderStatus status);
     
-    List<PedidoEntity> listarPorNegocio(Long negocioId);
+    List<OrderEntity> listByBusiness(Long businessId);
     
-    List<PedidoEntity> listarPorProveedor(Long proveedorId);
+    List<OrderEntity> listBySupplier(Long supplierId);
     
-    Optional<PedidoEntity> obtenerPorId(Long id);
+    Optional<OrderEntity> getById(Long id);
 }
 

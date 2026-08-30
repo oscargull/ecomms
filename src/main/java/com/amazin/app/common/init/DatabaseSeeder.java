@@ -1,11 +1,11 @@
 package com.amazin.app.common.init;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
-import com.amazin.app.proveedor.repository.ProveedorRepository;
-import com.amazin.app.usuario.model.RoleEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.RoleRepository;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.supplier.model.SupplierEntity;
+import com.amazin.app.supplier.repository.SupplierRepository;
+import com.amazin.app.user.model.RoleEntity;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.RoleRepository;
+import com.amazin.app.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -25,17 +25,17 @@ public class DatabaseSeeder implements CommandLineRunner {
 
 	private final RoleRepository roleRepository;
 	private final UserRepository userRepository;
-	private final ProveedorRepository proveedorRepository;
+	private final SupplierRepository supplierRepository;
 	private final PasswordEncoder passwordEncoder;
 
 	@Autowired
 	public DatabaseSeeder(RoleRepository roleRepository,
 			UserRepository userRepository,
-			ProveedorRepository proveedorRepository,
+			SupplierRepository supplierRepository,
 			PasswordEncoder passwordEncoder) {
 		this.roleRepository = roleRepository;
 		this.userRepository = userRepository;
-		this.proveedorRepository = proveedorRepository;
+		this.supplierRepository = supplierRepository;
 		this.passwordEncoder = passwordEncoder;
 	}
 
@@ -44,7 +44,7 @@ public class DatabaseSeeder implements CommandLineRunner {
 	public void run(String... args) {
 		seedRoles();
 		seedAdminUser();
-		seedProveedores();
+		seedSuppliers();
 	}
 
 	private void seedRoles() {
@@ -54,8 +54,8 @@ public class DatabaseSeeder implements CommandLineRunner {
 
 		createRoleIfNotExists("ADMIN");
 		createRoleIfNotExists("USER");
-		createRoleIfNotExists("CLIENTE");
-		createRoleIfNotExists("VENDEDOR");
+		createRoleIfNotExists("CUSTOMER");
+		createRoleIfNotExists("SELLER");
 
 		System.out.println("Roles seeded successfully");
 	}
@@ -88,11 +88,11 @@ public class DatabaseSeeder implements CommandLineRunner {
 		RoleEntity userRole = roleRepository.findByName("USER")
 				.orElseThrow(() -> new RuntimeException("USER role not found"));
 
-		UsuarioEntity admin = new UsuarioEntity();
+		UserEntity admin = new UserEntity();
 		admin.setUsername("admin");
 		admin.setPassword(passwordEncoder.encode(adminPassword));
 		admin.setEmail("admin@quandaledingle.com");
-		admin.setActivo(true);
+		admin.setActive(true);
 		admin.setIsPremium(false);
 		admin.setRoles(Set.of(adminRole, userRole));
 
@@ -100,138 +100,138 @@ public class DatabaseSeeder implements CommandLineRunner {
 		System.out.println("Admin user seeded successfully");
 	}
 
-	private void seedProveedores() {
-		if (proveedorRepository.count() > 0) {
+	private void seedSuppliers() {
+		if (supplierRepository.count() > 0) {
 			return;
 		}
 
-		List<ProveedorSeed> proveedores = List.of(
-				new ProveedorSeed("Supermercados La Despensa",
-						ProveedorEntity.TipoProveedor.alimentacion,
+		List<SupplierSeed> suppliers = List.of(
+				new SupplierSeed("Supermercados La Despensa",
+						SupplierEntity.SupplierType.food,
 						new BigDecimal("62.50"), "Av. de Salamanca 45", "Salamanca", "37001",
 						"España",
 						"+34 923 12 34 56", "www.ladespensa.es", "info@ladespensa.es",
 						"María González",
 						new BigDecimal("1.25"), new BigDecimal("50.00"), new BigDecimal("4.50"),
 						new BigDecimal("15.00"), 5, new BigDecimal("4.60"), 128),
-				new ProveedorSeed("Bodegas del Duero", ProveedorEntity.TipoProveedor.bebidas,
+				new SupplierSeed("Bodegas del Duero", SupplierEntity.SupplierType.beverages,
 						new BigDecimal("28.30"), "Calle del Vino 12", "Toro", "49800", "España",
 						"+34 980 69 12 34", "www.bodegasdelduero.es",
-						"ventas@bodegasdelduero.es", "Carlos Martín",
+						"sales@bodegasdelduero.es", "Carlos Martín",
 						new BigDecimal("1.15"), new BigDecimal("40.00"), new BigDecimal("5.00"),
 						new BigDecimal("25.00"), 3, new BigDecimal("4.80"), 89),
-				new ProveedorSeed("Limpiezas Profesionales SL", ProveedorEntity.TipoProveedor.limpieza,
+				new SupplierSeed("Limpiezas Profesionales SL", SupplierEntity.SupplierType.cleaning,
 						new BigDecimal("85.20"), "Polígono Industrial Norte, Nave 8",
 						"Valladolid", "47012", "España",
-						"+34 983 45 67 89", "www.limpiezaspro.es", "pedidos@limpiezaspro.es",
+						"+34 983 45 67 89", "www.cleaningspro.es", "orders@cleaningspro.es",
 						"Ana López",
 						new BigDecimal("1.10"), new BigDecimal("35.00"), new BigDecimal("3.80"),
 						new BigDecimal("20.00"), 4, new BigDecimal("4.40"), 67),
-				new ProveedorSeed("Farmacia Central León", ProveedorEntity.TipoProveedor.farmacia,
+				new SupplierSeed("Farmacia Central León", SupplierEntity.SupplierType.pharmacy,
 						new BigDecimal("65.80"), "Plaza Mayor 15", "León", "24001", "España",
-						"+34 987 23 45 67", "www.farmaciacentralleon.es",
-						"info@farmaciacentralleon.es", "Dr. Javier Ruiz",
+						"+34 987 23 45 67", "www.pharmacycentralleon.es",
+						"info@pharmacycentralleon.es", "Dr. Javier Ruiz",
 						new BigDecimal("1.30"), new BigDecimal("30.00"), new BigDecimal("4.20"),
 						new BigDecimal("10.00"), 2, new BigDecimal("4.70"), 156),
-				new ProveedorSeed("Perfumes Elegance", ProveedorEntity.TipoProveedor.perfumeria,
+				new SupplierSeed("Perfumes Elegance", SupplierEntity.SupplierType.perfumery,
 						new BigDecimal("251.00"), "Gran Vía 78", "Madrid", "28013", "España",
 						"+34 91 123 45 67", "www.perfumeselegance.es",
-						"clientes@perfumeselegance.es", "Sofía Martínez",
+						"customers@perfumeselegance.es", "Sofía Martínez",
 						new BigDecimal("1.05"), new BigDecimal("60.00"), new BigDecimal("6.50"),
 						new BigDecimal("35.00"), 2, new BigDecimal("4.50"), 234),
-				new ProveedorSeed("TecnoStore Portugal", ProveedorEntity.TipoProveedor.electronica,
+				new SupplierSeed("TecnoStore Portugal", SupplierEntity.SupplierType.electronics,
 						new BigDecimal("132.50"), "Rua do Comércio 123", "Oporto", "4000-123",
 						"Portugal",
-						"+351 22 123 4567", "www.tecno-store.pt", "ventas@tecno-store.pt",
+						"+351 22 123 4567", "www.tecno-store.pt", "sales@tecno-store.pt",
 						"João Silva",
 						new BigDecimal("1.20"), new BigDecimal("100.00"),
 						new BigDecimal("8.00"),
 						new BigDecimal("50.00"), 1, new BigDecimal("4.30"), 178),
-				new ProveedorSeed("Muebles del Noroeste", ProveedorEntity.TipoProveedor.hogar,
+				new SupplierSeed("Muebles del Noroeste", SupplierEntity.SupplierType.home,
 						new BigDecimal("92.40"), "Ctra. Nacional 525, Km 12", "Benavente",
 						"49600", "España",
 						"+34 980 63 45 21", "www.mueblesnoroeste.es", "info@mueblesnoroeste.es",
 						"Roberto Díaz",
 						new BigDecimal("0.95"), new BigDecimal("80.00"), new BigDecimal("7.50"),
 						new BigDecimal("40.00"), 1, new BigDecimal("4.20"), 45),
-				new ProveedorSeed("Viveros Tierra Fértil", ProveedorEntity.TipoProveedor.jardin,
+				new SupplierSeed("Viveros Tierra Fértil", SupplierEntity.SupplierType.garden,
 						new BigDecimal("73.10"), "Camino de las Flores s/n", "Zamora", "49028",
 						"España",
 						"+34 980 51 23 45", "www.viverostierrafertil.es",
-						"ventas@viverostierrafertil.es", "Elena Vargas",
+						"sales@viverostierrafertil.es", "Elena Vargas",
 						new BigDecimal("1.35"), new BigDecimal("25.00"), new BigDecimal("2.50"),
 						new BigDecimal("15.00"), 3, new BigDecimal("4.90"), 112),
-				new ProveedorSeed("Moda Urbana Braga", ProveedorEntity.TipoProveedor.ropa,
+				new SupplierSeed("Moda Urbana Braga", SupplierEntity.SupplierType.clothing,
 						new BigDecimal("155.80"), "Avenida Central 567", "Braga", "4700-025",
 						"Portugal",
 						"+351 253 123 456", "www.modaurbanabraga.pt",
-						"contacto@modaurbanabraga.pt", "Isabel Santos",
+						"contact@modaurbanabraga.pt", "Isabel Santos",
 						new BigDecimal("1.08"), new BigDecimal("45.00"), new BigDecimal("5.50"),
 						new BigDecimal("30.00"), 2, new BigDecimal("4.40"), 98),
-				new ProveedorSeed("Juguetería Infantil", ProveedorEntity.TipoProveedor.juguetes,
+				new SupplierSeed("Juguetería Infantil", SupplierEntity.SupplierType.toys,
 						new BigDecimal("58.90"), "Calle del Comercio 34", "Salamanca", "37002",
 						"España",
 						"+34 923 45 67 89", "www.jugueteriainfantil.es",
 						"info@jugueteriainfantil.es", "David Moreno",
 						new BigDecimal("1.12"), new BigDecimal("30.00"), new BigDecimal("3.90"),
 						new BigDecimal("20.00"), 3, new BigDecimal("4.60"), 76),
-				new ProveedorSeed("Todo a Cien Express", ProveedorEntity.TipoProveedor.otros,
+				new SupplierSeed("Todo a Cien Express", SupplierEntity.SupplierType.other,
 						new BigDecimal("45.60"), "Av. de la Constitución 89", "Toro", "49800",
 						"España",
 						"+34 980 78 90 12", "www.todoacienexpress.es",
-						"pedidos@todoacienexpress.es", "Laura Jiménez",
+						"orders@todoacienexpress.es", "Laura Jiménez",
 						new BigDecimal("1.25"), new BigDecimal("20.00"), new BigDecimal("2.80"),
 						new BigDecimal("10.00"), 5, new BigDecimal("4.10"), 134));
 
-		proveedores.stream()
+		suppliers.stream()
 				.map(this::toEntity)
-				.forEach(proveedorRepository::save);
+				.forEach(supplierRepository::save);
 
-		System.out.println("Proveedores seeded successfully");
+		System.out.println("Suppliers seeded successfully");
 	}
 
-	private ProveedorEntity toEntity(ProveedorSeed seed) {
-		ProveedorEntity proveedor = new ProveedorEntity();
-		proveedor.setNombre(seed.nombre());
-		proveedor.setTipo(seed.tipo());
-		proveedor.setDistanciaAZamora(seed.distanciaAZamora());
-		proveedor.setDireccion(seed.direccion());
-		proveedor.setCiudad(seed.ciudad());
-		proveedor.setCodigoPostal(seed.codigoPostal());
-		proveedor.setPais(seed.pais());
-		proveedor.setTelefono(seed.telefono());
-		proveedor.setSitioWeb(seed.sitioWeb());
-		proveedor.setEmail(seed.email());
-		proveedor.setContactoNombre(seed.contactoNombre());
-		proveedor.setIndiceEfectividad(seed.indiceEfectividad());
-		proveedor.setCostoEnvioMinimo(seed.costoEnvioMinimo());
-		proveedor.setCostoEnvioBase(seed.costoEnvioBase());
-		proveedor.setPedidoPrecioMinimo(seed.pedidoPrecioMinimo());
-		proveedor.setPedidoCantidadMinima(seed.pedidoCantidadMinima());
-		proveedor.setValoracionPromedio(seed.valoracionPromedio());
-		proveedor.setTotalValoraciones(seed.totalValoraciones());
-		proveedor.setActivo(true);
-		return proveedor;
+	private SupplierEntity toEntity(SupplierSeed seed) {
+		SupplierEntity supplier = new SupplierEntity();
+		supplier.setName(seed.name());
+		supplier.setType(seed.type());
+		supplier.setDistanceToZamora(seed.distanceToZamora());
+		supplier.setAddress(seed.address());
+		supplier.setCity(seed.city());
+		supplier.setPostalCode(seed.postalCode());
+		supplier.setCountry(seed.country());
+		supplier.setPhone(seed.phone());
+		supplier.setWebsite(seed.website());
+		supplier.setEmail(seed.email());
+		supplier.setContactName(seed.contactName());
+		supplier.setEffectivenessIndex(seed.effectivenessIndex());
+		supplier.setShippingCostMinimum(seed.shippingCostMinimum());
+		supplier.setShippingCostBase(seed.shippingCostBase());
+		supplier.setOrderMinPrice(seed.orderMinPrice());
+		supplier.setOrderMinQuantity(seed.orderMinQuantity());
+		supplier.setAverageRating(seed.averageRating());
+		supplier.setTotalRatings(seed.totalRatings());
+		supplier.setActive(true);
+		return supplier;
 	}
 
-	private record ProveedorSeed(
-			String nombre,
-			ProveedorEntity.TipoProveedor tipo,
-			BigDecimal distanciaAZamora,
-			String direccion,
-			String ciudad,
-			String codigoPostal,
-			String pais,
-			String telefono,
-			String sitioWeb,
+	private record SupplierSeed(
+			String name,
+			SupplierEntity.SupplierType type,
+			BigDecimal distanceToZamora,
+			String address,
+			String city,
+			String postalCode,
+			String country,
+			String phone,
+			String website,
 			String email,
-			String contactoNombre,
-			BigDecimal indiceEfectividad,
-			BigDecimal costoEnvioMinimo,
-			BigDecimal costoEnvioBase,
-			BigDecimal pedidoPrecioMinimo,
-			Integer pedidoCantidadMinima,
-			BigDecimal valoracionPromedio,
-			Integer totalValoraciones) {
+			String contactName,
+			BigDecimal effectivenessIndex,
+			BigDecimal shippingCostMinimum,
+			BigDecimal shippingCostBase,
+			BigDecimal orderMinPrice,
+			Integer orderMinQuantity,
+			BigDecimal averageRating,
+			Integer totalRatings) {
 	}
 }

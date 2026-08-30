@@ -1,12 +1,12 @@
-package com.amazin.app.transaccion.factura.service;
+package com.amazin.app.transaction.invoice.service;
 
-import com.amazin.app.transaccion.compra.dto.CheckoutRequest;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.factura.model.FacturaEntity;
-import com.amazin.app.transaccion.factura.model.FacturaLineaEntity;
-import com.amazin.app.transaccion.factura.repository.FacturaLineaRepository;
-import com.amazin.app.transaccion.factura.repository.FacturaRepository;
+import com.amazin.app.transaction.purchase.dto.CheckoutRequest;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.invoice.model.InvoiceEntity;
+import com.amazin.app.transaction.invoice.model.InvoiceLineEntity;
+import com.amazin.app.transaction.invoice.repository.InvoiceLineRepository;
+import com.amazin.app.transaction.invoice.repository.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,77 +22,77 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class FacturaService {
+public class InvoiceService {
 
-    private final FacturaRepository facturaRepository;
-    private final FacturaLineaRepository facturaLineaRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final InvoiceLineRepository invoiceLineRepository;
 
     /**
-     * Genera una factura y sus líneas a partir de una compra confirmada.
-     * Se invoca justo después de persistir la compra y sus items para
-     * asegurar que la información económica queda congelada en la factura.
+     * Genera una invoice y sus líneas a partir de una purchase confirmada.
+     * Se invoca justo después de persistir la purchase y sus items para
+     * ensure que la información económica queda congelada en la invoice.
      */
     @Transactional
-    public FacturaEntity generarFactura(CompraEntity compra,
-                                        List<CompraItemEntity> items,
+    public InvoiceEntity generateInvoice(PurchaseEntity purchase,
+                                        List<PurchaseItemEntity> items,
                                         CheckoutRequest request) {
-        if (compra == null) {
-            throw new IllegalArgumentException("No se puede generar la factura sin una compra válida");
+        if (purchase == null) {
+            throw new IllegalArgumentException("No se puede generate la invoice sin una purchase válida");
         }
-        log.debug("Generando factura para compra {}", compra.getCompraId());
+        log.debug("Generando invoice para purchase {}", purchase.getPurchaseId());
 
-        FacturaEntity factura = new FacturaEntity();
-        factura.setCompra(compra);
-        factura.setNumero(construirNumeroFactura(compra.getCompraId()));
-        factura.setFechaEmision(LocalDateTime.now());
-        factura.setMetodoPago(compra.getMetodoPago());
-        factura.setSubtotal(calcularSubtotal(items));
-        factura.setDeliveryCost(compra.getDeliveryCost());
-        factura.setTotal(compra.getPrecioTotal());
-        factura.setDireccionFacturacion(compra.getDireccionEntrega());
-        factura.setNotas(request.getNotas());
-        factura.setContactoNombre(compra.getContactoNombre());
-        factura.setContactoEmail(compra.getContactoEmail());
-        factura.setContactoTelefono(compra.getContactoTelefono());
+        InvoiceEntity invoice = new InvoiceEntity();
+        invoice.setPurchase(purchase);
+        invoice.setNumber(buildNumberInvoice(purchase.getPurchaseId()));
+        invoice.setIssueDate(LocalDateTime.now());
+        invoice.setPaymentMethod(purchase.getPaymentMethod());
+        invoice.setSubtotal(calculateSubtotal(items));
+        invoice.setDeliveryCost(purchase.getDeliveryCost());
+        invoice.setTotal(purchase.getTotalPrice());
+        invoice.setBillingAddress(purchase.getDeliveryAddress());
+        invoice.setNotes(request.getNotes());
+        invoice.setContactName(purchase.getContactName());
+        invoice.setContactEmail(purchase.getContactEmail());
+        invoice.setContactPhone(purchase.getContactPhone());
 
-        FacturaEntity savedFactura = facturaRepository.save(factura);
+        InvoiceEntity savedInvoice = invoiceRepository.save(invoice);
 
-        List<FacturaLineaEntity> lineas = items.stream()
-                .map(item -> construirLinea(savedFactura, item))
+        List<InvoiceLineEntity> lines = items.stream()
+                .map(item -> buildLine(savedInvoice, item))
                 .collect(Collectors.toList());
 
-        facturaLineaRepository.saveAll(lineas);
-        savedFactura.setLineas(lineas);
+        invoiceLineRepository.saveAll(lines);
+        savedInvoice.setLines(lines);
 
-        return savedFactura;
+        return savedInvoice;
     }
 
-    private BigDecimal calcularSubtotal(List<CompraItemEntity> items) {
+    private BigDecimal calculateSubtotal(List<PurchaseItemEntity> items) {
         return items.stream()
-                .map(CompraItemEntity::getPrecioSubtotal)
+                .map(PurchaseItemEntity::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     /**
-     * Se genera un número legible que combina la fecha y el id de compra
-     * para simplificar la trazabilidad entre factura y pedido.
+     * Se genera un número legible que combina la date y el id de purchase
+     * para simplificar la trazabilidad entre invoice y order.
      */
-    private String construirNumeroFactura(Long compraId) {
+    private String buildNumberInvoice(Long purchaseId) {
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss", Locale.ROOT));
-        long referencia = compraId != null ? compraId : 0L;
-        return String.format(Locale.ROOT, "FAC-%s-%04d", timestamp, referencia);
+        long reference = purchaseId != null ? purchaseId : 0L;
+        return String.format(Locale.ROOT, "FAC-%s-%04d", timestamp, reference);
     }
 
-    private FacturaLineaEntity construirLinea(FacturaEntity factura, CompraItemEntity item) {
-        FacturaLineaEntity linea = new FacturaLineaEntity();
-        linea.setFactura(factura);
-        linea.setProducto(item.getProducto());
-        linea.setNegocio(item.getNegocio());
-        linea.setDescripcion(item.getProducto().getTitulo());
-        linea.setCantidad(item.getCantidad());
-        linea.setPrecioUnitario(item.getPrecioUnitario());
-        linea.setSubtotal(item.getPrecioSubtotal());
-        return linea;
+    private InvoiceLineEntity buildLine(InvoiceEntity invoice, PurchaseItemEntity item) {
+        InvoiceLineEntity line = new InvoiceLineEntity();
+        line.setInvoice(invoice);
+        line.setProduct(item.getProduct());
+        line.setBusiness(item.getBusiness());
+        line.setDescription(item.getProduct().getTitle());
+        line.setQuantity(item.getQuantity());
+        line.setUnitPrice(item.getUnitPrice());
+        line.setSubtotal(item.getSubtotal());
+        return line;
     }
 }
 

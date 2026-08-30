@@ -1,23 +1,23 @@
-package com.amazin.app.transaccion.compra.service;
+package com.amazin.app.transaction.purchase.service;
 
-import com.amazin.app.transaccion.compra.model.CompraEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface CompraServiceInterface {
-    CompraEntity crearCompra(CompraEntity compra);
+public interface PurchaseServiceInterface {
+    PurchaseEntity createPurchase(PurchaseEntity purchase);
     
-    CompraEntity actualizarCompra(Long id, CompraEntity compraActualizado);
+    PurchaseEntity updatePurchase(Long id, PurchaseEntity purchaseUpdated);
     
-    void eliminarCompra(Long id);
+    void deletePurchase(Long id);
 
-    List<CompraEntity> listarCompras();
+    List<PurchaseEntity> listPurchases();
     
-    List<CompraEntity> listarPorEstado(CompraEntity.EstadoCompra estado);
+    List<PurchaseEntity> listByStatus(PurchaseEntity.PurchaseStatus status);
     
-    List<CompraEntity> listarPorCliente(Long clienteId);
+    List<PurchaseEntity> listByCustomer(Long customerId);
     
-    Optional<CompraEntity> obtenerPorId(Long id);
+    Optional<PurchaseEntity> getById(Long id);
 }
 

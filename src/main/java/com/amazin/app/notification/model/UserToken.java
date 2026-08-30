@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 /**
- * Entidad para almacenar tokens FCM de usuarios
- * Funciona tanto para clientes como para tiendas (vendedores)
+ * Entity para almacenar tokens FCM de users
+ * Funciona tanto para customers como para stores (selleres)
  */
 @Entity
 @Table(name = "user_tokens")
@@ -20,7 +20,7 @@ public class UserToken {
     private UUID id;
 
     @Column(name = "user_id", nullable = false)
-    private Integer userId;  // Referencia a usuarios.usuario_id
+    private Integer userId;  // Reference a users.user_id
 
     @Column(name = "fcm_token", unique = true, nullable = false, length = 500)
     private String fcmToken;

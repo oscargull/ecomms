@@ -95,9 +95,9 @@ export default function VendedorSidePanel({ selectedBusiness }) {
       {selectedBusiness ? (
         <>
           <div className="mb-4 p-3 bg-primary text-white rounded">
-            <h6 className="fw-bold mb-1">{selectedBusiness.nombre || 'Mi Negocio'}</h6>
+            <h6 className="fw-bold mb-1">{selectedBusiness.name || 'Mi Negocio'}</h6>
             <small className="opacity-75">
-              {selectedBusiness.direccion || 'Sin dirección'}
+              {selectedBusiness.address || 'Sin dirección'}
             </small>
           </div>
         </>

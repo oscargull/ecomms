@@ -17,8 +17,8 @@ export default function DashboardView() {
       <GridContainer>
         <GridRow>
           <GridColumn>
-            {userRole === 'CLIENTE' && <ClienteDashboard />}
-            {userRole === 'VENDEDOR' && (
+            {userRole === 'CUSTOMER' && <ClienteDashboard />}
+            {userRole === 'SELLER' && (
               <VendedorDashboard selectedBusiness={myBusiness} />
             )}
             {userRole === 'ADMIN' && <AdminDashboard />}

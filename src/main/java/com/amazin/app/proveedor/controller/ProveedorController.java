@@ -1,12 +1,12 @@
-package com.amazin.app.proveedor.controller;
+package com.amazin.app.supplier.controller;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
-import com.amazin.app.proveedor.model.ProveedorDTO;
-import com.amazin.app.proveedor.model.ProveedorMapper;
-import com.amazin.app.proveedor.service.ProveedorService;
-import com.amazin.app.negocio.service.NegocioProveedoresService;
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.service.OpenFoodFactsService;
+import com.amazin.app.supplier.model.SupplierEntity;
+import com.amazin.app.supplier.model.SupplierDTO;
+import com.amazin.app.supplier.model.SupplierMapper;
+import com.amazin.app.supplier.service.SupplierService;
+import com.amazin.app.business.service.BusinessSuppliersService;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.service.OpenFoodFactsService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,168 +21,168 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/proveedores")
+@RequestMapping("/api/suppliers")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
-public class ProveedorController {
+public class SupplierController {
 
     @Autowired
-    private ProveedorService proveedorService;
+    private SupplierService supplierService;
 
     @Autowired
-    private ProveedorMapper proveedorMapper;
+    private SupplierMapper supplierMapper;
 
     @Autowired
     private OpenFoodFactsService openFoodFactsService;
 
     @Autowired
-    private NegocioProveedoresService negocioProveedoresService;
+    private BusinessSuppliersService businessSuppliersService;
 
     @PostMapping
-    public ResponseEntity<?> guardarProveedor(@Valid @RequestBody ProveedorDTO proveedorDTO) {
+    public ResponseEntity<?> saveSupplier(@Valid @RequestBody SupplierDTO supplierDTO) {
         try {
-            ProveedorDTO proveedorGuardado = proveedorService.guardarProveedor(proveedorDTO);
+            SupplierDTO supplierSaved = supplierService.saveSupplier(supplierDTO);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("proveedor", proveedorGuardado);
-            response.put("mensaje", "Proveedor guardado exitosamente");
+            response.put("supplier", supplierSaved);
+            response.put("message", "Supplier saved successfully");
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error interno del servidor",
-                    "mensaje", e.getMessage()
+                    "error", "Internal server error",
+                    "message", e.getMessage()
                 ));
         }
     }
 
     @GetMapping
-    public ResponseEntity<List<ProveedorDTO>> listarProveedores() {
-        List<ProveedorEntity> proveedores = proveedorService.listarProveedores();
-        log.info("Proveedores: {}", proveedores);
-        List<ProveedorDTO> proveedoresDTO = proveedores.stream()
-            .map(proveedorMapper::toDTO)
+    public ResponseEntity<List<SupplierDTO>> listSuppliers() {
+        List<SupplierEntity> suppliers = supplierService.listSuppliers();
+        log.info("Suppliers: {}", suppliers);
+        List<SupplierDTO> suppliersDTO = suppliers.stream()
+            .map(supplierMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(proveedoresDTO);
+        return ResponseEntity.ok(suppliersDTO);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerProveedor(@PathVariable Long id) {
-        Optional<ProveedorEntity> proveedor = proveedorService.obtenerPorId(id);
-        if (proveedor.isPresent()) {
-            return ResponseEntity.ok(proveedorMapper.toDTO(proveedor.get()));
+    public ResponseEntity<?> getSupplier(@PathVariable Long id) {
+        Optional<SupplierEntity> supplier = supplierService.getById(id);
+        if (supplier.isPresent()) {
+            return ResponseEntity.ok(supplierMapper.toDTO(supplier.get()));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Proveedor no encontrado"
+                "message", "Supplier no found"
             ));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarProveedor(@PathVariable Long id, @Valid @RequestBody ProveedorDTO proveedorDTO) {
-        Optional<ProveedorEntity> proveedorExistente = proveedorService.obtenerPorId(id);
-        if (proveedorExistente.isPresent()) {
-            ProveedorEntity proveedorEntity = proveedorMapper.toEntity(proveedorDTO);
-            ProveedorEntity actualizado = proveedorService.actualizarProveedor(id, proveedorEntity);
-            return ResponseEntity.ok(proveedorMapper.toDTO(actualizado));
+    public ResponseEntity<?> updateSupplier(@PathVariable Long id, @Valid @RequestBody SupplierDTO supplierDTO) {
+        Optional<SupplierEntity> supplierExisting = supplierService.getById(id);
+        if (supplierExisting.isPresent()) {
+            SupplierEntity supplierEntity = supplierMapper.toEntity(supplierDTO);
+            SupplierEntity updated = supplierService.updateSupplier(id, supplierEntity);
+            return ResponseEntity.ok(supplierMapper.toDTO(updated));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Proveedor no encontrado"
+                "message", "Supplier no found"
             ));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminarProveedor(@PathVariable Long id) {
-        Optional<ProveedorEntity> proveedor = proveedorService.obtenerPorId(id);
-        if (proveedor.isPresent()) {
-            proveedorService.eliminarProveedor(id);
+    public ResponseEntity<?> deleteSupplier(@PathVariable Long id) {
+        Optional<SupplierEntity> supplier = supplierService.getById(id);
+        if (supplier.isPresent()) {
+            supplierService.deleteSupplier(id);
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "mensaje", "Proveedor eliminado exitosamente"
+                "message", "Supplier deleted successfully"
             ));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Proveedor no encontrado"
+                "message", "Supplier no found"
             ));
     }
 
-    @GetMapping("/ciudad/{ciudad}")
-    public ResponseEntity<List<ProveedorDTO>> listarPorCiudad(@PathVariable String ciudad) {
-        List<ProveedorEntity> proveedores = proveedorService.listarPorCiudad(ciudad);
-        List<ProveedorDTO> proveedoresDTO = proveedores.stream()
-            .map(proveedorMapper::toDTO)
+    @GetMapping("/city/{city}")
+    public ResponseEntity<List<SupplierDTO>> listByCity(@PathVariable String city) {
+        List<SupplierEntity> suppliers = supplierService.listByCity(city);
+        List<SupplierDTO> suppliersDTO = suppliers.stream()
+            .map(supplierMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(proveedoresDTO);
+        return ResponseEntity.ok(suppliersDTO);
     }
 
-    @GetMapping("/negocio/{negocioId}")
-    public ResponseEntity<List<ProveedorDTO>> listarPorNegocio(@PathVariable Long negocioId) {
-        List<ProveedorEntity> proveedores = negocioProveedoresService.obtenerProveedoresPorNegocio(negocioId);
-        List<ProveedorDTO> proveedoresDTO = proveedores.stream()
-            .map(proveedorMapper::toDTO)
+    @GetMapping("/business/{businessId}")
+    public ResponseEntity<List<SupplierDTO>> listByBusiness(@PathVariable Long businessId) {
+        List<SupplierEntity> suppliers = businessSuppliersService.getSuppliersByBusiness(businessId);
+        List<SupplierDTO> suppliersDTO = suppliers.stream()
+            .map(supplierMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(proveedoresDTO);
+        return ResponseEntity.ok(suppliersDTO);
     }
 
     /**
-     * Get provider catalog from OpenFoodFacts based on provider tipo
+     * Get provider catalog from OpenFoodFacts based on provider type
      */
-    @GetMapping("/{id}/catalogo")
-    public ResponseEntity<?> obtenerCatalogo(@PathVariable Long id,
+    @GetMapping("/{id}/catalog")
+    public ResponseEntity<?> getCatalog(@PathVariable Long id,
                                               @RequestParam(required = false, defaultValue = "50") int pageSize) {
         try {
-            Optional<ProveedorEntity> proveedorOpt = proveedorService.obtenerPorId(id);
-            if (proveedorOpt.isEmpty()) {
+            Optional<SupplierEntity> supplierOpt = supplierService.getById(id);
+            if (supplierOpt.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of(
                         "success", false,
-                        "mensaje", "Proveedor no encontrado"
+                        "message", "Supplier no found"
                     ));
             }
 
-            ProveedorEntity proveedor = proveedorOpt.get();
-            String categoriaOpenFoodFacts = mapTipoToOpenFoodFactsCategory(proveedor.getTipo());
+            SupplierEntity supplier = supplierOpt.get();
+            String categoryOpenFoodFacts = mapTypeToOpenFoodFactsCategory(supplier.getType());
             
-            List<ProductoDTO> productos = openFoodFactsService.obtenerPorCategoriaDeOpenFoodFacts(categoriaOpenFoodFacts, pageSize);
+            List<ProductDTO> products = openFoodFactsService.getByCategoryFromOpenFoodFacts(categoryOpenFoodFacts, pageSize);
             
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "proveedor", proveedorMapper.toDTO(proveedor),
-                "productos", productos
+                "supplier", supplierMapper.toDTO(supplier),
+                "products", products
             ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al obtener catálogo",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get catálogo",
+                    "message", e.getMessage()
                 ));
         }
     }
 
     /**
-     * Map proveedor tipo to OpenFoodFacts category tags
+     * Map supplier type to OpenFoodFacts category tags
      */
-    private String mapTipoToOpenFoodFactsCategory(ProveedorEntity.TipoProveedor tipo) {
-        return switch (tipo) {
-            case alimentacion -> "food";
-            case bebidas -> "beverages";
-            case limpieza -> "cleaning-products";
-            case farmacia -> "pharmaceuticals";
-            case perfumeria -> "personal-care";
-            case electronica -> "electronics";
-            case hogar -> "home";
-            case jardin -> "garden";
-            case ropa -> "clothing";
-            case juguetes -> "toys";
-            case otros -> "food"; // Default to food for "otros"
+    private String mapTypeToOpenFoodFactsCategory(SupplierEntity.SupplierType type) {
+        return switch (type) {
+            case food -> "food";
+            case beverages -> "beverages";
+            case cleaning -> "cleaning-products";
+            case pharmacy -> "pharmaceuticals";
+            case perfumery -> "personal-care";
+            case electronics -> "electronics";
+            case home -> "home";
+            case garden -> "garden";
+            case clothing -> "clothing";
+            case toys -> "toys";
+            case other -> "food"; // Default to food for "other"
         };
     }
 }

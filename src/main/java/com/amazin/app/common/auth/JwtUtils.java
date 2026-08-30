@@ -1,6 +1,6 @@
 package com.amazin.app.common.auth;
 
-import com.amazin.app.usuario.model.UsuarioDetails;
+import com.amazin.app.user.model.AppUserDetails;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
@@ -25,11 +25,11 @@ public class JwtUtils {
 
     @PostConstruct
     public void init() {
-        key = obtenerClaveFirma();
+        key = getClaveFirma();
     }
 
-    public String generarTokenJwt(Authentication authentication) {
-        UsuarioDetails userDetails = (UsuarioDetails) authentication.getPrincipal();
+    public String generateTokenJwt(Authentication authentication) {
+        AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
 
         return Jwts.builder()
                 .setSubject(userDetails.getUsername())
@@ -38,11 +38,11 @@ public class JwtUtils {
                         .collect(Collectors.joining(",")))
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_EXPIRATION_MS))
-                .signWith(obtenerClaveFirma())
+                .signWith(getClaveFirma())
                 .compact();
     }
 
-    public SecretKey obtenerClaveFirma(){
+    public SecretKey getClaveFirma(){
         if (key == null) {
             Dotenv dotenv = Dotenv.load();
             String secret = dotenv.get("JWT_SECRET");
@@ -54,10 +54,10 @@ public class JwtUtils {
         return key;
     }
 
-    public Claims obtenerPayloadJwt(String token) {
+    public Claims getPayloadJwt(String token) {
         try {
             return Jwts.parserBuilder()
-                    .setSigningKey(obtenerClaveFirma())
+                    .setSigningKey(getClaveFirma())
                     .build()
                     .parseClaimsJws(token)
                     .getBody();

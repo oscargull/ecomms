@@ -12,7 +12,7 @@ export function BusinessProvider({ children }) {
 
   // Fetch user's business from /my-negocio endpoint
   const loadMyBusiness = useCallback(async () => {
-    if (!auth.isAuthenticated || auth.userRole !== 'VENDEDOR') {
+    if (!auth.isAuthenticated || auth.userRole !== 'SELLER') {
       setMyBusiness(null);
       setLoading(false);
       return;
@@ -20,8 +20,8 @@ export function BusinessProvider({ children }) {
 
     try {
       setLoading(true);
-      const business = await apiClient.get('/negocios/my-negocio');
-      if (business && business.negocio_id) {
+      const business = await apiClient.get('/businesses/my-business');
+      if (business && business.business_id) {
         setMyBusiness(business);
       } else {
         setMyBusiness(null);
@@ -41,7 +41,7 @@ export function BusinessProvider({ children }) {
 
   // Load business when user is authenticated as VENDEDOR
   useEffect(() => {
-    if (auth.isAuthenticated && auth.userRole === 'VENDEDOR' && !auth.loading) {
+    if (auth.isAuthenticated && auth.userRole === 'SELLER' && !auth.loading) {
       loadMyBusiness();
     } else if (!auth.isAuthenticated) {
       // Clear business when user logs out
@@ -58,8 +58,8 @@ export function BusinessProvider({ children }) {
   const selectBusiness = async (businessId) => {
     try {
       // Call API to associate business with user
-      await apiClient.post('/negocios/select', {
-        negocio_id: businessId
+      await apiClient.post('/businesses/select', {
+        business_id: businessId
       });
       
       // Reload from /my-negocio endpoint to get the updated business

@@ -1,4 +1,4 @@
-package com.amazin.app.localizacion.dto;
+package com.amazin.app.location.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,16 +9,16 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class LocalizacionDTO {
+public class LocationDTO {
     private Long id;
-    private BigDecimal latitud;
-    private BigDecimal longitud;
-    private String direccionCompleta;
-    private String ciudad;
-    private String estado;
-    private String codigoPostal;
-    private String pais;
-    private String barrio;
-    private String referencia;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    private String fullAddress;
+    private String city;
+    private String status;
+    private String postalCode;
+    private String country;
+    private String neighborhood;
+    private String reference;
 }
 

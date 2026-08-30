@@ -41,7 +41,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             try {
                 // Validate token and get claims (validation happens in getJwtPayload)
-                Claims claims = jwtUtils.obtenerPayloadJwt(jwt);
+                Claims claims = jwtUtils.getPayloadJwt(jwt);
                 
                 // Extract roles from claims
                 Object rolesClaim = claims.get("roles");
@@ -63,13 +63,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
             } catch (ExpiredJwtException e) {
-                enviarRespuestaError(response, "Token has expired", HttpServletResponse.SC_UNAUTHORIZED);
+                sendResponseError(response, "Token has expired", HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             } catch (JwtException e) {
-                enviarRespuestaError(response, "Invalid token: " + e.getMessage(), HttpServletResponse.SC_UNAUTHORIZED);
+                sendResponseError(response, "Invalid token: " + e.getMessage(), HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             } catch (Exception e) {
-                enviarRespuestaError(response, "Authentication error: " + e.getMessage(), HttpServletResponse.SC_UNAUTHORIZED);
+                sendResponseError(response, "Authentication error: " + e.getMessage(), HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
         }
@@ -77,7 +77,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void enviarRespuestaError(HttpServletResponse response, String message, int status) throws IOException {
+    private void sendResponseError(HttpServletResponse response, String message, int status) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * DTO genérico para respuestas paginadas.
+ * DTO genérico para responses paginadas.
  * Contiene los datos de la página actual junto con metadatos de paginación.
  */
 @Data
@@ -22,7 +22,7 @@ public class PaginatedResponse<T> {
     private List<T> data;
     
     /**
-     * Número total de elementos en todas las páginas
+     * Número total de elementos en all las páginas
      */
     private long totalItems;
     

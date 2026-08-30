@@ -17,7 +17,7 @@ export function ToastProvider({ children }) {
             return;
         }
 
-        const username = user.username || user.nombre || 'unknown';
+        const username = user.username || user.name || 'unknown';
 
         // Configurar cliente WebSocket
         const client = new Client({

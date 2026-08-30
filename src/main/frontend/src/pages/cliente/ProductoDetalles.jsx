@@ -37,7 +37,7 @@ function ProductoDetalles() {
     return null;
   }, [producto, codigo]);
 
-  const productoId = producto?.productoId || null;
+  const productoId = producto?.product_id ?? producto?.productId ?? producto?.id ?? null;
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -77,8 +77,8 @@ function ProductoDetalles() {
       if (!productoId) return;
       try {
         const resp = await clienteService.isFavorito(productoId);
-        if (isMounted && resp && typeof resp.favorito === 'boolean') {
-          setIsFavorito(resp.favorito);
+        if (isMounted && resp && typeof resp.favorite === 'boolean') {
+          setIsFavorito(resp.favorite);
         }
       } catch (err) {
         console.debug('No se pudo comprobar estado favorito en detalles', err);
@@ -121,10 +121,10 @@ function ProductoDetalles() {
   const handleStoreSelect = (store) => {
     if (!productPreferenceKey || !store) return;
     const preference = {
-      negocioId: store.negocioId,
-      nombreNegocio: store.nombreNegocio,
-      precioVenta: store.precioVenta ?? null,
-      ciudad: store.ciudad ?? null
+      negocioId: store.businessId,
+      nombreNegocio: store.businessName,
+      precioVenta: store.salePrice ?? null,
+      ciudad: store.city ?? null
     };
     storePreferences.set(productPreferenceKey, preference);
     setSelectedStore(preference);
@@ -211,12 +211,12 @@ function ProductoDetalles() {
           <div className="text-center mb-4 position-relative">
             <img
               src={
-                producto.urlImagen ||
+                producto.imageUrl ||
                 producto.image_url ||
                 producto.image_small_url ||
                 'https://via.placeholder.com/400x300?text=Producto'
               }
-              alt={producto.titulo || producto.product_name || 'Producto'}
+              alt={producto.title || producto.product_name || 'Producto'}
               className="img-fluid rounded"
               style={{ maxHeight: '320px', objectFit: 'cover' }}
             />
@@ -246,17 +246,17 @@ function ProductoDetalles() {
             )}
           </div>
           <h3 className="fw-bold">
-            {producto.titulo || producto.product_name || producto.title || 'Producto sin nombre'}
+            {producto.title || producto.product_name || 'Producto sin nombre'}
           </h3>
-          {producto.marca && (
+          {producto.brand && (
             <p className="text-muted mb-2">
               <i className="bi bi-shop me-2"></i>
-              {producto.marca}
+              {producto.brand}
             </p>
           )}
-          <p className="text-muted">{producto.descripcion || producto.ingredients_text || 'Sin descripción disponible.'}</p>
+          <p className="text-muted">{producto.description || producto.ingredients_text || 'Sin descripción disponible.'}</p>
           <div className="d-flex flex-wrap gap-2 mt-3">
-            {producto.categoria && <span className="badge bg-secondary">{producto.categoria}</span>}
+            {producto.category && <span className="badge bg-secondary">{producto.category}</span>}
             {/* {producto.nutriScore && (
               <span className="badge bg-info text-dark">Nutri-Score {producto.nutriScore.toUpperCase()}</span>
             )}
@@ -268,8 +268,8 @@ function ProductoDetalles() {
             <h4 className="text-primary mb-3">
               {selectedStore?.precioVenta
                 ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(selectedStore.precioVenta)
-                : producto.precio
-                ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(producto.precio)
+                : producto.price
+                ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(producto.price)
                 : 'Consultar precio en tiendas'}
             </h4>
             <button
@@ -336,14 +336,14 @@ function ProductoDetalles() {
           </div>
         )}
         {tiendas.map((store) => {
-          const isSelected = selectedStore?.negocioId === store.negocioId;
+          const isSelected = selectedStore?.negocioId === store.businessId;
           return (
-          <div key={store.negocioId} className="list-group-item px-0 py-3">
+          <div key={store.businessId} className="list-group-item px-0 py-3">
             <div className="d-flex gap-3">
               <div className="flex-shrink-0">
                 <img
-                  src={store.imagenUrl || 'https://via.placeholder.com/80x80?text=Tienda'}
-                  alt={store.nombreNegocio}
+                  src={store.imageUrl || 'https://via.placeholder.com/80x80?text=Tienda'}
+                  alt={store.businessName}
                   className="rounded"
                   style={{ width: '80px', height: '80px', objectFit: 'cover' }}
                 />
@@ -351,32 +351,32 @@ function ProductoDetalles() {
               <div className="flex-grow-1">
                 <div className="d-flex justify-content-between">
                   <div>
-                    <h5 className="mb-1">{store.nombreNegocio}</h5>
+                    <h5 className="mb-1">{store.businessName}</h5>
                     <p className="text-muted mb-1">
-                      {store.direccion} {store.ciudad && `- ${store.ciudad}`}
+                      {store.address} {store.city && `- ${store.city}`}
                     </p>
                     <div className="d-flex flex-wrap gap-2">
-                      {store.telefono && (
+                      {store.phone && (
                         <span className="text-muted">
                           <i className="bi bi-telephone me-1"></i>
-                          {store.telefono}
+                          {store.phone}
                         </span>
                       )}
-                      {store.sitioWeb && (
-                        <a href={store.sitioWeb} target="_blank" rel="noreferrer" className="text-decoration-none">
+                      {store.website && (
+                        <a href={store.website} target="_blank" rel="noreferrer" className="text-decoration-none">
                           <i className="bi bi-globe me-1"></i>Sitio web
                         </a>
                       )}
                     </div>
                   </div>
                   <div className="text-end">
-                    {store.precioVenta && (
+                    {store.salePrice && (
                       <p className="fw-bold text-primary mb-1">
-                        {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(store.precioVenta)}
+                        {new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(store.salePrice)}
                       </p>
                     )}
-                    <span className={`badge ${store.cantidad > (store.cantidadMinima || 0) ? 'bg-success' : 'bg-warning text-dark'}`}>
-                      Stock: {store.cantidad ?? 'N/D'}
+                    <span className={`badge ${store.quantity > (store.minQuantity || 0) ? 'bg-success' : 'bg-warning text-dark'}`}>
+                      Stock: {store.quantity ?? 'N/D'}
                     </span>
                     <div className="mt-3">
                       <button

@@ -12,14 +12,14 @@ export default function TiendaDetailsModal({ negocio, onClose }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  const negocioId = negocio?.negocio_id ?? negocio?.negocioId;
-  const nombre = negocio?.nombre || 'Tienda';
-  const tipo = negocio?.tipo;
-  const direccion = negocio?.localizacion?.direccionCompleta || negocio?.direccion || 'Dirección no disponible';
-  const telefono = negocio?.telefono || null;
-  const sitioWeb = negocio?.sitioWeb || negocio?.sitio_web || null;
+  const negocioId = negocio?.business_id ?? negocio?.businessId;
+  const nombre = negocio?.name || 'Tienda';
+  const tipo = negocio?.type;
+  const direccion = negocio?.location?.fullAddress || negocio?.address || 'Dirección no disponible';
+  const telefono = negocio?.phone || null;
+  const sitioWeb = negocio?.website || null;
   const rating = negocio?.rating || null;
-  const totalRatings = negocio?.totalRatings || negocio?.total_ratings || null;
+  const totalRatings = negocio?.total_ratings || null;
 
   useEffect(() => {
     if (negocioId) {
@@ -37,21 +37,16 @@ export default function TiendaDetailsModal({ negocio, onClose }) {
       const productosData = response?.data || response || [];
       
       // Mapear productos al formato esperado por ProductCard
-      const mappedProducts = productosData.map(producto => {
-        // Si viene del inventario, puede tener precioVenta
-        const precio = producto.precioVenta || producto.precio || producto.price || 0;
-        return {
-          productoId: producto.productoId || producto.producto_id,
-          titulo: producto.titulo || producto.nombre || producto.product_name,
-          descripcion: producto.descripcion || producto.description,
-          categoria: producto.categoria || producto.category,
-          precio: precio,
-          urlImagen: producto.urlImagen || producto.url_imagen || producto.image_url || producto.image_small_url,
-          marca: producto.marca || producto.brand || producto.brands,
-          codigo: producto.codigo || producto.code || producto.barcode,
-          stock: producto.stock || producto.cantidad,
-        };
-      });
+      const mappedProducts = productosData.map(producto => ({
+        product_id: producto.product_id,
+        title: producto.title,
+        description: producto.description,
+        category: producto.category,
+        price: producto.price || 0,
+        imageUrl: producto.imageUrl,
+        brand: producto.brand,
+        code: producto.code,
+      }));
       
       setProducts(mappedProducts);
     } catch (err) {
@@ -66,17 +61,17 @@ export default function TiendaDetailsModal({ negocio, onClose }) {
   // Filtrar productos por búsqueda y categoría
   const filteredProducts = products.filter(product => {
     const matchesSearch = !searchTerm || 
-      (product.titulo || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (product.descripcion || '').toLowerCase().includes(searchTerm.toLowerCase());
+      (product.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (product.description || '').toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesCategory = selectedCategory === 'all' || 
-      (product.categoria || '').toLowerCase() === selectedCategory.toLowerCase();
+      (product.category || '').toLowerCase() === selectedCategory.toLowerCase();
     
     return matchesSearch && matchesCategory;
   });
 
   // Obtener categorías únicas
-  const categories = ['all', ...new Set(products.map(p => p.categoria).filter(Boolean))];
+  const categories = ['all', ...new Set(products.map(p => p.category).filter(Boolean))];
 
   const iconPath = getNegocioIconPath(tipo);
 
@@ -213,7 +208,7 @@ export default function TiendaDetailsModal({ negocio, onClose }) {
             ) : (
               <div className="row g-4">
                 {filteredProducts.map((product) => (
-                  <div key={product.codigo || product.productoId || product.code} className="col-6 col-md-4 col-lg-3">
+                  <div key={product.code || product.product_id} className="col-6 col-md-4 col-lg-3">
                     <ProductCard product={product} />
                   </div>
                 ))}

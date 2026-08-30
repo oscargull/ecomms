@@ -67,7 +67,7 @@ public class EmbeddingController {
 	 * @param title       Product title
 	 * @param description Product description (optional)
 	 * @param category    Product category (optional)
-	 * @param marca       Product brand (optional)
+	 * @param brand       Product brand (optional)
 	 * @return Map containing the embedding response
 	 */
 	@GetMapping("/embedding/product")
@@ -75,7 +75,7 @@ public class EmbeddingController {
 			@RequestParam String title,
 			@RequestParam(required = false) String description,
 			@RequestParam(required = false) String category,
-			@RequestParam(required = false) String marca) {
+			@RequestParam(required = false) String brand) {
 
 		StringBuilder textBuilder = new StringBuilder(title);
 		if (description != null && !description.isEmpty()) {
@@ -84,8 +84,8 @@ public class EmbeddingController {
 		if (category != null && !category.isEmpty()) {
 			textBuilder.append(" ").append(category);
 		}
-		if (marca != null && !marca.isEmpty()) {
-			textBuilder.append(" ").append(marca);
+		if (brand != null && !brand.isEmpty()) {
+			textBuilder.append(" ").append(brand);
 		}
 
 		EmbeddingResponse embeddingResponse = this.embeddingModel.embedForResponse(

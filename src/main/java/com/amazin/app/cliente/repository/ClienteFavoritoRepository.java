@@ -1,22 +1,22 @@
-package com.amazin.app.cliente.repository;
+package com.amazin.app.customer.repository;
 
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.cliente.model.ClienteFavoritoEntity;
-import com.amazin.app.cliente.model.ClienteFavoritoId;
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.customer.model.CustomerFavoriteEntity;
+import com.amazin.app.customer.model.CustomerFavoriteId;
+import com.amazin.app.product.model.ProductEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface ClienteFavoritoRepository extends JpaRepository<ClienteFavoritoEntity, ClienteFavoritoId> {
+public interface CustomerFavoriteRepository extends JpaRepository<CustomerFavoriteEntity, CustomerFavoriteId> {
 
-    List<ClienteFavoritoEntity> findByCliente(ClienteEntity cliente);
+    List<CustomerFavoriteEntity> findByCustomer(CustomerEntity customer);
 
-    boolean existsByClienteAndProducto(ClienteEntity cliente, ProductoEntity producto);
+    boolean existsByCustomerAndProduct(CustomerEntity customer, ProductEntity product);
 
-    void deleteByClienteAndProducto(ClienteEntity cliente, ProductoEntity producto);
+    void deleteByCustomerAndProduct(CustomerEntity customer, ProductEntity product);
 }
 
 

@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
-// controlador REST para gestionar notificaciones push
-// publica notificaciones en Redis que son consumidas por n8n
+// controller REST para gestionar notifications push
+// publica notifications en Redis que son consumidas por n8n
 @RestController
 @RequestMapping("/api/notifications")
 @Slf4j
@@ -26,14 +26,14 @@ public class NotificationController {
 
     // publica una notificación en Redis para que n8n la procese
     @PostMapping("/send")
-    public ResponseEntity<NotificationResponse> enviarNotificacion(
+    public ResponseEntity<NotificationResponse> sendNotification(
             @RequestBody NotificationRequest request) {
         
-        log.info("Recibida solicitud de notificación");
+        log.info("Recibida request de notificación");
         
-        // Validar que se proporcionó el userId
+        // Validate que se proporcionó el userId
         if (request.getUserId() == null || request.getUserId().isEmpty()) {
-            log.error("userId no proporcionado en la solicitud");
+            log.error("userId no proporcionado en la request");
             NotificationResponse errorResponse = new NotificationResponse();
             errorResponse.setSuccess(false);
             errorResponse.setMessage("userId es requerido");
@@ -52,29 +52,29 @@ public class NotificationController {
                 }
             }
             
-            // Publicar notificación en Redis
-            notificationPublisher.publicarNotificacion(
+            // Publish notificación en Redis
+            notificationPublisher.publishNotification(
                     request.getUserId(),
                     request.getTitle(),
                     request.getBody(),
                     dataMap
             );
             
-            // Construir respuesta exitosa
+            // Build response exitosa
             NotificationResponse response = new NotificationResponse();
             response.setSuccess(true);
-            response.setMessage("Notificación publicada en Redis exitosamente");
+            response.setMessage("Notificación published en Redis successfully");
             response.setSent(1);
             response.setTotal(1);
             
-            log.info("Notificación publicada en Redis para usuario: {}", request.getUserId());
+            log.info("Notificación published en Redis para user: {}", request.getUserId());
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
-            log.error("Error al procesar solicitud de notificación: {}", e.getMessage(), e);
+            log.error("Failed to process request de notificación: {}", e.getMessage(), e);
             NotificationResponse errorResponse = new NotificationResponse();
             errorResponse.setSuccess(false);
-            errorResponse.setMessage("Error al publicar notificación: " + e.getMessage());
+            errorResponse.setMessage("Failed to publish notificación: " + e.getMessage());
             errorResponse.setSent(0);
             errorResponse.setTotal(1);
             return ResponseEntity.internalServerError().body(errorResponse);

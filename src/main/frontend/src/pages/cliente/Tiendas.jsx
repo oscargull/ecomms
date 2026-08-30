@@ -20,7 +20,7 @@ export default function Tiendas() {
     if (authLoading) {
       return; // Don't redirect while auth is still loading
     }
-    if (!isAuthenticated || userRole !== 'CLIENTE') {
+    if (!isAuthenticated || userRole !== 'CUSTOMER') {
       navigate('/');
       return;
     }
@@ -44,12 +44,12 @@ export default function Tiendas() {
     loadNegocios();
   }, []);
 
-  if (!isAuthenticated || userRole !== 'CLIENTE') {
+  if (!isAuthenticated || userRole !== 'CUSTOMER') {
     return null;
   }
 
   const handleOpenNegocio = (negocio) => {
-    const negocioId = negocio.negocio_id ?? negocio.negocioId;
+    const negocioId = negocio.business_id ?? negocio.businessId;
     if (!negocioId) return;
     navigate(`/tiendas/${encodeURIComponent(negocioId)}`);
   };
@@ -112,7 +112,7 @@ export default function Tiendas() {
               <div className="container-fluid">
                 <div className="row g-4">
                   {negocios.map((negocio) => {
-                    const key = negocio.negocio_id ?? negocio.negocioId;
+                    const key = negocio.business_id ?? negocio.businessId;
                     return (
                       <div key={key} className="col-6 col-md-4 col-lg-3">
                         <BusinessCard business={negocio} onClick={() => handleOpenNegocio(negocio)} />

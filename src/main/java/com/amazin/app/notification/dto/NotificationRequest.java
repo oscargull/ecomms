@@ -10,7 +10,7 @@ import java.util.Map;
 @Getter
 @Setter
 public class NotificationRequest {
-    private String userId;     // ID del usuario (requerido)
+    private String userId;     // ID del user (requerido)
     private String title;
     private String body;
     private Map<String, Object> data;

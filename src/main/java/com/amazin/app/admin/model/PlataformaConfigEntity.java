@@ -8,11 +8,11 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "plataforma_config")
+@Table(name = "platform_config")
 @Getter
 @Setter
 @NoArgsConstructor
-public class PlataformaConfigEntity {
+public class PlatformConfigEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,8 +20,8 @@ public class PlataformaConfigEntity {
     private Long id;
 
     /**
-     * Comisión base de la plataforma aplicada a los pedidos
-     * cuando un negocio no tiene una comisión específica.
+     * Comisión base de la platform aplicada a los orders
+     * cuando un business no tiene una comisión específica.
      * Valor expresado en porcentaje (ej. 5.0 = 5%).
      */
     @Column(name = "base_commission_percent", precision = 5, scale = 2)
@@ -29,7 +29,7 @@ public class PlataformaConfigEntity {
 
     /**
      * Importe por minuto asociado a la suscripción Amazin Plus.
-     * Se usa para simular ingresos recurrentes de usuarios premium.
+     * Se usa para simulate recurring revenue de users premium.
      */
     @Column(name = "plus_price_per_minute", precision = 10, scale = 4)
     private BigDecimal plusPricePerMinute = BigDecimal.valueOf(0.02);

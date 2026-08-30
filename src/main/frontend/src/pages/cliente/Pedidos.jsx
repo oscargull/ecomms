@@ -32,7 +32,7 @@ function Pedidos() {
   }
 
   useEffect(() => {
-    if (!isAuthenticated || userRole !== 'CLIENTE') return;
+    if (!isAuthenticated || userRole !== 'CUSTOMER') return;
 
     const loadCompras = async () => {
       setLoading(true);
@@ -53,7 +53,7 @@ function Pedidos() {
   }, [isAuthenticated, userRole]);
 
   useEffect(() => {
-    if (!isAuthenticated || userRole !== 'CLIENTE') return;
+    if (!isAuthenticated || userRole !== 'CUSTOMER') return;
     if (!compras || compras.length === 0) return;
 
     let cancelled = false;
@@ -64,11 +64,11 @@ function Pedidos() {
         const results = await Promise.all(
           compras.map(async (compra) => {
             try {
-              const response = await clienteService.getResumenEntrega(compra.compraId);
-              return { compraId: compra.compraId, data: response };
+              const response = await clienteService.getResumenEntrega(compra.purchaseId);
+              return { purchaseId: compra.purchaseId, data: response };
             } catch (err) {
               // Silenciar errores individuales para no romper toda la vista
-              console.debug('No se pudo cargar el resumen de entrega para compra', compra.compraId, err);
+              console.debug('No se pudo cargar el resumen de entrega para compra', compra.purchaseId, err);
               return null;
             }
           })
@@ -77,9 +77,9 @@ function Pedidos() {
         const next = {};
         results
           .filter(Boolean)
-          .forEach(({ compraId, data }) => {
+          .forEach(({ purchaseId, data }) => {
             // Algunos clientes axios devuelven en data, otros ya desenvuelven
-            next[compraId] = data?.data ?? data;
+            next[purchaseId] = data?.data ?? data;
           });
         setResumenes(next);
       } finally {
@@ -96,22 +96,22 @@ function Pedidos() {
     };
   }, [compras, isAuthenticated, userRole]);
 
-  if (!isAuthenticated || userRole !== 'CLIENTE') {
+  if (!isAuthenticated || userRole !== 'CUSTOMER') {
     return null; // Will be handled by navigation
   }
 
   const renderEstadoBadge = (estado) => {
     const value = (estado || '').toString();
     const map = {
-      PENDIENTE: 'warning',
-      CONFIRMADA: 'info',
-      EN_PREPARACION: 'primary',
-      ENVIADA: 'primary',
-      ENTREGADA: 'success',
-      CANCELADA: 'danger',
+      PENDING: 'warning',
+      CONFIRMED: 'info',
+      PREPARING: 'primary',
+      SHIPPED: 'primary',
+      DELIVERED: 'success',
+      CANCELLED: 'danger',
     };
     const variant = map[value] || 'secondary';
-    return <span className={`badge bg-${variant}`}>{value || 'PENDIENTE'}</span>;
+    return <span className={`badge bg-${variant}`}>{value || 'PENDING'}</span>;
   };
 
   return (
@@ -169,34 +169,34 @@ function Pedidos() {
               <div className="container-fluid">
                 <div className="row g-3">
                   {compras.map((compra) => (
-                    <div key={compra.compraId} className="col-12 col-md-6 col-lg-4">
+                    <div key={compra.purchaseId} className="col-12 col-md-6 col-lg-4">
                       <div className="card shadow-sm border-0 h-100">
                         <div className="card-body d-flex flex-column">
                           {/* Cabecera de pedido */}
                           <div className="d-flex justify-content-between align-items-start mb-2">
                             <div>
-                              <h5 className="card-title mb-1">Pedido #{compra.compraId}</h5>
+                              <h5 className="card-title mb-1">Pedido #{compra.purchaseId}</h5>
                               <small className="text-muted">
-                                {compra.fechaCompra
-                                  ? new Date(compra.fechaCompra).toLocaleString('es-ES')
+                                {compra.purchaseDate
+                                  ? new Date(compra.purchaseDate).toLocaleString('es-ES')
                                   : 'Fecha no disponible'}
                               </small>
                             </div>
-                            {renderEstadoBadge(compra.estado)}
+                            {renderEstadoBadge(compra.status)}
                           </div>
-                          {compra.direccionEntrega && (
+                          {compra.deliveryAddress && (
                             <p className="text-muted small mb-2">
                               <i className="bi bi-geo-alt me-1"></i>
-                              {compra.direccionEntrega}
+                              {compra.deliveryAddress}
                             </p>
                           )}
-                          {compra.descripcion && (
-                            <p className="text-muted small mb-2">{compra.descripcion}</p>
+                          {compra.description && (
+                            <p className="text-muted small mb-2">{compra.description}</p>
                           )}
 
                           {/* Resumen de tiendas / aprobación */}
                           {(() => {
-                            const resumen = resumenes[compra.compraId];
+                            const resumen = resumenes[compra.purchaseId];
                             if (loadingResumenes && !resumen) {
                               return (
                                 <div className="text-muted small mb-2">
@@ -209,11 +209,11 @@ function Pedidos() {
                               return null;
                             }
                             const {
-                              totalTiendas,
-                              tiendasCompletamenteAprobadas,
+                              totalStores,
+                              storesCompletamenteAprobadas,
                               totalItems,
-                              itemsAprobados,
-                              distanciaTotalKm,
+                              itemsApproved,
+                              totalDistanceKm,
                               routeGeometry,
                             } = resumen;
 
@@ -230,21 +230,21 @@ function Pedidos() {
                                   <small className="text-muted">
                                     Tiendas aprobadas:{' '}
                                     <span className="fw-semibold">
-                                      {tiendasCompletamenteAprobadas}/{totalTiendas || 0}
+                                      {storesCompletamenteAprobadas}/{totalStores || 0}
                                     </span>
                                   </small>
                                   <small className="text-muted">
                                     Items aprobados:{' '}
                                     <span className="fw-semibold">
-                                      {itemsAprobados}/{totalItems || 0}
+                                      {itemsApproved}/{totalItems || 0}
                                     </span>
                                   </small>
                                 </div>
-                                {distanciaTotalKm && (
+                                {totalDistanceKm && (
                                   <small className="text-muted d-block mb-1">
                                     Distancia estimada de ruta:{' '}
                                     <span className="fw-semibold">
-                                      {distanciaTotalKm.toFixed(1)} km
+                                      {totalDistanceKm.toFixed(1)} km
                                     </span>
                                   </small>
                                 )}
@@ -287,7 +287,7 @@ function Pedidos() {
                               <div>
                                 <small className="text-muted d-block">Total productos</small>
                                 <span className="fw-semibold">
-                                  {formatCurrency(compra.precioTotal - (compra.deliveryCost || 0))}
+                                  {formatCurrency(compra.totalPrice - (compra.deliveryCost || 0))}
                                 </span>
                               </div>
                               <div>
@@ -301,7 +301,7 @@ function Pedidos() {
                               <div>
                                 <small className="text-muted d-block">Total</small>
                                 <span className="fw-bold text-primary">
-                                  {formatCurrency(compra.precioTotal)}
+                                  {formatCurrency(compra.totalPrice)}
                                 </span>
                               </div>
                             </div>

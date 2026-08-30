@@ -1,4 +1,4 @@
-package com.amazin.app.negocio.dto;
+package com.amazin.app.business.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,19 +9,19 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class NegocioPendienteDTO {
+public class PendingBusinessDTO {
 
-    private Long negocioId;
-    private String nombre;
-    private String tipo;
-    private String ciudad;
-    private String direccion;
+    private Long businessId;
+    private String name;
+    private String type;
+    private String city;
+    private String address;
     private String email;
-    private String telefono;
-    private String fechaRegistro;
+    private String phone;
+    private String registrationDate;
 
     /**
-     * Comisión que se propondrá al aprobar el negocio.
+     * Comisión que se propondrá al approve el business.
      */
     private Double commissionPercent;
 }

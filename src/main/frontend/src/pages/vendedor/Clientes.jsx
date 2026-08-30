@@ -28,7 +28,7 @@ export default function Clientes() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     navigate('/');
     return null;
   }
@@ -54,7 +54,7 @@ export default function Clientes() {
       setError(null);
       try {
         const response = await negocioService.getClientesForNegocio(
-          myBusiness.negocio_id ?? myBusiness.negocioId
+          myBusiness.business_id ?? myBusiness.businessId
         );
         const data = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [];
         setClientes(data);
@@ -77,11 +77,11 @@ export default function Clientes() {
 
   const handleToggleVip = async (clienteId, currentVip) => {
     try {
-      const negocioId = myBusiness.negocio_id ?? myBusiness.negocioId;
+      const negocioId = myBusiness.business_id ?? myBusiness.businessId;
       await negocioService.setClienteVip(negocioId, clienteId, !currentVip);
       setClientes((prev) =>
         prev.map((c) =>
-          c.clienteId === clienteId
+          c.customerId === clienteId
             ? {
                 ...c,
                 vip: !currentVip,
@@ -175,22 +175,22 @@ export default function Clientes() {
                       </thead>
                       <tbody>
                         {filteredClientes.map((cliente) => (
-                          <tr key={cliente.clienteId}>
+                          <tr key={cliente.customerId}>
                             <td>
                               <div className="d-flex flex-column">
                                 <span className="fw-semibold">
-                                  {cliente.nombre} {cliente.apellidos || ''}
+                                  {cliente.name} {cliente.lastNames || ''}
                                 </span>
                               </div>
                             </td>
-                            <td>{cliente.telefono || '-'}</td>
-                            <td className="text-end">{cliente.totalPedidos ?? 0}</td>
+                            <td>{cliente.phone || '-'}</td>
+                            <td className="text-end">{cliente.totalOrders ?? 0}</td>
                             <td className="text-end">
-                              {cliente.totalGastado != null
+                              {cliente.totalSpent != null
                                 ? new Intl.NumberFormat('es-ES', {
                                     style: 'currency',
                                     currency: 'EUR',
-                                  }).format(cliente.totalGastado)
+                                  }).format(cliente.totalSpent)
                                 : '€0,00'}
                             </td>
                             <td className="text-center">
@@ -200,7 +200,7 @@ export default function Clientes() {
                                   type="checkbox"
                                   role="switch"
                                   checked={!!cliente.vip}
-                                  onChange={() => handleToggleVip(cliente.clienteId, !!cliente.vip)}
+                                  onChange={() => handleToggleVip(cliente.customerId, !!cliente.vip)}
                                 />
                               </div>
                             </td>

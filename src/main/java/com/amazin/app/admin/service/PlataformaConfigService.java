@@ -1,7 +1,7 @@
 package com.amazin.app.admin.service;
 
-import com.amazin.app.admin.model.PlataformaConfigEntity;
-import com.amazin.app.admin.repository.PlataformaConfigRepository;
+import com.amazin.app.admin.model.PlatformConfigEntity;
+import com.amazin.app.admin.repository.PlatformConfigRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -9,30 +9,30 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 /**
- * Servicio de configuración de la plataforma para el panel de administración.
- * Gestiona la entidad PlataformaConfigEntity con un único registro global.
+ * Service de configuración de la platform para el panel de administración.
+ * Gestiona la entity PlatformConfigEntity con un único registration global.
  */
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class PlataformaConfigService {
+public class PlatformConfigService {
 
-    private final PlataformaConfigRepository plataformaConfigRepository;
+    private final PlatformConfigRepository platformConfigRepository;
 
-    public PlataformaConfigEntity obtenerOCrearConfiguracion() {
-        Optional<PlataformaConfigEntity> existing = plataformaConfigRepository.findAll().stream().findFirst();
+    public PlatformConfigEntity getOrCreateConfiguration() {
+        Optional<PlatformConfigEntity> existing = platformConfigRepository.findAll().stream().findFirst();
         if (existing.isPresent()) {
             return existing.get();
         }
-        PlataformaConfigEntity created = plataformaConfigRepository.save(new PlataformaConfigEntity());
-        log.info("Configuración de plataforma creada con valores por defecto, id={}", created.getId());
+        PlatformConfigEntity created = platformConfigRepository.save(new PlatformConfigEntity());
+        log.info("Configuración de platform created con valores por defecto, id={}", created.getId());
         return created;
     }
 
-    public PlataformaConfigEntity actualizarConfiguracion(PlataformaConfigEntity incoming) {
-        PlataformaConfigEntity current = obtenerOCrearConfiguracion();
+    public PlatformConfigEntity updateConfiguration(PlatformConfigEntity incoming) {
+        PlatformConfigEntity current = getOrCreateConfiguration();
 
-        // Actualizar campos de IA/ML solo si vienen en el request
+        // Update campos de IA/ML solo si vienen en el request
         if (incoming.getEmbeddingUrl() != null) current.setEmbeddingUrl(incoming.getEmbeddingUrl());
         if (incoming.getEmbeddingThreshold() != null) current.setEmbeddingThreshold(incoming.getEmbeddingThreshold());
         if (incoming.getEmbeddingMaxResults() != null) current.setEmbeddingMaxResults(incoming.getEmbeddingMaxResults());
@@ -48,7 +48,7 @@ public class PlataformaConfigService {
         if (incoming.getRouteUrl() != null) current.setRouteUrl(incoming.getRouteUrl());
         if (incoming.getRouteEnabled() != null) current.setRouteEnabled(incoming.getRouteEnabled());
 
-        return plataformaConfigRepository.save(current);
+        return platformConfigRepository.save(current);
     }
 }
 

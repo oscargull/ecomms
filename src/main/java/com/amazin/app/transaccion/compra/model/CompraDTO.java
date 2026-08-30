@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -13,30 +13,30 @@ import java.time.LocalDateTime;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class CompraDTO {
-    @JsonProperty("compra_id")
-    private Long compraId;
+public class PurchaseDTO {
+    @JsonProperty("purchase_id")
+    private Long purchaseId;
 
-    @JsonProperty("cliente_id")
-    private Long clienteId;
+    @JsonProperty("customer_id")
+    private Long customerId;
 
-    private CompraEntity.EstadoCompra estado;
+    private PurchaseEntity.PurchaseStatus status;
 
-    @JsonProperty("fecha_compra")
-    private LocalDateTime fechaCompra;
+    @JsonProperty("purchase_date")
+    private LocalDateTime purchaseDate;
 
-    @JsonProperty("fecha_entrega_esperada")
-    private LocalDate fechaEntregaEsperada;
+    @JsonProperty("expected_delivery_date")
+    private LocalDate expectedDeliveryDate;
 
-    @JsonProperty("fecha_entrega_real")
-    private LocalDateTime fechaEntregaReal;
+    @JsonProperty("actual_delivery_date")
+    private LocalDateTime actualDeliveryDate;
 
-    @JsonProperty("precio_total")
-    private BigDecimal precioTotal;
+    @JsonProperty("total_price")
+    private BigDecimal totalPrice;
 
-    private String descripcion;
+    private String description;
 
-    @JsonProperty("direccion_entrega")
-    private String direccionEntrega;
+    @JsonProperty("delivery_address")
+    private String deliveryAddress;
 }
 

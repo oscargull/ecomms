@@ -1,12 +1,12 @@
-package com.amazin.app.localizacion.service;
+package com.amazin.app.location.service;
 
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.cliente.repository.ClienteRepository;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.localizacion.repository.LocalizacionRepository;
-import com.amazin.app.negocio.dto.NegocioDTO;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.model.NegocioMapper;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.customer.repository.CustomerRepository;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.location.repository.LocationRepository;
+import com.amazin.app.business.dto.BusinessDTO;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.model.BusinessMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,42 +19,42 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class GeoService {
 
-    private final LocalizacionRepository localizacionRepository;
-    private final NegocioMapper negocioMapper;
-    private final ClienteRepository clienteRepository;
+    private final LocationRepository locationRepository;
+    private final BusinessMapper businessMapper;
+    private final CustomerRepository customerRepository;
 
-    public GeoService(LocalizacionRepository localizacionRepository,
-                      NegocioMapper negocioMapper,
-                      ClienteRepository clienteRepository) {
-        this.localizacionRepository = localizacionRepository;
-        this.negocioMapper = negocioMapper;
-        this.clienteRepository = clienteRepository;
+    public GeoService(LocationRepository locationRepository,
+                      BusinessMapper businessMapper,
+                      CustomerRepository customerRepository) {
+        this.locationRepository = locationRepository;
+        this.businessMapper = businessMapper;
+        this.customerRepository = customerRepository;
     }
 
-    public List<NegocioDTO> encontrarNegociosCercanos(Double latitud, Double longitud, Double radioKm) {
-        List<NegocioEntity> negocios = localizacionRepository.findNegociosWithinRadius(latitud, longitud, radioKm);
-        return negocios.stream()
-                .map(negocio -> construirNegocioDTOConDistancia(negocio, latitud, longitud))
-                .sorted(Comparator.comparing(NegocioDTO::getDistanciaKm, Comparator.nullsLast(Double::compare)))
+    public List<BusinessDTO> findBusinessesNearby(Double latitude, Double longitude, Double radioKm) {
+        List<BusinessEntity> businesses = locationRepository.findBusinessesWithinRadius(latitude, longitude, radioKm);
+        return businesses.stream()
+                .map(business -> buildBusinessDTOWithDistance(business, latitude, longitude))
+                .sorted(Comparator.comparing(BusinessDTO::getDistanceKm, Comparator.nullsLast(Double::compare)))
                 .collect(Collectors.toList());
     }
 
-    public List<NegocioDTO> encontrarNegociosCercaDeCliente(Long clienteId, Double radioKm) {
-        ClienteEntity cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado: " + clienteId));
-        LocalizacionEntity localizacionCliente = cliente.getLocalizacion();
-        Double latCliente = localizacionCliente != null && localizacionCliente.getLatitud() != null
-                ? localizacionCliente.getLatitud().doubleValue() : null;
-        Double lonCliente = localizacionCliente != null && localizacionCliente.getLongitud() != null
-                ? localizacionCliente.getLongitud().doubleValue() : null;
+    public List<BusinessDTO> findBusinessesNearCustomer(Long customerId, Double radioKm) {
+        CustomerEntity customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new IllegalArgumentException("Customer not found: " + customerId));
+        LocationEntity customerLocation = customer.getLocation();
+        Double customerLat = customerLocation != null && customerLocation.getLatitude() != null
+                ? customerLocation.getLatitude().doubleValue() : null;
+        Double customerLon = customerLocation != null && customerLocation.getLongitude() != null
+                ? customerLocation.getLongitude().doubleValue() : null;
 
-        List<NegocioEntity> negocios = localizacionRepository.findNegociosCercaDeCliente(clienteId, radioKm);
-        return negocios.stream()
-                .map(negocio -> construirNegocioDTOConDistancia(negocio, latCliente, lonCliente))
+        List<BusinessEntity> businesses = locationRepository.findBusinessesNearCustomer(customerId, radioKm);
+        return businesses.stream()
+                .map(business -> buildBusinessDTOWithDistance(business, customerLat, customerLon))
                 .collect(Collectors.toList());
     }
 
-    public Double calcularDistancia(Double lat1, Double lon1, Double lat2, Double lon2) {
+    public Double calculateDistance(Double lat1, Double lon1, Double lat2, Double lon2) {
         final int R = 6371; // Kilómetros
         double latDistance = Math.toRadians(lat2 - lat1);
         double lonDistance = Math.toRadians(lon2 - lon1);
@@ -65,15 +65,15 @@ public class GeoService {
         return R * c;
     }
 
-    private NegocioDTO construirNegocioDTOConDistancia(NegocioEntity negocio, Double latitud, Double longitud) {
-        NegocioDTO dto = negocioMapper.toDTO(negocio);
-        LocalizacionEntity loc = negocio.getLocalizacion();
-        if (loc != null && loc.getLatitud() != null && loc.getLongitud() != null && latitud != null && longitud != null) {
-            dto.setDistanciaKm(calcularDistancia(
-                    latitud,
-                    longitud,
-                    loc.getLatitud().doubleValue(),
-                    loc.getLongitud().doubleValue()
+    private BusinessDTO buildBusinessDTOWithDistance(BusinessEntity business, Double latitude, Double longitude) {
+        BusinessDTO dto = businessMapper.toDTO(business);
+        LocationEntity loc = business.getLocation();
+        if (loc != null && loc.getLatitude() != null && loc.getLongitude() != null && latitude != null && longitude != null) {
+            dto.setDistanceKm(calculateDistance(
+                    latitude,
+                    longitude,
+                    loc.getLatitude().doubleValue(),
+                    loc.getLongitude().doubleValue()
             ));
         }
         return dto;

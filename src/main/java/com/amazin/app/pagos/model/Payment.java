@@ -1,4 +1,4 @@
-package com.amazin.app.pagos.model;
+package com.amazin.app.payments.model;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * TODO: Implementar modelo de pago completo
- * Este modelo representa un pago con criptomonedas (MetaMask/Ethereum)
+ * TODO: Implementar model de pago completo
+ * Este model representa un pago con criptocurrencys (MetaMask/Ethereum)
  */
 @Entity
 @Table(name = "payments")
@@ -23,7 +23,7 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
 
-    // TODO: Agregar campos necesarios para el pago
+    // TODO: Add campos necesarios para el pago
     private String userId;
     private String productId;
     private BigDecimal amount;

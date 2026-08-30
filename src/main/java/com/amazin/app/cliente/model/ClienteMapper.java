@@ -1,95 +1,95 @@
-package com.amazin.app.cliente.model;
+package com.amazin.app.customer.model;
 
-import com.amazin.app.localizacion.dto.LocalizacionMapper;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
+import com.amazin.app.location.dto.LocationMapper;
+import com.amazin.app.location.model.LocationEntity;
 import org.springframework.stereotype.Component;
 
 @Component
-public class ClienteMapper {
+public class CustomerMapper {
 
-    private final LocalizacionMapper localizacionMapper;
+    private final LocationMapper locationMapper;
 
-    public ClienteMapper(LocalizacionMapper localizacionMapper) {
-        this.localizacionMapper = localizacionMapper;
+    public CustomerMapper(LocationMapper locationMapper) {
+        this.locationMapper = locationMapper;
     }
 
-    public ClienteDTO toDTO(ClienteEntity entity) {
+    public CustomerDTO toDTO(CustomerEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        ClienteDTO dto = new ClienteDTO();
-        dto.setClienteId(entity.getClienteId());
-        dto.setUsuarioId(entity.getUsuario() != null ? (long) entity.getUsuario().getUsuario_id() : null);
-        dto.setNombre(entity.getNombre());
-        dto.setApellidos(entity.getApellidos());
-        dto.setTelefono(entity.getTelefono());
+        CustomerDTO dto = new CustomerDTO();
+        dto.setCustomerId(entity.getCustomerId());
+        dto.setUserId(entity.getUser() != null ? (long) entity.getUser().getUser_id() : null);
+        dto.setName(entity.getName());
+        dto.setLastNames(entity.getLastNames());
+        dto.setPhone(entity.getPhone());
 
-        LocalizacionEntity localizacion = entity.getLocalizacion();
-        dto.setLocalizacion(localizacionMapper.toDTO(localizacion));
-        if (localizacion != null) {
-            dto.setLatitud(localizacion.getLatitud());
-            dto.setLongitud(localizacion.getLongitud());
-            dto.setDireccion(localizacion.getDireccionCompleta());
-            dto.setCiudad(localizacion.getCiudad());
-            dto.setCodigoPostal(localizacion.getCodigoPostal());
-            dto.setPais(localizacion.getPais());
+        LocationEntity location = entity.getLocation();
+        dto.setLocation(locationMapper.toDTO(location));
+        if (location != null) {
+            dto.setLatitude(location.getLatitude());
+            dto.setLongitude(location.getLongitude());
+            dto.setAddress(location.getFullAddress());
+            dto.setCity(location.getCity());
+            dto.setPostalCode(location.getPostalCode());
+            dto.setCountry(location.getCountry());
         }
 
         return dto;
     }
 
-    public ClienteEntity toEntity(ClienteDTO dto) {
+    public CustomerEntity toEntity(CustomerDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        ClienteEntity entity = new ClienteEntity();
-        entity.setClienteId(dto.getClienteId());
-        entity.setNombre(dto.getNombre());
-        entity.setApellidos(dto.getApellidos());
-        entity.setTelefono(dto.getTelefono());
-        entity.setLocalizacion(buildLocalizacionFromDTO(dto));
+        CustomerEntity entity = new CustomerEntity();
+        entity.setCustomerId(dto.getCustomerId());
+        entity.setName(dto.getName());
+        entity.setLastNames(dto.getLastNames());
+        entity.setPhone(dto.getPhone());
+        entity.setLocation(buildLocationFromDTO(dto));
         return entity;
     }
 
-    private LocalizacionEntity buildLocalizacionFromDTO(ClienteDTO dto) {
-        LocalizacionEntity localizacion = localizacionMapper.toEntity(dto.getLocalizacion());
-        if (localizacion != null) {
-            mergeLegacyFields(dto, localizacion);
-            return localizacion;
+    private LocationEntity buildLocationFromDTO(CustomerDTO dto) {
+        LocationEntity location = locationMapper.toEntity(dto.getLocation());
+        if (location != null) {
+            mergeLegacyFields(dto, location);
+            return location;
         }
-        if (dto.getLatitud() == null
-                && dto.getLongitud() == null
-                && dto.getDireccion() == null
-                && dto.getCiudad() == null
-                && dto.getCodigoPostal() == null
-                && dto.getPais() == null) {
+        if (dto.getLatitude() == null
+                && dto.getLongitude() == null
+                && dto.getAddress() == null
+                && dto.getCity() == null
+                && dto.getPostalCode() == null
+                && dto.getCountry() == null) {
             return null;
         }
-        LocalizacionEntity fallback = new LocalizacionEntity();
+        LocationEntity fallback = new LocationEntity();
         mergeLegacyFields(dto, fallback);
         return fallback;
     }
 
-    private void mergeLegacyFields(ClienteDTO dto, LocalizacionEntity localizacion) {
-        if (dto.getLatitud() != null) {
-            localizacion.setLatitud(dto.getLatitud());
+    private void mergeLegacyFields(CustomerDTO dto, LocationEntity location) {
+        if (dto.getLatitude() != null) {
+            location.setLatitude(dto.getLatitude());
         }
-        if (dto.getLongitud() != null) {
-            localizacion.setLongitud(dto.getLongitud());
+        if (dto.getLongitude() != null) {
+            location.setLongitude(dto.getLongitude());
         }
-        if (dto.getDireccion() != null) {
-            localizacion.setDireccionCompleta(dto.getDireccion());
+        if (dto.getAddress() != null) {
+            location.setFullAddress(dto.getAddress());
         }
-        if (dto.getCiudad() != null) {
-            localizacion.setCiudad(dto.getCiudad());
+        if (dto.getCity() != null) {
+            location.setCity(dto.getCity());
         }
-        if (dto.getCodigoPostal() != null) {
-            localizacion.setCodigoPostal(dto.getCodigoPostal());
+        if (dto.getPostalCode() != null) {
+            location.setPostalCode(dto.getPostalCode());
         }
-        if (dto.getPais() != null) {
-            localizacion.setPais(dto.getPais());
+        if (dto.getCountry() != null) {
+            location.setCountry(dto.getCountry());
         }
     }
 }

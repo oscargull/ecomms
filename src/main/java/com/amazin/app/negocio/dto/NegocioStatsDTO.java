@@ -1,4 +1,4 @@
-package com.amazin.app.negocio.dto;
+package com.amazin.app.business.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,11 +11,11 @@ import java.util.Map;
 @Getter
 @Setter
 @NoArgsConstructor
-public class NegocioStatsDTO {
-    private BigDecimal ventasTotales;
-    private Long pedidosTotales;
-    private Map<String, Long> pedidosPorEstado;
-    private List<Map<String, Object>> topProductos;
-    private BigDecimal ventasUltimos30Dias;
+public class BusinessStatsDTO {
+    private BigDecimal totalSales;
+    private Long totalOrders;
+    private Map<String, Long> ordersByStatus;
+    private List<Map<String, Object>> topProducts;
+    private BigDecimal salesLast30Days;
 }
 

@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Repositorio para tokens FCM de usuarios
+ * Repository para tokens FCM de users
  */
 @Repository
 public interface UserTokenRepository extends JpaRepository<UserToken, UUID> {
@@ -23,23 +23,23 @@ public interface UserTokenRepository extends JpaRepository<UserToken, UUID> {
     Optional<UserToken> findByFcmToken(String fcmToken);
 
     /**
-     * Busca todos los tokens activos de un usuario
+     * Busca all los tokens actives de un user
      */
     List<UserToken> findByUserIdAndIsActive(Integer userId, Boolean isActive);
 
     /**
-     * Obtiene todos los tokens activos de un usuario
+     * Obtiene all los tokens actives de un user
      */
     @Query("SELECT ut FROM UserToken ut WHERE ut.userId = :userId AND ut.isActive = true")
     List<UserToken> findActiveUserTokens(@Param("userId") Integer userId);
 
     /**
-     * Elimina todos los tokens de un usuario (logout)
+     * Elimina all los tokens de un user (logout)
      */
     void deleteByUserId(Integer userId);
 
     /**
-     * Desactiva otros tokens de un usuario (mantiene el token actual activo)
+     * Desactiva other tokens de un user (mantiene el token actual active)
      */
     @Modifying
     @Query("UPDATE UserToken ut SET ut.isActive = false WHERE ut.userId = :userId AND ut.fcmToken != :currentToken")

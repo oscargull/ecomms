@@ -7,26 +7,26 @@ export const adminService = {
   getDashboardServiceHealth: () => apiClient.get('/admin/dashboard/services-health'),
 
   // ---- Usuarios ----
-  getUsuarios: (params) => apiClient.getWithParams('/admin/usuarios', params || {}),
-  createUsuario: (usuario) => apiClient.post('/admin/usuarios', usuario),
-  updateUsuario: (id, usuario) => apiClient.put(`/admin/usuarios/${encodeURIComponent(id)}`, usuario),
-  deleteUsuario: (id) => apiClient.delete(`/admin/usuarios/${encodeURIComponent(id)}`),
+  getUsuarios: (params) => apiClient.getWithParams('/admin/users', params || {}),
+  createUsuario: (usuario) => apiClient.post('/admin/users', usuario),
+  updateUsuario: (id, usuario) => apiClient.put(`/admin/users/${encodeURIComponent(id)}`, usuario),
+  deleteUsuario: (id) => apiClient.delete(`/admin/users/${encodeURIComponent(id)}`),
 
   // ---- Negocios ----
-  getNegociosResumen: (params) => apiClient.getWithParams('/admin/negocios', params || {}),
-  getNegociosPendientes: () => apiClient.get('/admin/negocios/pendientes'),
+  getNegociosResumen: (params) => apiClient.getWithParams('/admin/businesses', params || {}),
+  getNegociosPendientes: () => apiClient.get('/admin/businesses/pending'),
   updateNegocioCommission: (negocioId, commissionPercent) =>
-    apiClient.patch(`/admin/negocios/${encodeURIComponent(negocioId)}/comision`, {
+    apiClient.patch(`/admin/businesses/${encodeURIComponent(negocioId)}/commission`, {
       commissionPercent,
     }),
   sendNegocioMessage: (negocioId, payload) =>
-    apiClient.post(`/admin/negocios/${encodeURIComponent(negocioId)}/message`, payload || {}),
-  getNegocioConfig: () => apiClient.get('/admin/negocios/config'),
-  updateNegocioConfig: (config) => apiClient.put('/admin/negocios/config', config),
+    apiClient.post(`/admin/businesses/${encodeURIComponent(negocioId)}/message`, payload || {}),
+  getNegocioConfig: () => apiClient.get('/admin/businesses/config'),
+  updateNegocioConfig: (config) => apiClient.put('/admin/businesses/config', config),
   approveNegocioPendiente: (negocioId) =>
-    apiClient.post(`/admin/negocios/pendientes/${encodeURIComponent(negocioId)}/aprobar`, {}),
+    apiClient.post(`/admin/businesses/pending/${encodeURIComponent(negocioId)}/approve`, {}),
   rejectNegocioPendiente: (negocioId) =>
-    apiClient.post(`/admin/negocios/pendientes/${encodeURIComponent(negocioId)}/rechazar`, {}),
+    apiClient.post(`/admin/businesses/pending/${encodeURIComponent(negocioId)}/reject`, {}),
 
   // ---- IA / ML ----
   getAIConfig: () => apiClient.get('/admin/ai/config'),
@@ -34,5 +34,3 @@ export const adminService = {
   updateDataBeautifyingFlag: (enabled) =>
     apiClient.post('/admin/ai/features/data-beautifying', { enabled }),
 };
-
-

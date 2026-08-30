@@ -30,15 +30,15 @@ export default function LiveDeliveryMap() {
                 // Normalizar y filtrar negocios con coordenadas válidas
                 const normalizedStores = negociosData
                     .map((negocio) => {
-                        const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-                        const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
+                        const lat = negocio?.latitude ?? negocio?.location?.latitude;
+                        const lng = negocio?.longitude ?? negocio?.location?.longitude;
                         if (lat == null || lng == null || isNaN(lat) || isNaN(lng)) {
                             return null;
                         }
                         return {
-                            id: negocio?.negocio_id ?? negocio?.negocioId ?? negocio?.id,
-                            name: negocio?.nombre || 'Negocio',
-                            tipo: negocio?.tipo,
+                            id: negocio?.business_id ?? negocio?.businessId ?? negocio?.id,
+                            name: negocio?.name || 'Negocio',
+                            tipo: negocio?.type,
                             lat: Number(lat),
                             lng: Number(lng),
                         };
@@ -121,8 +121,8 @@ export default function LiveDeliveryMap() {
 
                         const newDelivery = {
                             id: update.deliveryId,
-                            compraId: update.compraId,
-                            customer: `Cliente ${update.clienteId || 'N/A'}`,
+                            compraId: update.purchaseId,
+                            customer: `Cliente ${update.customerId || 'N/A'}`,
                             estado: update.status || 'ACTIVE',
                             progress: 0,
                             estimatedTime: durationSeconds > 0 ? Math.round(durationSeconds / 60) : 0,
@@ -182,8 +182,8 @@ export default function LiveDeliveryMap() {
 
                             const updatedDelivery = {
                                 id: update.deliveryId,
-                                compraId: update.compraId,
-                                customer: `Cliente ${update.clienteId || 'N/A'}`,
+                                compraId: update.purchaseId,
+                                customer: `Cliente ${update.customerId || 'N/A'}`,
                                 estado: update.status || 'ACTIVE',
                                 progress: route?.performance?.actualDurationSeconds 
                                     ? (route.performance.actualDurationSeconds / durationSeconds * 100) 
@@ -283,8 +283,8 @@ export default function LiveDeliveryMap() {
 
                 return {
                     id: delivery.deliveryId,
-                    compraId: delivery.compraId,
-                    customer: `Cliente ${delivery.clienteId || 'N/A'}`,
+                    compraId: delivery.purchaseId,
+                    customer: `Cliente ${delivery.customerId || 'N/A'}`,
                     estado: delivery.status || 'ACTIVE',
                     progress: route?.performance?.actualDurationSeconds 
                         ? (route.performance.actualDurationSeconds / durationSeconds * 100) 

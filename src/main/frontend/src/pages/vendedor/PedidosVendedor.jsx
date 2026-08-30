@@ -31,7 +31,7 @@ export default function PedidosVendedor() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     navigate('/');
     return null;
   }

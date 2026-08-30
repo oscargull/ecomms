@@ -1,13 +1,13 @@
-package com.amazin.app.producto.controller;
+package com.amazin.app.product.controller;
 
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.model.ProductoResultado;
-import com.amazin.app.producto.model.ProductoMapper;
-import com.amazin.app.producto.service.ProductoService;
-import com.amazin.app.producto.service.OpenFoodFactsService;
-import com.amazin.app.common.exception.ProductoDuplicadoException;
-import com.amazin.app.common.exception.ProductoNoEncontradoException;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.model.ProductResult;
+import com.amazin.app.product.model.ProductMapper;
+import com.amazin.app.product.service.ProductService;
+import com.amazin.app.product.service.OpenFoodFactsService;
+import com.amazin.app.common.exception.DuplicateProductException;
+import com.amazin.app.common.exception.ProductNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,222 +19,222 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 
-// controlador de productos - API de OpenFoodFacts
+// controller de products - API de OpenFoodFacts
 @Slf4j
 @RestController
-@RequestMapping("/api/productos")
+@RequestMapping("/api/products")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
-public class ProductoController {
+public class ProductController {
 
     @Autowired
-    private ProductoService productoService;
+    private ProductService productService;
 
     @Autowired
-    private ProductoMapper productoMapper;
+    private ProductMapper productMapper;
 
     @Autowired
     private OpenFoodFactsService openFoodFactsService;
     
     // Save 
     @PostMapping
-    public ResponseEntity<?> guardarProducto(@Valid @RequestBody ProductoDTO productoDTO) {
+    public ResponseEntity<?> saveProduct(@Valid @RequestBody ProductDTO productDTO) {
         try {
-            ProductoEntity productoEntityGuardado = productoService.guardarProducto(productoDTO);
+            ProductEntity productEntitySaved = productService.saveProduct(productDTO);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("producto", productoMapper.toDTO(productoEntityGuardado));
-            response.put("mensaje", "Producto guardado exitosamente");
+            response.put("product", productMapper.toDTO(productEntitySaved));
+            response.put("message", "Product saved successfully");
             
             return ResponseEntity.ok(response);
             
-        } catch (ProductoDuplicadoException e) {
+        } catch (DuplicateProductException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of(
                     "success", false,
-                    "error", "Producto duplicado", 
-                    "mensaje", e.getMessage()
+                    "error", "Duplicate product", 
+                    "message", e.getMessage()
                 ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error interno del servidor",
-                    "mensaje", e.getMessage()
+                    "error", "Internal server error",
+                    "message", e.getMessage()
                 ));
         }
     }
 
    
     
-    // obtener productos de la API de OpenFoodFacts por consulta de búsqueda
+    // get products de la API de OpenFoodFacts por query de search
     @GetMapping("/openfoodfacts")
-    public ResponseEntity<?> obtenerTodosDeOpenFoodFacts(
+    public ResponseEntity<?> getAllFromOpenFoodFacts(
             @RequestParam(required = false, defaultValue = "") String search,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            List<ProductoDTO> productos = openFoodFactsService.obtenerTodosDeOpenFoodFacts(search, pageSize);
-            return ResponseEntity.ok(productos);
+            List<ProductDTO> products = openFoodFactsService.getAllFromOpenFoodFacts(search, pageSize);
+            return ResponseEntity.ok(products);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al consultar OpenFoodFacts",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get OpenFoodFacts",
+                    "message", e.getMessage()
                 ));
         }
     }
 
-    // obtener producto de la API de OpenFoodFacts por código de barras
+    // get product de la API de OpenFoodFacts por código de barras
     @GetMapping("/openfoodfacts/{barcode}")
-    public ResponseEntity<?> obtenerDeOpenFoodFacts(@PathVariable String barcode) {
+    public ResponseEntity<?> getFromOpenFoodFacts(@PathVariable String barcode) {
         try {
-            ProductoDTO producto = openFoodFactsService.obtenerDeOpenFoodFacts(barcode);
-            return ResponseEntity.ok(producto);
-        } catch (ProductoNoEncontradoException e) {
+            ProductDTO product = openFoodFactsService.getFromOpenFoodFacts(barcode);
+            return ResponseEntity.ok(product);
+        } catch (ProductNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                     "success", false,
-                    "error", "Producto no encontrado",
-                    "mensaje", e.getMessage()
+                    "error", "Product not found",
+                    "message", e.getMessage()
                 ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al consultar OpenFoodFacts",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get OpenFoodFacts",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // obtener productos por categoría de la API de OpenFoodFacts
-    @GetMapping("/openfoodfacts/categoria/{categoria}")
-    public ResponseEntity<?> obtenerPorCategoriaDeOpenFoodFacts(
-            @PathVariable String categoria,
+    // get products por categoría de la API de OpenFoodFacts
+    @GetMapping("/openfoodfacts/category/{category}")
+    public ResponseEntity<?> getByCategoryFromOpenFoodFacts(
+            @PathVariable String category,
             @RequestParam(required = false, defaultValue = "20") int pageSize) {
         try {
-            List<ProductoDTO> productos = openFoodFactsService.obtenerPorCategoriaDeOpenFoodFacts(categoria, pageSize);
-            return ResponseEntity.ok(productos);
+            List<ProductDTO> products = openFoodFactsService.getByCategoryFromOpenFoodFacts(category, pageSize);
+            return ResponseEntity.ok(products);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al consultar OpenFoodFacts",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get OpenFoodFacts",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // obtener categorías de la API de OpenFoodFacts
-    @GetMapping("/openfoodfacts/categorias")
-    public ResponseEntity<?> obtenerCategoriasDeOpenFoodFacts() {
+    // get categorías de la API de OpenFoodFacts
+    @GetMapping("/openfoodfacts/categories")
+    public ResponseEntity<?> getCategoriesFromOpenFoodFacts() {
         try {
-            List<String> categorias = openFoodFactsService.obtenerCategoriasDeOpenFoodFacts();
-            return ResponseEntity.ok(categorias);
+            List<String> categories = openFoodFactsService.getCategoriesFromOpenFoodFacts();
+            return ResponseEntity.ok(categories);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al consultar categorías de OpenFoodFacts",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get categorías de OpenFoodFacts",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // obtener todos los productos activos de nuestra base de datos
+    // get all los products actives de our database
     @GetMapping
-    public ResponseEntity<List<ProductoDTO>> obtenerTodosProductos() {
-        List<ProductoEntity> productoEntities = productoService.buscarEnBaseDeDatos();
-        List<ProductoDTO> productosDTO = productoEntities.stream()
-            .map(productoMapper::toDTO)
+    public ResponseEntity<List<ProductDTO>> getAllProducts() {
+        List<ProductEntity> productEntities = productService.searchInDatabase();
+        List<ProductDTO> productsDTO = productEntities.stream()
+            .map(productMapper::toDTO)
             .collect(Collectors.toList());
             
-        return ResponseEntity.ok(productosDTO);
+        return ResponseEntity.ok(productsDTO);
     }
     
    
 
-   @GetMapping("/activos")
-   public ResponseEntity<List<ProductoDTO>> getProductosActivos() {
-    List<ProductoEntity> productoEntities = productoService.buscarEnBaseDeDatos();
-    List<ProductoDTO> productosDTO = productoEntities.stream()
-    .map(productoMapper::toDTO)
+   @GetMapping("/active")
+   public ResponseEntity<List<ProductDTO>> getActiveProducts() {
+    List<ProductEntity> productEntities = productService.searchInDatabase();
+    List<ProductDTO> productsDTO = productEntities.stream()
+    .map(productMapper::toDTO)
     .collect(Collectors.toList());
-    return ResponseEntity.ok(productosDTO);
+    return ResponseEntity.ok(productsDTO);
    }
     
-    // obtener producto por codigo de nuestra base de datos
-    @GetMapping("/{codigo}")
-    public ResponseEntity<?> obtenerProducto(@PathVariable String codigo) {
-        Optional<ProductoEntity> producto = productoService.obtenerProductoPorCodigo(codigo);
+    // get product por code de our database
+    @GetMapping("/{code}")
+    public ResponseEntity<?> getProduct(@PathVariable String code) {
+        Optional<ProductEntity> product = productService.getProductByCode(code);
         
-        if (producto.isPresent()) {
-            return ResponseEntity.ok(productoMapper.toDTO(producto.get()));
+        if (product.isPresent()) {
+            return ResponseEntity.ok(productMapper.toDTO(product.get()));
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                     "success", false,
-                    "error", "Producto no encontrado",
-                    "mensaje", "El producto con código " + codigo + " no existe en la base de datos"
+                    "error", "Product not found",
+                    "message", "The product with code " + code + " does not exist in the database"
                 ));
         }
     }
 
-    @GetMapping("/{codigo}/tiendas")
-    public ResponseEntity<?> getTiendasDisponiblesFromProducto(@PathVariable String codigo) {
+    @GetMapping("/{code}/stores")
+    public ResponseEntity<?> getAvailableStoresFromProduct(@PathVariable String code) {
         try {
-            return ResponseEntity.ok(productoService.obtenerTiendasDisponiblesPorCodigo(codigo));
-        } catch (ProductoNoEncontradoException e) {
+            return ResponseEntity.ok(productService.getAvailableStoresByCode(code));
+        } catch (ProductNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                     "success", false,
-                    "error", "Producto no encontrado",
-                    "mensaje", e.getMessage()
+                    "error", "Product not found",
+                    "message", e.getMessage()
                 ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al obtener tiendas disponibles",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to get stores availables",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // actualizar producto
-    @PutMapping("/{codigo}")
-    public ResponseEntity<?> actualizarProducto(
-            @PathVariable String codigo, 
-            @Valid @RequestBody ProductoDTO productoDTO) {
+    // update product
+    @PutMapping("/{code}")
+    public ResponseEntity<?> updateProduct(
+            @PathVariable String code, 
+            @Valid @RequestBody ProductDTO productDTO) {
         
         try {
-            // verificar que el producto existe
-            if (!productoService.obtenerProductoPorCodigo(codigo).isPresent()) {
+            // verify que el product existe
+            if (!productService.getProductByCode(code).isPresent()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of(
                         "success", false,
-                        "error", "Producto no encontrado",
-                        "mensaje", "No se puede actualizar un producto que no existe"
+                        "error", "Product not found",
+                        "message", "Cannot update a product that does not exist"
                     ));
             }
             
-            // asegurar que el código en la ruta coincide con el DTO
-            if (!codigo.equals(productoDTO.getCodigo())) {
+            // ensure que el código en la route coincide con el DTO
+            if (!code.equals(productDTO.getCode())) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of(
                         "success", false,
                         "error", "Código inconsistente",
-                        "mensaje", "El código en la URL no coincide con el código del producto"
+                        "message", "El código en la URL no coincide con el código del product"
                     ));
             }
             
-            ProductoEntity productoEntityActualizado = productoService.guardarProducto(productoDTO);
+            ProductEntity productEntityUpdated = productService.saveProduct(productDTO);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("producto", productoMapper.toDTO(productoEntityActualizado));
-            response.put("mensaje", "Producto actualizado exitosamente");
+            response.put("product", productMapper.toDTO(productEntityUpdated));
+            response.put("message", "Product updated successfully");
             
             return ResponseEntity.ok(response);
             
@@ -242,34 +242,34 @@ public class ProductoController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al actualizar producto",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to update product",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // eliminación suave de producto (establecer activo = false)
-    @DeleteMapping("/{codigo}")
-    public ResponseEntity<?> eliminarProducto(@PathVariable String codigo) {
+    // eliminación suave de product (establecer active = false)
+    @DeleteMapping("/{code}")
+    public ResponseEntity<?> deleteProduct(@PathVariable String code) {
         try {
-            Optional<ProductoEntity> productoOpt = productoService.obtenerProductoPorCodigo(codigo);
+            Optional<ProductEntity> productOpt = productService.getProductByCode(code);
             
-            if (productoOpt.isPresent()) {
-                ProductoEntity productoEntity = productoOpt.get();
-                productoEntity.setActivo(false);
-                // guardar la entidad actualizada
-                productoService.guardarProducto(productoMapper.toDTO(productoEntity));
+            if (productOpt.isPresent()) {
+                ProductEntity productEntity = productOpt.get();
+                productEntity.setActive(false);
+                // save la entity updated
+                productService.saveProduct(productMapper.toDTO(productEntity));
                 
                 return ResponseEntity.ok(Map.of(
                     "success", true,
-                    "mensaje", "Producto eliminado exitosamente"
+                    "message", "Product deleted successfully"
                 ));
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of(
                         "success", false,
-                        "error", "Producto no encontrado",
-                        "mensaje", "El producto con código " + codigo + " no existe"
+                        "error", "Product not found",
+                        "message", "The product with code " + code + " does not exist"
                     ));
             }
             
@@ -277,50 +277,50 @@ public class ProductoController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al eliminar producto",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to delete product",
+                    "message", e.getMessage()
                 ));
         }
     }
     
-    // mapToDTO eliminado - ahora se usa ProductoMapper.toDTO()
+    // mapToDTO deleted - ahora se usa ProductMapper.toDTO()
 
     /**
-     * Búsqueda semántica de productos usando embeddings.
+     * Búsqueda semántica de products usando embeddings.
      * 
-     * @param consulta Texto de búsqueda
-     * @param limite Número máximo de resultados (default: 10)
-     * @param umbral Umbral de similitud 0.0-1.0 (default: 0.7)
-     * @return Lista de productos con scores de similitud
+     * @param query Texto de search
+     * @param limit Número máximo de results (default: 10)
+     * @param threshold Threshold de similarity 0.0-1.0 (default: 0.7)
+     * @return Lista de products con scores de similarity
      */
-    @GetMapping("/buscar-embedings")
-    public ResponseEntity<?> buscarProductosSemanticamente(
-            @RequestParam String consulta,
-            @RequestParam(required = false, defaultValue = "10") Integer limite,
-            @RequestParam(required = false, defaultValue = "0.7") Double umbral) {
+    @GetMapping("/search-embeddings")
+    public ResponseEntity<?> searchProductsSemantically(
+            @RequestParam String query,
+            @RequestParam(required = false, defaultValue = "10") Integer limit,
+            @RequestParam(required = false, defaultValue = "0.7") Double threshold) {
         try {
-            if (consulta == null || consulta.trim().isEmpty()) {
+            if (query == null || query.trim().isEmpty()) {
                 return ResponseEntity.badRequest()
                     .body(Map.of(
                         "success", false,
-                        "error", "La consulta no puede estar vacía"
+                        "error", "La query no puede estar vacía"
                     ));
             }
 
-            List<ProductoResultado> resultados = productoService.buscarProductos(
-                consulta.trim(), limite, umbral);
-            log.info("Resultados encontrados: {}", resultados);
+            List<ProductResult> results = productService.searchProducts(
+                query.trim(), limit, threshold);
+            log.info("Results founds: {}", results);
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "resultados", resultados,
-                "total", resultados.size()
+                "results", results,
+                "total", results.size()
             ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error en búsqueda semántica",
-                    "mensaje", e.getMessage()
+                    "error", "Error in semantic search",
+                    "message", e.getMessage()
                 ));
         }
     }

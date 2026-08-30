@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.compra.dto;
+package com.amazin.app.transaction.purchase.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -7,7 +7,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class CompraItemApprovalRequest {
-    private Boolean aprobado;
+public class PurchaseItemApprovalRequest {
+    private Boolean approved;
 }
 

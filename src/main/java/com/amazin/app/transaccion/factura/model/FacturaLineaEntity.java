@@ -1,7 +1,7 @@
-package com.amazin.app.transaccion.factura.model;
+package com.amazin.app.transaction.invoice.model;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.product.model.ProductEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,37 +10,37 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "factura_lineas")
+@Table(name = "invoice_lines")
 @Getter
 @Setter
 @NoArgsConstructor
-public class FacturaLineaEntity {
+public class InvoiceLineEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "factura_linea_id")
-    private Long facturaLineaId;
+    @Column(name = "invoice_line_id")
+    private Long invoiceLineId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "factura_id", nullable = false)
-    private FacturaEntity factura;
+    @JoinColumn(name = "invoice_id", nullable = false)
+    private InvoiceEntity invoice;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "producto_id", nullable = false)
-    private ProductoEntity producto;
+    @JoinColumn(name = "product_id", nullable = false)
+    private ProductEntity product;
 
     @ManyToOne
-    @JoinColumn(name = "negocio_id")
-    private NegocioEntity negocio;
+    @JoinColumn(name = "business_id")
+    private BusinessEntity business;
 
-    @Column(name = "descripcion", length = 255)
-    private String descripcion;
+    @Column(name = "description", length = 255)
+    private String description;
 
-    @Column(name = "cantidad", nullable = false)
-    private Integer cantidad;
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity;
 
-    @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precioUnitario;
+    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal unitPrice;
 
     @Column(name = "subtotal", nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotal;

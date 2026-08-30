@@ -1,9 +1,9 @@
-package com.amazin.app.negocio.controller;
+package com.amazin.app.business.controller;
 
-import com.amazin.app.admin.model.PlataformaConfigEntity;
-import com.amazin.app.negocio.dto.NegocioPendienteDTO;
-import com.amazin.app.negocio.dto.NegocioSimpleDTO;
-import com.amazin.app.negocio.service.AdminNegocioService;
+import com.amazin.app.admin.model.PlatformConfigEntity;
+import com.amazin.app.business.dto.PendingBusinessDTO;
+import com.amazin.app.business.dto.SimpleBusinessDTO;
+import com.amazin.app.business.service.AdminBusinessService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,56 +16,56 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/admin/negocios")
+@RequestMapping("/api/admin/businesses")
 @RequiredArgsConstructor
 @Slf4j
-public class AdminNegocioController {
+public class AdminBusinessController {
 
-    private final AdminNegocioService adminNegocioService;
+    private final AdminBusinessService adminBusinessService;
 
     @GetMapping
-    public List<NegocioSimpleDTO> listarNegocios() {
-        return adminNegocioService.listarResumenNegocios();
+    public List<SimpleBusinessDTO> listBusinesses() {
+        return adminBusinessService.listSummaryBusinesses();
     }
 
-    @GetMapping("/pendientes")
-    public List<NegocioPendienteDTO> listarPendientes() {
-        return adminNegocioService.listarPendientes();
+    @GetMapping("/pending")
+    public List<PendingBusinessDTO> listPending() {
+        return adminBusinessService.listPending();
     }
 
-    @PostMapping("/pendientes/{negocioId}/aprobar")
-    public ResponseEntity<?> aprobarPendiente(@PathVariable Long negocioId) {
+    @PostMapping("/pending/{businessId}/approve")
+    public ResponseEntity<?> approvePending(@PathVariable Long businessId) {
         try {
-            adminNegocioService.aprobarNegocioPendiente(negocioId);
+            adminBusinessService.approvePendingBusiness(businessId);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            log.error("Error aprobando negocio pendiente {}", negocioId, e);
+            log.error("Error aprobando business pending {}", businessId, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudo aprobar el negocio pendiente"));
+                    .body(Map.of("error", "No se pudo approve el business pending"));
         }
     }
 
-    @PostMapping("/pendientes/{negocioId}/rechazar")
-    public ResponseEntity<?> rechazarPendiente(@PathVariable Long negocioId) {
+    @PostMapping("/pending/{businessId}/reject")
+    public ResponseEntity<?> rejectPending(@PathVariable Long businessId) {
         try {
-            adminNegocioService.rechazarNegocioPendiente(negocioId);
+            adminBusinessService.rejectPendingBusiness(businessId);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            log.error("Error rechazando negocio pendiente {}", negocioId, e);
+            log.error("Error rechazando business pending {}", businessId, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudo rechazar el negocio pendiente"));
+                    .body(Map.of("error", "No se pudo reject el business pending"));
         }
     }
 
-    @PatchMapping("/{negocioId}/comision")
-    public ResponseEntity<?> actualizarComisionNegocio(
-            @PathVariable Long negocioId,
+    @PatchMapping("/{businessId}/commission")
+    public ResponseEntity<?> updateBusinessCommission(
+            @PathVariable Long businessId,
             @RequestBody Map<String, Object> body) {
         try {
             Object raw = body.get("commissionPercent");
@@ -74,39 +74,39 @@ public class AdminNegocioController {
                         .body(Map.of("error", "commissionPercent es obligatorio"));
             }
             BigDecimal commission = new BigDecimal(raw.toString());
-            adminNegocioService.actualizarComisionNegocio(negocioId, commission);
+            adminBusinessService.updateBusinessCommission(businessId, commission);
             return ResponseEntity.noContent().build();
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            log.error("Error actualizando comisión de negocio {}", negocioId, e);
+            log.error("Error actualizando comisión de business {}", businessId, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudo actualizar la comisión del negocio"));
+                    .body(Map.of("error", "No se pudo update la comisión del business"));
         }
     }
 
     @GetMapping("/config")
-    public PlataformaConfigEntity obtenerConfiguracion() {
-        return adminNegocioService.obtenerOCrearConfiguracion();
+    public PlatformConfigEntity getConfiguration() {
+        return adminBusinessService.getOrCreateConfiguration();
     }
 
     @PutMapping("/config")
-    public PlataformaConfigEntity actualizarConfiguracion(@Valid @RequestBody PlataformaConfigEntity body) {
-        return adminNegocioService.actualizarConfig(body);
+    public PlatformConfigEntity updateConfiguration(@Valid @RequestBody PlatformConfigEntity body) {
+        return adminBusinessService.updateConfig(body);
     }
 
     /**
-     * Punto de integración futuro con n8n para enviar mensajes a tiendas.
-     * TODO: Integrar con workflow de n8n (webhook o cola) cuando esté disponible.
+     * Punto de integración futuro con n8n para send messages a stores.
+     * TODO: Integrar con workflow de n8n (webhook o cola) cuando esté available.
      */
-    @PostMapping("/{negocioId}/message")
-    public ResponseEntity<?> enviarMensajeNegocio(
-            @PathVariable Long negocioId,
+    @PostMapping("/{businessId}/message")
+    public ResponseEntity<?> sendMessageBusiness(
+            @PathVariable Long businessId,
             @RequestBody(required = false) Map<String, Object> payload) {
-        log.info("Solicitud de envío de mensaje a negocio {}. Payload (placeholder n8n): {}", negocioId, payload);
+        log.info("Request de envío de message a business {}. Payload (placeholder n8n): {}", businessId, payload);
         return ResponseEntity.accepted()
-                .body(Map.of("status", "PENDING", "message", "Integración n8n TODO - mensaje encolado lógicamente"));
+                .body(Map.of("status", "PENDING", "message", "Integración n8n TODO - message encolado lógicamente"));
     }
 }
 

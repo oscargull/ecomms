@@ -169,8 +169,8 @@ const MapViewCliente = () => {
         const negociosData = response?.data || response || [];
         // Filter out negocios without valid coordinates
         const negociosWithLocation = negociosData.filter(negocio => {
-          const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-          const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
+          const lat = negocio?.latitude ?? negocio?.location?.latitude;
+          const lng = negocio?.longitude ?? negocio?.location?.longitude;
           return lat != null && lng != null && !isNaN(lat) && !isNaN(lng);
         });
         setNegocios(negociosWithLocation);
@@ -211,7 +211,7 @@ const MapViewCliente = () => {
 
     return {
       routeId: delivery.deliveryId,
-      compraId: delivery.compraId,
+      compraId: delivery.purchaseId,
       route: {
         from,
         to,
@@ -232,7 +232,7 @@ const MapViewCliente = () => {
         console.log('📦 [MapViewCliente] Entregas activas cargadas desde Redis:', deliveries);
 
         // Obtener el clienteId del cliente actual
-        const currentClienteId = myCliente?.cliente_id ?? myCliente?.clienteId;
+        const currentClienteId = myCliente?.customer_id ?? myCliente?.customerId;
 
         const convertedDeliveries = deliveries
           .filter(delivery => {
@@ -241,7 +241,7 @@ const MapViewCliente = () => {
               return false;
             }
             // Filtrar solo las entregas del cliente actual
-            const deliveryClienteId = delivery.clienteId;
+            const deliveryClienteId = delivery.customerId;
             return deliveryClienteId && currentClienteId && 
                    String(deliveryClienteId) === String(currentClienteId);
           })
@@ -269,8 +269,8 @@ const MapViewCliente = () => {
       console.log('📨 [MapViewCliente] Actualización recibida vía WebSocket:', update);
       console.log('📨 [MapViewCliente] Tipo de evento:', update.eventType);
       console.log('📨 [MapViewCliente] DeliveryId:', update.deliveryId);
-      console.log('📨 [MapViewCliente] CompraId:', update.compraId);
-      console.log('📨 [MapViewCliente] ClienteId:', update.clienteId);
+      console.log('📨 [MapViewCliente] CompraId:', update.purchaseId);
+      console.log('📨 [MapViewCliente] ClienteId:', update.customerId);
 
       // Validar que la actualización tenga los datos necesarios
       if (!update.eventType) {
@@ -279,8 +279,8 @@ const MapViewCliente = () => {
       }
 
       // Obtener el clienteId del cliente actual
-      const currentClienteId = myCliente?.cliente_id ?? myCliente?.clienteId;
-      const updateClienteId = update.clienteId;
+      const currentClienteId = myCliente?.customer_id ?? myCliente?.customerId;
+      const updateClienteId = update.customerId;
 
       console.log('🔍 [MapViewCliente] Comparando clienteId - actual:', currentClienteId, 'update:', updateClienteId);
 
@@ -366,7 +366,7 @@ const MapViewCliente = () => {
       console.error('Error fetching negocio:', err);
       // Si falla, intentar usar el negocio de la lista
       const negocioFromList = negocios.find(n => 
-        (n.negocio_id ?? n.negocioId) === negocioId
+        (n.business_id ?? n.businessId) === negocioId
       );
       if (negocioFromList) {
         setSelectedNegocio(negocioFromList);
@@ -409,8 +409,8 @@ const MapViewCliente = () => {
       let from = [41.506, -5.74]; // Default test location (Spain)
       if (negocios.length > 0) {
         const firstNegocio = negocios[0];
-        const lat = firstNegocio?.latitud ?? firstNegocio?.localizacion?.latitud;
-        const lng = firstNegocio?.longitud ?? firstNegocio?.localizacion?.longitud;
+        const lat = firstNegocio?.latitude ?? firstNegocio?.location?.latitude;
+        const lng = firstNegocio?.longitude ?? firstNegocio?.location?.longitude;
         if (lat != null && lng != null) {
           from = [Number(lat), Number(lng)];
         }
@@ -418,8 +418,8 @@ const MapViewCliente = () => {
 
       // Get destination: use cliente location or default test location
       let to = [41.510, -5.745]; // Default test destination (slightly different from origin)
-      if (myCliente?.latitud && myCliente?.longitud) {
-        to = [myCliente.latitud, myCliente.longitud];
+      if (myCliente?.latitude && myCliente?.longitude) {
+        to = [myCliente.latitude, myCliente.longitude];
       } else {
         // Try to get from localStorage
         const savedLocation = localStorage.getItem('cliente_location');
@@ -477,8 +477,8 @@ const MapViewCliente = () => {
     
     const validCoords = negocios
       .map(negocio => {
-        const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-        const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
+        const lat = negocio?.latitude ?? negocio?.location?.latitude;
+        const lng = negocio?.longitude ?? negocio?.location?.longitude;
         return lat != null && lng != null ? [Number(lat), Number(lng)] : null;
       })
       .filter(Boolean);
@@ -516,11 +516,11 @@ const MapViewCliente = () => {
         
         {/* Render markers for all negocios */}
         {negocios.map(negocio => {
-          const negocioId = negocio?.negocio_id ?? negocio?.negocioId;
-          const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-          const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
-          const nombre = negocio?.nombre || 'Negocio sin nombre';
-          const tipo = negocio?.tipo;
+          const negocioId = negocio?.business_id ?? negocio?.businessId;
+          const lat = negocio?.latitude ?? negocio?.location?.latitude;
+          const lng = negocio?.longitude ?? negocio?.location?.longitude;
+          const nombre = negocio?.name || 'Negocio sin nombre';
+          const tipo = negocio?.type;
           
           if (!lat || !lng || isNaN(lat) || isNaN(lng)) {
             return null;

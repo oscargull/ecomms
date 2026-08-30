@@ -1,7 +1,7 @@
-package com.amazin.app.cliente.model;
+package com.amazin.app.customer.model;
 
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.user.model.UserEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,45 +12,45 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "clientes")
+@Table(name = "customers")
 @Getter @Setter
 @NoArgsConstructor
-public class ClienteEntity {
+public class CustomerEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "cliente_id")
-    private Long clienteId;
+    @Column(name = "customer_id")
+    private Long customerId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private UsuarioEntity usuario;
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserEntity user;
 
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
-    @Column(name = "apellidos", length = 100)
-    private String apellidos;
+    @Column(name = "last_names", length = 100)
+    private String lastNames;
 
-    @Column(name = "telefono", length = 20)
-    private String telefono;
+    @Column(name = "phone", length = 20)
+    private String phone;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "localizacion_id")
-    private LocalizacionEntity localizacion;
+    @JoinColumn(name = "location_id")
+    private LocationEntity location;
 
-    @Column(name = "activo")
-    private Boolean activo = true;
+    @Column(name = "active")
+    private Boolean active = true;
 
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public ClienteEntity(String nombre, UsuarioEntity usuario) {
-        this.nombre = nombre;
-        this.usuario = usuario;
+    public CustomerEntity(String name, UserEntity user) {
+        this.name = name;
+        this.user = user;
     }
 }

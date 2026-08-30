@@ -1,13 +1,13 @@
-package com.amazin.app.transaccion.pedido.controller;
+package com.amazin.app.transaction.order.controller;
 
-import com.amazin.app.transaccion.pedido.model.PedidoEntity;
-import com.amazin.app.transaccion.pedido.model.PedidoDTO;
-import com.amazin.app.transaccion.pedido.model.PedidoMapper;
-import com.amazin.app.transaccion.pedido.model.PedidoItemDTO;
-import com.amazin.app.transaccion.pedido.model.PedidoItemEntity;
-import com.amazin.app.transaccion.pedido.model.PedidoItemMapper;
-import com.amazin.app.transaccion.pedido.repository.PedidoItemRepository;
-import com.amazin.app.transaccion.pedido.service.PedidoService;
+import com.amazin.app.transaction.order.model.OrderEntity;
+import com.amazin.app.transaction.order.model.OrderDTO;
+import com.amazin.app.transaction.order.model.OrderMapper;
+import com.amazin.app.transaction.order.model.OrderItemDTO;
+import com.amazin.app.transaction.order.model.OrderItemEntity;
+import com.amazin.app.transaction.order.model.OrderItemMapper;
+import com.amazin.app.transaction.order.repository.OrderItemRepository;
+import com.amazin.app.transaction.order.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -21,179 +21,179 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/pedidos")
+@RequestMapping("/api/orders")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
-public class PedidoController {
+public class OrderController {
 
     @Autowired
-    private PedidoService pedidoService;
+    private OrderService orderService;
 
     @Autowired
-    private PedidoMapper pedidoMapper;
+    private OrderMapper orderMapper;
 
     @Autowired
-    private PedidoItemMapper pedidoItemMapper;
+    private OrderItemMapper orderItemMapper;
 
     @Autowired
-    private PedidoItemRepository pedidoItemRepository;
+    private OrderItemRepository orderItemRepository;
 
     @PostMapping
-    public ResponseEntity<?> guardarPedido(@Valid @RequestBody PedidoDTO pedidoDTO) {
+    public ResponseEntity<?> saveOrder(@Valid @RequestBody OrderDTO orderDTO) {
         try {
-            PedidoDTO pedidoGuardado = pedidoService.guardarPedido(pedidoDTO);
+            OrderDTO orderSaved = orderService.saveOrder(orderDTO);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("pedido", pedidoGuardado);
-            response.put("mensaje", "Pedido guardado exitosamente");
+            response.put("order", orderSaved);
+            response.put("message", "Order saved successfully");
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error interno del servidor",
-                    "mensaje", e.getMessage()
+                    "error", "Internal server error",
+                    "message", e.getMessage()
                 ));
         }
     }
 
     @GetMapping
-    public ResponseEntity<List<PedidoDTO>> listarPedidos() {
-        List<PedidoEntity> pedidos = pedidoService.listarPedidos();
-        List<PedidoDTO> pedidosDTO = pedidos.stream()
-            .map(pedidoMapper::toDTO)
+    public ResponseEntity<List<OrderDTO>> listOrders() {
+        List<OrderEntity> orders = orderService.listOrders();
+        List<OrderDTO> ordersDTO = orders.stream()
+            .map(orderMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(pedidosDTO);
+        return ResponseEntity.ok(ordersDTO);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerPedido(@PathVariable Long id) {
-        Optional<PedidoEntity> pedido = pedidoService.obtenerPorId(id);
-        if (pedido.isPresent()) {
-            return ResponseEntity.ok(pedidoMapper.toDTO(pedido.get()));
+    public ResponseEntity<?> getOrder(@PathVariable Long id) {
+        Optional<OrderEntity> order = orderService.getById(id);
+        if (order.isPresent()) {
+            return ResponseEntity.ok(orderMapper.toDTO(order.get()));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Pedido no encontrado"
+                "message", "Order not found"
             ));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarPedido(@PathVariable Long id, @Valid @RequestBody PedidoDTO pedidoDTO) {
-        Optional<PedidoEntity> pedidoExistente = pedidoService.obtenerPorId(id);
-        if (pedidoExistente.isPresent()) {
-            PedidoEntity pedidoEntity = pedidoMapper.toEntity(pedidoDTO);
-            PedidoEntity actualizado = pedidoService.actualizarPedido(id, pedidoEntity);
-            return ResponseEntity.ok(pedidoMapper.toDTO(actualizado));
+    public ResponseEntity<?> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderDTO orderDTO) {
+        Optional<OrderEntity> orderExisting = orderService.getById(id);
+        if (orderExisting.isPresent()) {
+            OrderEntity orderEntity = orderMapper.toEntity(orderDTO);
+            OrderEntity updated = orderService.updateOrder(id, orderEntity);
+            return ResponseEntity.ok(orderMapper.toDTO(updated));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Pedido no encontrado"
+                "message", "Order not found"
             ));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminarPedido(@PathVariable Long id) {
-        Optional<PedidoEntity> pedido = pedidoService.obtenerPorId(id);
-        if (pedido.isPresent()) {
-            pedidoService.eliminarPedido(id);
+    public ResponseEntity<?> deleteOrder(@PathVariable Long id) {
+        Optional<OrderEntity> order = orderService.getById(id);
+        if (order.isPresent()) {
+            orderService.deleteOrder(id);
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "mensaje", "Pedido eliminado exitosamente"
+                "message", "Order deleted successfully"
             ));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Pedido no encontrado"
+                "message", "Order not found"
             ));
     }
 
-    @GetMapping("/estado/{estado}")
-    public ResponseEntity<List<PedidoDTO>> listarPorEstado(@PathVariable String estado) {
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<OrderDTO>> listByStatus(@PathVariable String status) {
         try {
-            PedidoEntity.EstadoPedido estadoEnum = PedidoEntity.EstadoPedido.valueOf(estado.toUpperCase());
-            List<PedidoEntity> pedidos = pedidoService.listarPorEstado(estadoEnum);
-            List<PedidoDTO> pedidosDTO = pedidos.stream()
-                .map(pedidoMapper::toDTO)
+            OrderEntity.OrderStatus statusEnum = OrderEntity.OrderStatus.valueOf(status.toUpperCase());
+            List<OrderEntity> orders = orderService.listByStatus(statusEnum);
+            List<OrderDTO> ordersDTO = orders.stream()
+                .map(orderMapper::toDTO)
                 .collect(Collectors.toList());
-            return ResponseEntity.ok(pedidosDTO);
+            return ResponseEntity.ok(ordersDTO);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }
     }
 
-    @GetMapping("/negocio/{negocioId}")
-    public ResponseEntity<List<PedidoDTO>> listarPorNegocio(@PathVariable Long negocioId) {
-        List<PedidoEntity> pedidos = pedidoService.listarPorNegocio(negocioId);
-        List<PedidoDTO> pedidosDTO = pedidos.stream()
-            .map(pedidoMapper::toDTO)
+    @GetMapping("/business/{businessId}")
+    public ResponseEntity<List<OrderDTO>> listByBusiness(@PathVariable Long businessId) {
+        List<OrderEntity> orders = orderService.listByBusiness(businessId);
+        List<OrderDTO> ordersDTO = orders.stream()
+            .map(orderMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(pedidosDTO);
+        return ResponseEntity.ok(ordersDTO);
     }
 
-    @GetMapping("/proveedor/{proveedorId}")
-    public ResponseEntity<List<PedidoDTO>> listarPorProveedor(@PathVariable Long proveedorId) {
-        List<PedidoEntity> pedidos = pedidoService.listarPorProveedor(proveedorId);
-        List<PedidoDTO> pedidosDTO = pedidos.stream()
-            .map(pedidoMapper::toDTO)
+    @GetMapping("/supplier/{supplierId}")
+    public ResponseEntity<List<OrderDTO>> listBySupplier(@PathVariable Long supplierId) {
+        List<OrderEntity> orders = orderService.listBySupplier(supplierId);
+        List<OrderDTO> ordersDTO = orders.stream()
+            .map(orderMapper::toDTO)
             .collect(Collectors.toList());
-        return ResponseEntity.ok(pedidosDTO);
+        return ResponseEntity.ok(ordersDTO);
     }
 
-    // crea pedido con items
-    @PostMapping("/con-items")
-    public ResponseEntity<?> crearPedidoConItems(
+    // crea order con items
+    @PostMapping("/with-items")
+    public ResponseEntity<?> createOrderWithItems(
             @Valid @RequestBody Map<String, Object> request) {
         try {
-            // extraer datos del pedido
+            // extract datos del order
             @SuppressWarnings("unchecked")
-            Map<String, Object> pedidoData = (Map<String, Object>) request.get("pedido");
-            PedidoDTO pedidoDTO = mapToPedidoDTO(pedidoData);
+            Map<String, Object> orderData = (Map<String, Object>) request.get("order");
+            OrderDTO orderDTO = mapToOrderDTO(orderData);
 
-            // extraer items
+            // extract items
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> itemsData = (List<Map<String, Object>>) request.get("items");
-            List<PedidoItemDTO> items = itemsData.stream()
-                .map(this::mapToPedidoItemDTO)
+            List<OrderItemDTO> items = itemsData.stream()
+                .map(this::mapToOrderItemDTO)
                 .collect(Collectors.toList());
 
-            PedidoDTO pedidoCreado = pedidoService.crearPedidoConItems(pedidoDTO, items);
+            OrderDTO orderCreated = orderService.createOrderWithItems(orderDTO, items);
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("pedido", pedidoCreado);
-            response.put("mensaje", "Pedido creado exitosamente");
+            response.put("order", orderCreated);
+            response.put("message", "Order created successfully");
 
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al crear pedido",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to create order",
+                    "message", e.getMessage()
                 ));
         }
     }
 
-    // obtiene pedido con items
-    @GetMapping("/{id}/detalles")
-    public ResponseEntity<?> obtenerPedidoConItems(@PathVariable Long id) {
+    // gets order con items
+    @GetMapping("/{id}/details")
+    public ResponseEntity<?> getOrderWithItems(@PathVariable Long id) {
         try {
-            PedidoDTO pedido = pedidoService.obtenerPedidoConItems(id);
+            OrderDTO order = orderService.getOrderWithItems(id);
             
-            // obtener items
-            List<PedidoItemEntity> items = pedidoItemRepository.findByPedido_PedidoId(id);
-            List<PedidoItemDTO> itemsDTO = items.stream()
-                .map(pedidoItemMapper::toDTO)
+            // get items
+            List<OrderItemEntity> items = orderItemRepository.findByOrder_OrderId(id);
+            List<OrderItemDTO> itemsDTO = items.stream()
+                .map(orderItemMapper::toDTO)
                 .collect(Collectors.toList());
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("pedido", pedido);
+            response.put("order", order);
             response.put("items", itemsDTO);
 
             return ResponseEntity.ok(response);
@@ -201,76 +201,76 @@ public class PedidoController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                     "success", false,
-                    "mensaje", e.getMessage()
+                    "message", e.getMessage()
                 ));
         }
     }
 
-    // marca pedido como recibido y actualiza inventario
-    @PostMapping("/{id}/recibir")
-    public ResponseEntity<?> recibirPedido(
+    // brand order como received y actualiza inventory
+    @PostMapping("/{id}/receive")
+    public ResponseEntity<?> receiveOrder(
             @PathVariable Long id,
             @RequestBody Map<String, Object> request) {
         try {
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> itemsData = (List<Map<String, Object>>) request.get("items");
-            List<PedidoItemDTO> itemsRecibidos = itemsData.stream()
-                .map(this::mapToPedidoItemDTO)
+            List<OrderItemDTO> itemsReceiveds = itemsData.stream()
+                .map(this::mapToOrderItemDTO)
                 .collect(Collectors.toList());
 
-            PedidoDTO pedidoRecibido = pedidoService.recibirPedido(id, itemsRecibidos);
+            OrderDTO orderReceived = orderService.receiveOrder(id, itemsReceiveds);
 
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("pedido", pedidoRecibido);
-            response.put("mensaje", "Pedido marcado como recibido e inventario actualizado");
+            response.put("order", orderReceived);
+            response.put("message", "Order branddo como received e inventory updated");
 
             return ResponseEntity.ok(response);
         } catch (IllegalStateException | IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al recibir pedido",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to receive order",
+                    "message", e.getMessage()
                 ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error interno del servidor",
-                    "mensaje", e.getMessage()
+                    "error", "Internal server error",
+                    "message", e.getMessage()
                 ));
         }
     }
 
-    // métodos auxiliares
-    private PedidoDTO mapToPedidoDTO(Map<String, Object> data) {
-        PedidoDTO dto = new PedidoDTO();
-        if (data.get("negocioId") != null) {
-            dto.setNegocioId(Long.valueOf(data.get("negocioId").toString()));
+    // helper methods
+    private OrderDTO mapToOrderDTO(Map<String, Object> data) {
+        OrderDTO dto = new OrderDTO();
+        if (data.get("businessId") != null) {
+            dto.setBusinessId(Long.valueOf(data.get("businessId").toString()));
         }
-        if (data.get("proveedorId") != null) {
-            dto.setProveedorId(Long.valueOf(data.get("proveedorId").toString()));
+        if (data.get("supplierId") != null) {
+            dto.setSupplierId(Long.valueOf(data.get("supplierId").toString()));
         }
-        if (data.get("estado") != null) {
-            dto.setEstado(PedidoEntity.EstadoPedido.valueOf(data.get("estado").toString()));
+        if (data.get("status") != null) {
+            dto.setStatus(OrderEntity.OrderStatus.valueOf(data.get("status").toString()));
         }
-        if (data.get("descripcion") != null) {
-            dto.setDescripcion(data.get("descripcion").toString());
+        if (data.get("description") != null) {
+            dto.setDescription(data.get("description").toString());
         }
         return dto;
     }
 
-    private PedidoItemDTO mapToPedidoItemDTO(Map<String, Object> data) {
-        PedidoItemDTO dto = new PedidoItemDTO();
-        if (data.get("productoId") != null) {
-            dto.setProductoId(Long.valueOf(data.get("productoId").toString()));
+    private OrderItemDTO mapToOrderItemDTO(Map<String, Object> data) {
+        OrderItemDTO dto = new OrderItemDTO();
+        if (data.get("productId") != null) {
+            dto.setProductId(Long.valueOf(data.get("productId").toString()));
         }
-        if (data.get("cantidad") != null) {
-            dto.setCantidad(Integer.valueOf(data.get("cantidad").toString()));
+        if (data.get("quantity") != null) {
+            dto.setQuantity(Integer.valueOf(data.get("quantity").toString()));
         }
-        if (data.get("precioUnitario") != null) {
-            dto.setPrecioUnitario(new java.math.BigDecimal(data.get("precioUnitario").toString()));
+        if (data.get("unitPrice") != null) {
+            dto.setUnitPrice(new java.math.BigDecimal(data.get("unitPrice").toString()));
         }
         return dto;
     }

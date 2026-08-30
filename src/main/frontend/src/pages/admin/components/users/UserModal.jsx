@@ -13,7 +13,7 @@ export default function UserModal({ user, onClose, onSave }) {
         isPremium: false
     });
     const isEditing = Boolean(user);
-    const isVendedor = Array.isArray(formData.roles) && formData.roles.includes('VENDEDOR');
+    const isVendedor = Array.isArray(formData.roles) && formData.roles.includes('SELLER');
 
     useEffect(() => {
         if (user) {
@@ -99,7 +99,7 @@ export default function UserModal({ user, onClose, onSave }) {
                 <div className="form-group mb-3">
                     <label className="form-label">Roles</label>
                     <div className="checkbox-group">
-                        {['CLIENTE', 'VENDEDOR', 'PROVEEDOR', 'ADMIN'].map(role => (
+                        {['CUSTOMER', 'SELLER', 'SUPPLIER', 'ADMIN'].map(role => (
                             <label key={role} className="checkbox-label">
                                 <input
                                     type="checkbox"

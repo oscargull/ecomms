@@ -1,141 +1,141 @@
-package com.amazin.app.producto.service;
+package com.amazin.app.product.service;
 
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.model.ProductoEmbeddingDTO;
-import com.amazin.app.producto.model.ProductoMapper;
-import com.amazin.app.common.exception.ProductoDuplicadoException;
-import com.amazin.app.common.exception.ProductoNoEncontradoException;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.repository.ProductoRepository;
-import com.amazin.app.negocio.repository.NegocioInventarioRepository;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.model.ProductEmbeddingDTO;
+import com.amazin.app.product.model.ProductMapper;
+import com.amazin.app.common.exception.DuplicateProductException;
+import com.amazin.app.common.exception.ProductNotFoundException;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.repository.ProductRepository;
+import com.amazin.app.business.repository.BusinessInventoryRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.amazin.app.producto.model.ProductoResultado;
+import com.amazin.app.product.model.ProductResult;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.amazin.app.producto.util.PgVectorUtils;
+import com.amazin.app.product.util.PgVectorUtils;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
-public class ProductoService {
+public class ProductService {
 
-    private static final Logger logger = LoggerFactory.getLogger(ProductoService.class);
+    private static final Logger logger = LoggerFactory.getLogger(ProductService.class);
 
     @Autowired
-    private ProductoRepository productoRepository;
+    private ProductRepository productRepository;
     @Autowired
-    private NegocioInventarioRepository negocioInventarioRepository;
+    private BusinessInventoryRepository businessInventoryRepository;
     @Autowired
     private EmbeddingService embeddingService;
     @Autowired
-    private ProductoEmbellecerService productoEmbellecerService;
+    private ProductEnrichmentService productEnrichService;
     @Autowired
-    private ProductoMapper productoMapper;
+    private ProductMapper productMapper;
 
-    public ProductoEntity guardarProducto(ProductoDTO productoDTO) {
-        // verifica si el producto existe por codigo (si se proporciona) o por titulo
-        if (productoDTO.getCodigo() != null && productoRepository.existsByCodigo(productoDTO.getCodigo())) {
-            throw new ProductoDuplicadoException("El producto ya existe en la base de datos");
+    public ProductEntity saveProduct(ProductDTO productDTO) {
+        // verifica si el product existe por code (si se proporciona) o por title
+        if (productDTO.getCode() != null && productRepository.existsByCode(productDTO.getCode())) {
+            throw new DuplicateProductException("El product ya existe en la database");
         }
         
-        // Beautify product data before saving (sin comprobar flag isDataBeautifyingEnabled, que ya no existe)
-        Map<String, Object> beautified = productoEmbellecerService.embellecerProducto(
-            productoDTO.getTitulo(),
-            productoDTO.getDescripcion(),
-            productoDTO.getMarca()
+        // Beautify product data before saving (sin check flag isDataBeautifyingEnabled, que ya does not exist)
+        Map<String, Object> beautified = productEnrichService.enrichProduct(
+            productDTO.getTitle(),
+            productDTO.getDescription(),
+            productDTO.getBrand()
         );
         
         if (beautified != null) {
-            if (beautified.get("titulo") != null) {
-                productoDTO.setTitulo(beautified.get("titulo").toString());
+            if (beautified.get("title") != null) {
+                productDTO.setTitle(beautified.get("title").toString());
             }
-            if (beautified.get("descripcion") != null) {
-                productoDTO.setDescripcion(beautified.get("descripcion").toString());
+            if (beautified.get("description") != null) {
+                productDTO.setDescription(beautified.get("description").toString());
             }
-            if (beautified.get("marca") != null) {
-                productoDTO.setMarca(beautified.get("marca").toString());
+            if (beautified.get("brand") != null) {
+                productDTO.setBrand(beautified.get("brand").toString());
             }
             
             // Extract and set price from beautified response
-            BigDecimal beautifiedPrice = productoEmbellecerService.extraerPrecio(beautified);
+            BigDecimal beautifiedPrice = productEnrichService.extractPrice(beautified);
             if (beautifiedPrice != null && beautifiedPrice.compareTo(BigDecimal.ZERO) > 0) {
-                productoDTO.setPrecio(beautifiedPrice);
+                productDTO.setPrice(beautifiedPrice);
             }
             
-            logger.info("Producto embellecido antes de guardar: {}", productoDTO.getTitulo());
+            logger.info("Product embellecido antes de save: {}", productDTO.getTitle());
         }
         
-        ProductoEntity productoEntity = productoMapper.toEntity(productoDTO);
-        // Generate codigo if not provided
-        if (productoEntity.getCodigo() == null || productoEntity.getCodigo().isEmpty()) {
-            productoEntity.setCodigo("OFF-" + System.currentTimeMillis());
+        ProductEntity productEntity = productMapper.toEntity(productDTO);
+        // Generate code if not provided
+        if (productEntity.getCode() == null || productEntity.getCode().isEmpty()) {
+            productEntity.setCode("OFF-" + System.currentTimeMillis());
         }
         
-        return productoRepository.save(productoEntity);
+        return productRepository.save(productEntity);
     }
     
     /**
      * Generate and persist an embedding for the provided product if it does not have one yet.
      */
-    public void ensureEmbeddingForActivation(ProductoEntity productoEntity) {
-        if (productoEntity == null) {
+    public void ensureEmbeddingForActivation(ProductEntity productEntity) {
+        if (productEntity == null) {
             return;
         }
 
-        double[] existingEmbedding = productoEntity.getEmbedding();
+        double[] existingEmbedding = productEntity.getEmbedding();
         if (existingEmbedding != null && existingEmbedding.length > 0) {
             return;
         }
 
         try {
-            ProductoEmbeddingDTO embeddingDTO = productoMapper.toEmbeddingDTO(productoEntity);
-            var embeddingList = embeddingService.generarEmbedding(embeddingDTO);
+            ProductEmbeddingDTO embeddingDTO = productMapper.toEmbeddingDTO(productEntity);
+            var embeddingList = embeddingService.generateEmbedding(embeddingDTO);
             double[] embeddingArray = embeddingService.convertirEmbeddingAArrayDouble(embeddingList);
-            productoEntity.setEmbedding(embeddingArray);
-            productoRepository.save(productoEntity);
-            logger.info("Generated embedding during activation for product: {}", productoEntity.getTitulo());
+            productEntity.setEmbedding(embeddingArray);
+            productRepository.save(productEntity);
+            logger.info("Generated embedding during activation for product: {}", productEntity.getTitle());
         } catch (Exception e) {
             logger.warn("Failed to generate embedding during activation for product: {}. Product will stay without embedding. Error: {}",
-                    productoEntity.getTitulo(), e.getMessage());
+                    productEntity.getTitle(), e.getMessage());
         }
     }
 
     /**
-     * Create ProductoEmbeddingDTO from ProductoEntity for embedding generation.
+     * Create ProductEmbeddingDTO from ProductEntity for embedding generation.
      */
-    public List<ProductoEntity> buscarEnBaseDeDatos() {
-        List<ProductoEntity> activos = productoRepository.findByActivoTrue();
-        return activos;
+    public List<ProductEntity> searchInDatabase() {
+        List<ProductEntity> actives = productRepository.findByActiveTrue();
+        return actives;
     }
 
-    // mapToDTO eliminado - ahora se usa ProductoMapper.toDTO()
+    // mapToDTO deleted - ahora se usa ProductMapper.toDTO()
 
-    public Optional<ProductoEntity> obtenerProductoPorCodigo(String codigo) {
-        return productoRepository.findByCodigo(codigo);
+    public Optional<ProductEntity> getProductByCode(String code) {
+        return productRepository.findByCode(code);
     }
 
-    public Optional<ProductoEntity> obtenerProductoPorId(Long id) {
-        return productoRepository.findById(id);
+    public Optional<ProductEntity> getProductById(Long id) {
+        return productRepository.findById(id);
     }
 
-    public List<ProductoDTO> obtenerProductosDesdeBase() {
-        return productoRepository.findByActivoTrue().stream()
-                .map(productoMapper::toDTO)
+    public List<ProductDTO> getProductsFromBase() {
+        return productRepository.findByActiveTrue().stream()
+                .map(productMapper::toDTO)
                 .toList();
     }
 
-    public List<Map<String, Object>> obtenerTiendasDisponiblesPorCodigo(String codigo) {
-        ProductoEntity productoEntity = productoRepository.findByCodigo(codigo)
-                .orElseThrow(() -> new ProductoNoEncontradoException("Producto con código " + codigo + " no encontrado"));
+    public List<Map<String, Object>> getAvailableStoresByCode(String code) {
+        ProductEntity productEntity = productRepository.findByCode(code)
+                .orElseThrow(() -> new ProductNotFoundException("Product con código " + code + " no found"));
 
-        return negocioInventarioRepository.findByProducto(productoEntity).stream()
-                .filter(inventario -> inventario.getNegocio() != null && Boolean.TRUE.equals(inventario.getNegocio().getActivo()))
-                .map(productoMapper::toDisponibilidadData)
+        return businessInventoryRepository.findByProduct(productEntity).stream()
+                .filter(inventory -> inventory.getBusiness() != null && Boolean.TRUE.equals(inventory.getBusiness().getActive()))
+                .map(productMapper::toDisponibilidadData)
                 .toList();
     }
 
@@ -143,24 +143,24 @@ public class ProductoService {
 
 
     /**
-     * Búsqueda semántica de productos usando embeddings.
+     * Búsqueda semántica de products usando embeddings.
      * 
-     * @param consulta Texto de búsqueda
-     * @param limite Número máximo de resultados
-     * @param umbral Umbral de similitud (0.0 - 1.0)
-     * @return Lista de productos con su score de similitud
+     * @param query Texto de search
+     * @param limit Número máximo de results
+     * @param threshold Threshold de similarity (0.0 - 1.0)
+     * @return Lista de products con su score de similarity
      */
-    public List<ProductoResultado> buscarProductos(String consulta, int limite, double umbral) {
+    public List<ProductResult> searchProducts(String query, int limit, double threshold) {
         try {
-            // verifica cuántos productos tienen embeddings
-            long productosConEmbedding = productoRepository.findByActivoTrue().stream()
+            // verifica cuántos products tienen embeddings
+            long productsWithEmbedding = productRepository.findByActiveTrue().stream()
                 .filter(p -> p.getEmbedding() != null && p.getEmbedding().length > 0)
                 .count();
-            log.info("Productos activos con embedding: {}", productosConEmbedding);
+            log.info("Products actives con embedding: {}", productsWithEmbedding);
             
-            // 1. Generar embedding para la consulta
-            double[] queryEmbedding = embeddingService.generarEmbeddingDesdeTexto(consulta);
-            log.info("Embedding generado para la consulta '{}' con {} dimensiones", consulta, queryEmbedding.length);
+            // 1. Generate embedding para la query
+            double[] queryEmbedding = embeddingService.generateEmbeddingFromText(query);
+            log.info("Embedding generado para la query '{}' con {} dimensiones", query, queryEmbedding.length);
             
             // 2. Convertir a formato PostgreSQL vector (sin espacios)
             String pgVector = PgVectorUtils.toPgVector(queryEmbedding);
@@ -168,26 +168,26 @@ public class ProductoService {
                 pgVector.length() > 100 ? pgVector.substring(0, 100) + "..." : pgVector);
             
             // 3. Llamar función via Repository
-            log.info("Buscando productos con umbral: {}, limite: {}", umbral, limite);
-            List<Object[]> resultados = productoRepository.buscarProductosSemanticamente(
-                pgVector, limite, umbral);
-            log.info("Resultados encontrados (raw): {} filas", resultados.size());
+            log.info("Buscando products con threshold: {}, limit: {}", threshold, limit);
+            List<Object[]> results = productRepository.searchProductsSemantically(
+                pgVector, limit, threshold);
+            log.info("Results founds (raw): {} filas", results.size());
             
-            // 4. Mapear resultados
-            List<ProductoResultado> mapped = resultados.stream()
-                .map(productoMapper::toResultado)
+            // 4. Map results
+            List<ProductResult> mapped = results.stream()
+                .map(productMapper::toResult)
                 .collect(Collectors.toList());
-            log.info("Resultados mapeados: {}", mapped.size());
+            log.info("Results mapeados: {}", mapped.size());
             return mapped;
         } catch (Exception e) {
-            logger.error("Error en búsqueda semántica para consulta '{}': {}", consulta, e.getMessage(), e);
+            logger.error("Error in semantic search para query '{}': {}", query, e.getMessage(), e);
             return Collections.emptyList();
         }
     }
 
     /**
-     * Mapea un resultado de Object[] a ProductoResultado.
-     * El orden esperado es: producto_id, titulo, descripcion, categoria, precio, 
-     * url_imagen, marca, codigo, similitud
+     * Mapea un result de Object[] a ProductResult.
+     * El orden esperado es: product_id, title, description, category, price, 
+     * image_url, brand, code, similarity
      */
 }

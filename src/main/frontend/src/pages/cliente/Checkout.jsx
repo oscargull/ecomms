@@ -13,17 +13,17 @@ const formatCurrency = (value) =>
   new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value);
 
 const getProductTitle = (product) =>
-  product.titulo || product.product_name || product.title || 'Producto';
+  product.title || product.product_name || 'Producto';
 
 const getProductPrice = (product) => {
-  const raw = product.precio ?? product.price ?? 0;
+  const raw = product.price ?? 0;
   if (typeof raw === 'number') return raw;
   const parsed = parseFloat(raw);
   return Number.isNaN(parsed) ? 0 : parsed;
 };
 
 const parseProductId = (item) => {
-  const candidate = item.productoId ?? item.producto_id ?? item.id;
+  const candidate = item.product_id ?? item.productId ?? item.id;
   if (candidate === undefined || candidate === null || candidate === '') return null;
   const parsed = Number(candidate);
   return Number.isNaN(parsed) ? null : parsed;
@@ -36,16 +36,16 @@ const getProductCodeForItem = (item) => resolveProductCode(item);
 const mapCartItemToPayload = (item, storeSelection) => {
   const price = getProductPrice(item);
   return {
-    productoId: parseProductId(item),
-    codigo: item.codigo || item.code || item.barcode || null,
-    titulo: getProductTitle(item),
-    descripcion: item.descripcion || item.description || item.ingredients_text || '',
-    categoria: item.categoria || item.category || '',
-    urlImagen: item.urlImagen || item.image_url || item.image_small_url || item.image || null,
-    marca: item.marca || item.brands || '',
-    cantidad: item.quantity || 1,
-    precioUnitario: Number(price.toFixed(2)),
-    negocioId:
+    productId: parseProductId(item),
+    code: item.code || item.barcode || null,
+    title: getProductTitle(item),
+    description: item.description || item.ingredients_text || '',
+    category: item.category || '',
+    imageUrl: item.imageUrl || item.image_url || item.image_small_url || item.image || null,
+    brand: item.brand || item.brands || '',
+    quantity: item.quantity || 1,
+    unitPrice: Number(price.toFixed(2)),
+    businessId:
       storeSelection?.negocioId !== undefined && storeSelection?.negocioId !== null
         ? Number(storeSelection.negocioId)
         : null,
@@ -102,7 +102,7 @@ export default function Checkout() {
   useEffect(() => {
     setForm((prev) => ({
       ...prev,
-      fullName: user?.nombre || prev.fullName,
+      fullName: user?.name || prev.fullName,
       email: user?.email || prev.email,
     }));
   }, [user]);
@@ -115,26 +115,25 @@ export default function Checkout() {
   // rellena campos de dirección desde la localización guardada del cliente
   useEffect(() => {
     console.log('Checkout - myCliente:', myCliente);
-    console.log('Checkout - myCliente?.localizacion:', myCliente?.localizacion);
+    console.log('Checkout - myCliente?.location:', myCliente?.location);
     
-    if (myCliente?.localizacion) {
-      const loc = myCliente.localizacion;
+    if (myCliente?.location) {
+      const loc = myCliente.location;
       console.log('Checkout - Location data:', {
-        direccionCompleta: loc.direccionCompleta,
-        direccion: loc.direccion,
-        ciudad: loc.ciudad,
-        codigoPostal: loc.codigoPostal,
-        pais: loc.pais
+        fullAddress: loc.fullAddress,
+        city: loc.city,
+        postalCode: loc.postalCode,
+        country: loc.country
       });
       
       setForm((prev) => {
         const newForm = {
           ...prev,
-          // Use direccionCompleta for the main address field
-          address: loc.direccionCompleta || loc.direccion || prev.address,
-          city: loc.ciudad || prev.city,
-          postalCode: loc.codigoPostal || prev.postalCode,
-          country: loc.pais || prev.country || 'España',
+          // Use fullAddress for the main address field
+          address: loc.fullAddress || prev.address,
+          city: loc.city || prev.city,
+          postalCode: loc.postalCode || prev.postalCode,
+          country: loc.country || prev.country || 'España',
         };
         console.log('Checkout - Updated form with address:', newForm);
         return newForm;
@@ -225,12 +224,12 @@ export default function Checkout() {
         const next = { ...prev };
         Object.entries(nextOptions).forEach(([key, data]) => {
           const current = next[key];
-          if (current && !data.some((option) => Number(option.negocioId) === Number(current.negocioId))) {
+          if (current && !data.some((option) => Number(option.businessId) === Number(current.negocioId))) {
             delete next[key];
             storePreferences.remove(key);
           } else if (!current) {
             const stored = storePreferences.get(key);
-            if (stored && data.some((option) => Number(option.negocioId) === Number(stored.negocioId))) {
+            if (stored && data.some((option) => Number(option.businessId) === Number(stored.negocioId))) {
               next[key] = stored;
             }
           }
@@ -268,14 +267,14 @@ export default function Checkout() {
     }
     const options = storeOptions[productKey] || [];
     const selectedOption = options.find(
-      (option) => String(option.negocioId) === String(negocioId)
+      (option) => String(option.businessId) === String(negocioId)
     );
     if (!selectedOption) return;
     const preference = {
-      negocioId: selectedOption.negocioId,
-      nombreNegocio: selectedOption.nombreNegocio,
-      precioVenta: selectedOption.precioVenta ?? null,
-      ciudad: selectedOption.ciudad ?? null
+      negocioId: selectedOption.businessId,
+      nombreNegocio: selectedOption.businessName,
+      precioVenta: selectedOption.salePrice ?? null,
+      ciudad: selectedOption.city ?? null
     };
     setSelectedStores((prev) => ({ ...prev, [productKey]: preference }));
     storePreferences.set(productKey, preference);
@@ -313,13 +312,13 @@ export default function Checkout() {
     setSubmitting(true);
     try {
       const payload = {
-        direccionEntrega: deliveryAddress || form.address || 'Sin dirección especificada',
-        notas: form.notes,
-        metodoPago: form.paymentMethod,
-        contacto: {
-          nombre: form.fullName,
+        deliveryAddress: deliveryAddress || form.address || 'Sin dirección especificada',
+        notes: form.notes,
+        paymentMethod: form.paymentMethod,
+        contact: {
+          name: form.fullName,
           email: form.email,
-          telefono: form.phone,
+          phone: form.phone,
         },
         items: carritoItems.map((item) => {
           const key = getProductKey(item);
@@ -344,15 +343,15 @@ export default function Checkout() {
       }
       clearCarrito();
       
-      // guarda compraId en localStorage para seguimiento de entrega
-      const compraId = response?.compraId || response?.data?.compraId;
+      // guarda purchaseId en localStorage para seguimiento de entrega
+      const compraId = response?.purchaseId || response?.data?.purchaseId;
       if (compraId) {
         localStorage.setItem('lastCompraId', compraId.toString());
         console.log('Saved compraId to localStorage:', compraId);
       }
       
       // Mostrar toast de éxito con información de factura
-      const facturaNumero = response?.facturaNumero || response?.factura?.numero;
+      const facturaNumero = response?.invoiceNumber;
       let toastMessage = `¡Pedido confirmado! Código #${compraId}`;
       if (facturaNumero) {
         toastMessage += `. Factura ${facturaNumero}`;
@@ -447,11 +446,10 @@ export default function Checkout() {
                   {/* Display saved address if available */}
                   {(() => {
                     console.log('Checkout - Rendering address display, myCliente:', myCliente);
-                    console.log('Checkout - myCliente?.localizacion:', myCliente?.localizacion);
-                    console.log('Checkout - direccionCompleta:', myCliente?.localizacion?.direccionCompleta);
-                    console.log('Checkout - direccion:', myCliente?.localizacion?.direccion);
+                    console.log('Checkout - myCliente?.location:', myCliente?.location);
+                    console.log('Checkout - fullAddress:', myCliente?.location?.fullAddress);
                     
-                    const hasAddress = myCliente?.localizacion?.direccionCompleta || myCliente?.localizacion?.direccion;
+                    const hasAddress = myCliente?.location?.fullAddress;
                     console.log('Checkout - hasAddress:', hasAddress);
                     
                     if (hasAddress) {
@@ -462,11 +460,11 @@ export default function Checkout() {
                             <div className="flex-grow-1">
                               <strong>Dirección guardada:</strong>
                               <div className="mt-1">
-                                {myCliente.localizacion.direccionCompleta || myCliente.localizacion.direccion}
-                                {myCliente.localizacion.ciudad && (
+                                {myCliente.location.fullAddress}
+                                {myCliente.location.city && (
                                   <span className="text-muted">
-                                    {myCliente.localizacion.ciudad}
-                                    {myCliente.localizacion.codigoPostal && `, ${myCliente.localizacion.codigoPostal}`}
+                                    {myCliente.location.city}
+                                    {myCliente.location.postalCode && `, ${myCliente.location.postalCode}`}
                                   </span>
                                 )}
                               </div>
@@ -580,11 +578,11 @@ export default function Checkout() {
                                 >
                                   <option value="">Selecciona una tienda</option>
                                   {options.map((option) => (
-                                    <option key={option.negocioId} value={option.negocioId}>
-                                      {option.nombreNegocio}
-                                      {option.ciudad ? ` – ${option.ciudad}` : ''}
-                                      {option.precioVenta
-                                        ? ` (${formatCurrency(option.precioVenta)})`
+                                    <option key={option.businessId} value={option.businessId}>
+                                      {option.businessName}
+                                      {option.city ? ` – ${option.city}` : ''}
+                                      {option.salePrice
+                                        ? ` (${formatCurrency(option.salePrice)})`
                                         : ''}
                                     </option>
                                   ))}
@@ -686,11 +684,11 @@ export default function Checkout() {
                         success.items.map((savedItem, idx) => (
                           <div key={`saved-${idx}`} className="d-flex justify-content-between">
                             <div>
-                              <p className="mb-1 fw-semibold">Artículo #{savedItem.productoId}</p>
-                              <small className="text-muted">Cantidad: {savedItem.cantidad}</small>
-                              {savedItem.negocioId && (
+                              <p className="mb-1 fw-semibold">Artículo #{savedItem.productId}</p>
+                              <small className="text-muted">Cantidad: {savedItem.quantity}</small>
+                              {savedItem.businessId && (
                                 <small className="text-primary d-block">
-                                  Tienda ID: {savedItem.negocioId}
+                                  Tienda ID: {savedItem.businessId}
                                 </small>
                               )}
                             </div>

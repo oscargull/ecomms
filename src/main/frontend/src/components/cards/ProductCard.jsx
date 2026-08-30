@@ -9,7 +9,8 @@ export default function ProductCard({ product, onSelect }) {
   const [loadingFavorito, setLoadingFavorito] = useState(false);
 
   const productoId =
-    product.productoId ||
+    product.product_id ||
+    product.productId ||
     product.id ||
     null;
 
@@ -49,8 +50,8 @@ export default function ProductCard({ product, onSelect }) {
       if (!productoId) return;
       try {
         const resp = await clienteService.isFavorito(productoId);
-        if (isMounted && resp && typeof resp.favorito === 'boolean') {
-          setIsFavorito(resp.favorito);
+        if (isMounted && resp && typeof resp.favorite === 'boolean') {
+          setIsFavorito(resp.favorite);
         }
       } catch (err) {
         // silenciar errores (por ejemplo, usuario no autenticado como cliente)
@@ -63,18 +64,18 @@ export default function ProductCard({ product, onSelect }) {
     };
   }, [productoId]);
 
-  // obtiene título del producto (OpenFoodFacts usa 'product_name' o 'titulo')
-  const productTitle = product.product_name || product.titulo || product.title || 'Sin título';
-  // obtiene imagen del producto (OpenFoodFacts usa 'image_url', 'image_small_url', o 'urlImagen')
-  const productImage = product.image_url || product.image_small_url || product.urlImagen || product.url_imagen || product.image;
-  // obtiene precio del producto (OpenFoodFacts no proporciona precio, así que usa 'precio' o valor por defecto)
-  const productPrice = product.precio || product.price || 0;
-  // obtiene categoría del producto (OpenFoodFacts usa 'categories' o 'categoria')
-  const productCategory = product.categoria || product.category || (product.categories ? (Array.isArray(product.categories) ? product.categories[0] : product.categories.split(',')[0]) : null);
+  // obtiene título del producto (OpenFoodFacts usa 'product_name' o 'title')
+  const productTitle = product.product_name || product.title || 'Sin título';
+  // obtiene imagen del producto (OpenFoodFacts usa 'image_url', 'image_small_url', o 'imageUrl')
+  const productImage = product.image_url || product.image_small_url || product.imageUrl || product.image;
+  // obtiene precio del producto (OpenFoodFacts no proporciona precio, así que usa 'price' o valor por defecto)
+  const productPrice = product.price || 0;
+  // obtiene categoría del producto (OpenFoodFacts usa 'categories' o 'category')
+  const productCategory = product.category || (product.categories ? (Array.isArray(product.categories) ? product.categories[0] : product.categories.split(',')[0]) : null);
   // obtiene descripción del producto
-  const productDescription = product.ingredients_text || product.descripcion || product.description;
+  const productDescription = product.ingredients_text || product.description;
   // obtiene marca
-  const productBrand = product.brands || product.marca;
+  const productBrand = product.brands || product.brand;
   // obtiene Nutri-Score
   //const nutriScore = product.nutriscore_grade || product.nutriScore;
   // obtiene Eco-Score

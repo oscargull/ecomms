@@ -10,17 +10,17 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Map;
 
-// DTO para request de ranking de rutas al router API
+// DTO para request de ranking de routes al router API
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RankRutasRequestDTO {
+public class RankRoutesRequestDTO {
     @JsonProperty("route_alternatives")
     private List<Map<String, Object>> routeAlternatives; // cada alternativa es un Map con "waypoints" y "name"
     
     @JsonProperty("top_k")
-    private Integer topK; // número de rutas top a retornar (default: 3)
+    private Integer topK; // número de routes top a retornar (default: 3)
 }
 

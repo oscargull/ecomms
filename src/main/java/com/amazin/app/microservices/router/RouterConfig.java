@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 /**
- * Configuración específica para el optimizador de rutas.
+ * Configuración específica para el optimizador de routes.
  */
 @Service
 @RequiredArgsConstructor
@@ -18,7 +18,7 @@ public class RouterConfig {
 
     private final ServiceConfigRepository serviceConfigRepository;
 
-    public ServiceConfigEntity obtenerOCrear() {
+    public ServiceConfigEntity getOrCreate() {
         Optional<ServiceConfigEntity> existing = serviceConfigRepository.findById(SERVICE_NAME);
         return existing.orElseGet(() -> {
             ServiceConfigEntity entity = new ServiceConfigEntity();

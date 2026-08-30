@@ -34,8 +34,8 @@ export default function OrdenesCompraTab({ business }) {
   useEffect(() => {
     const interval = setInterval(() => {
       pedidos.forEach(pedido => {
-        const pedidoId = pedido.pedidoId || pedido.pedido_id;
-        const estadoEntrega = pedido.estadoEntrega || pedido.estado_entrega;
+        const pedidoId = pedido.order_id;
+        const estadoEntrega = pedido.delivery_status;
         
         if (estadoEntrega === 'IN_PROGRESS') {
           checkDeliveryStatus(pedidoId);
@@ -50,7 +50,7 @@ export default function OrdenesCompraTab({ business }) {
   const loadPedidos = async () => {
     try {
       setLoading(true);
-      const negocioId = business?.negocioId || business?.negocio_id || business?.id;
+      const negocioId = business?.business_id || business?.businessId || business?.id;
       const data = await pedidoService.getByNegocio(negocioId);
       setPedidos(data || []);
     } catch (error) {
@@ -65,20 +65,20 @@ export default function OrdenesCompraTab({ business }) {
 
     if (searchTerm) {
       filtered = filtered.filter(p => 
-        `#${p.pedidoId || p.pedido_id}`.includes(searchTerm) ||
-        (p.proveedor?.nombre || '').toLowerCase().includes(searchTerm.toLowerCase())
+        `#${p.order_id}`.includes(searchTerm) ||
+        (p.proveedor?.name || '').toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     if (estadoFilter !== 'TODOS') {
-      filtered = filtered.filter(p => p.estado === estadoFilter);
+      filtered = filtered.filter(p => p.status === estadoFilter);
     }
 
     setFilteredPedidos(filtered);
   };
 
   const getEstadoCount = (estado) => {
-    return pedidos.filter(p => p.estado === estado).length;
+    return pedidos.filter(p => p.status === estado).length;
   };
 
   const handleViewDetails = (pedido) => {
@@ -99,17 +99,17 @@ export default function OrdenesCompraTab({ business }) {
 
   const handleStartDelivery = async (pedido) => {
     try {
-      const pedidoId = pedido.pedidoId || pedido.pedido_id;
+      const pedidoId = pedido.order_id;
       await deliveryService.startDelivery(pedidoId);
       
       setPedidos(prev => prev.map(p => {
-        if ((p.pedidoId || p.pedido_id) === pedidoId) {
-          return { ...p, estadoEntrega: 'IN_PROGRESS', estado: 'EN_TRANSITO' };
+        if (p.order_id === pedidoId) {
+          return { ...p, delivery_status: 'IN_PROGRESS', status: 'IN_TRANSIT' };
         }
         return p;
       }));
       
-      const estimatedTime = pedido.tiempoEntregaEstimado || pedido.tiempo_entrega_estimado || 40;
+      const estimatedTime = pedido.estimated_delivery_time || 40;
       startCountdown(pedidoId, estimatedTime);
       checkDeliveryStatus(pedidoId);
     } catch (error) {
@@ -173,12 +173,12 @@ export default function OrdenesCompraTab({ business }) {
 
   const getEstadoBadge = (estado) => {
     const badges = {
-      PLANIFICADO: { class: 'bg-warning', text: '🟡 Pendiente' },
-      ENVIADO: { class: 'bg-info', text: '🔵 Enviado' },
-      EN_TRANSITO: { class: 'bg-primary', text: '🚚 En Tránsito' },
-      RECIBIDO: { class: 'bg-success', text: '✓ Recibido' },
-      FINALIZADO: { class: 'bg-secondary', text: 'Finalizado' },
-      CANCELADO: { class: 'bg-danger', text: 'Cancelado' }
+      PLANNED: { class: 'bg-warning', text: '🟡 Pendiente' },
+      SHIPPED: { class: 'bg-info', text: '🔵 Enviado' },
+      IN_TRANSIT: { class: 'bg-primary', text: '🚚 En Tránsito' },
+      RECEIVED: { class: 'bg-success', text: '✓ Recibido' },
+      COMPLETED: { class: 'bg-secondary', text: 'Finalizado' },
+      CANCELLED: { class: 'bg-danger', text: 'Cancelado' }
     };
     return badges[estado] || { class: 'bg-secondary', text: estado };
   };
@@ -207,10 +207,10 @@ export default function OrdenesCompraTab({ business }) {
             onChange={(e) => setEstadoFilter(e.target.value)}
           >
             <option value="TODOS">Estado: Todos</option>
-            <option value="PLANIFICADO">Pendientes</option>
-            <option value="ENVIADO">Enviados</option>
-            <option value="EN_TRANSITO">En Tránsito</option>
-            <option value="RECIBIDO">Recibidos</option>
+            <option value="PLANNED">Pendientes</option>
+            <option value="SHIPPED">Enviados</option>
+            <option value="IN_TRANSIT">En Tránsito</option>
+            <option value="RECEIVED">Recibidos</option>
           </select>
         </div>
       </div>
@@ -218,28 +218,28 @@ export default function OrdenesCompraTab({ business }) {
       {/* Status Filter Chips */}
       <div className="d-flex gap-2 mb-4 flex-wrap">
         <button 
-          className={`btn btn-outline-warning btn-sm ${estadoFilter === 'PLANIFICADO' ? 'active' : ''}`}
-          onClick={() => setEstadoFilter('PLANIFICADO')}
+          className={`btn btn-outline-warning btn-sm ${estadoFilter === 'PLANNED' ? 'active' : ''}`}
+          onClick={() => setEstadoFilter('PLANNED')}
         >
-          🟡 Pendientes ({getEstadoCount('PLANIFICADO')})
+          🟡 Pendientes ({getEstadoCount('PLANNED')})
         </button>
         <button 
-          className={`btn btn-outline-info btn-sm ${estadoFilter === 'ENVIADO' ? 'active' : ''}`}
-          onClick={() => setEstadoFilter('ENVIADO')}
+          className={`btn btn-outline-info btn-sm ${estadoFilter === 'SHIPPED' ? 'active' : ''}`}
+          onClick={() => setEstadoFilter('SHIPPED')}
         >
-          🔵 Enviados ({getEstadoCount('ENVIADO')})
+          🔵 Enviados ({getEstadoCount('SHIPPED')})
         </button>
         <button 
-          className={`btn btn-outline-primary btn-sm ${estadoFilter === 'EN_TRANSITO' ? 'active' : ''}`}
-          onClick={() => setEstadoFilter('EN_TRANSITO')}
+          className={`btn btn-outline-primary btn-sm ${estadoFilter === 'IN_TRANSIT' ? 'active' : ''}`}
+          onClick={() => setEstadoFilter('IN_TRANSIT')}
         >
-          🚚 En Tránsito ({getEstadoCount('EN_TRANSITO')})
+          🚚 En Tránsito ({getEstadoCount('IN_TRANSIT')})
         </button>
         <button 
-          className={`btn btn-outline-success btn-sm ${estadoFilter === 'RECIBIDO' ? 'active' : ''}`}
-          onClick={() => setEstadoFilter('RECIBIDO')}
+          className={`btn btn-outline-success btn-sm ${estadoFilter === 'RECEIVED' ? 'active' : ''}`}
+          onClick={() => setEstadoFilter('RECEIVED')}
         >
-          ✓ Recibidos ({getEstadoCount('RECIBIDO')})
+          ✓ Recibidos ({getEstadoCount('RECEIVED')})
         </button>
         <button 
           className={`btn btn-outline-secondary btn-sm ${estadoFilter === 'TODOS' ? 'active' : ''}`}
@@ -259,11 +259,11 @@ export default function OrdenesCompraTab({ business }) {
       ) : (
         <div>
           {filteredPedidos.map(pedido => {
-            const pedidoId = pedido.pedidoId || pedido.pedido_id;
-            const estadoBadge = getEstadoBadge(pedido.estado);
-            const estadoEntrega = pedido.estadoEntrega || pedido.estado_entrega || 'PENDING';
-            const tiempoEstimado = pedido.tiempoEntregaEstimado || pedido.tiempo_entrega_estimado;
-            const tiempoReal = pedido.tiempoEntregaReal || pedido.tiempo_entrega_real;
+            const pedidoId = pedido.order_id;
+            const estadoBadge = getEstadoBadge(pedido.status);
+            const estadoEntrega = pedido.delivery_status || 'PENDING';
+            const tiempoEstimado = pedido.estimated_delivery_time;
+            const tiempoReal = pedido.actual_delivery_time;
             const remainingTime = deliveryTimers[pedidoId] !== undefined ? deliveryTimers[pedidoId] : null;
             
             const getDeliveryStatusBadge = () => {
@@ -297,13 +297,13 @@ export default function OrdenesCompraTab({ business }) {
                       {getDeliveryStatusBadge()}
                     </div>
                     <div className="text-end">
-                      <strong>{formatCurrency(pedido.precioTotal || pedido.precio_total)}</strong>
+                      <strong>{formatCurrency(pedido.total_price)}</strong>
                     </div>
                   </div>
                   
                   <div className="mb-2">
                     <small className="text-muted">
-                      📅 {formatDate(pedido.fechaPedido || pedido.fecha_pedido)}
+                      📅 {formatDate(pedido.order_date)}
                       {tiempoEstimado && (
                         <> · Tiempo estimado: {tiempoEstimado}s</>
                       )}
@@ -320,7 +320,7 @@ export default function OrdenesCompraTab({ business }) {
                     >
                       Ver Detalles
                     </button>
-                    {estadoEntrega === 'PENDING' && pedido.estado === 'PLANIFICADO' && (
+                    {estadoEntrega === 'PENDING' && pedido.status === 'PLANNED' && (
                       <button
                         className="btn btn-sm btn-primary"
                         onClick={() => handleStartDelivery(pedido)}
@@ -328,7 +328,7 @@ export default function OrdenesCompraTab({ business }) {
                         🚚 Iniciar Entrega
                       </button>
                     )}
-                    {(pedido.estado === 'EN_TRANSITO' || pedido.estado === 'ENVIADO') && estadoEntrega === 'DELIVERED' && (
+                    {(pedido.status === 'IN_TRANSIT' || pedido.status === 'SHIPPED') && estadoEntrega === 'DELIVERED' && (
                       <button
                         className="btn btn-sm btn-success"
                         onClick={() => handleReceive(pedido)}
@@ -348,7 +348,7 @@ export default function OrdenesCompraTab({ business }) {
       {detailsModalOpen && selectedPedido && (
         <Modal isOpen={detailsModalOpen} handleClose={() => setDetailsModalOpen(false)}>
           <PedidoDetailsModal
-            pedidoId={selectedPedido.pedidoId || selectedPedido.pedido_id}
+            pedidoId={selectedPedido.order_id}
             onClose={() => setDetailsModalOpen(false)}
             onReceive={handleReceive}
           />

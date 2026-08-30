@@ -1,11 +1,11 @@
 package com.amazin.app.chat.controller;
 
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.service.ProductoService;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.service.CompraService;
-import com.amazin.app.transaccion.pedido.model.PedidoEntity;
-import com.amazin.app.transaccion.pedido.service.PedidoService;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.service.ProductService;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.service.PurchaseService;
+import com.amazin.app.transaction.order.model.OrderEntity;
+import com.amazin.app.transaction.order.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -23,57 +23,57 @@ import java.util.stream.Collectors;
 public class AgentToolsController {
 
     @Autowired
-    private ProductoService productoService;
+    private ProductService productService;
 
     @Autowired
-    private CompraService compraService;
+    private PurchaseService purchaseService;
 
     @Autowired
-    private PedidoService pedidoService;
+    private OrderService orderService;
 
-    // busca productos por consulta, categoría o rango de precio
+    // busca products por query, categoría o rango de price
     // interfaz simple - no se necesita QuerySpecification
-    @GetMapping(value = "/buscar-productos", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ProductoDTO>> buscarProductos(
+    @GetMapping(value = "/search-products", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ProductDTO>> searchProducts(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) Integer limit
     ) {
         try {
-            List<ProductoDTO> products;
+            List<ProductDTO> products;
 
-            // manejar "*" como "obtener todos"
+            // handle "*" como "get all"
             if (query != null && "*".equals(query)) {
-                products = productoService.obtenerProductosDesdeBase();
+                products = productService.getProductsFromBase();
             } else if (query != null && !query.trim().isEmpty()) {
-                // búsqueda simple de texto - filtrar por título
-                products = productoService.obtenerProductosDesdeBase().stream()
-                        .filter(p -> p.getTitulo() != null && 
-                                p.getTitulo().toLowerCase().contains(query.toLowerCase()))
+                // search simple de texto - filter por título
+                products = productService.getProductsFromBase().stream()
+                        .filter(p -> p.getTitle() != null && 
+                                p.getTitle().toLowerCase().contains(query.toLowerCase()))
                         .collect(Collectors.toList());
             } else {
-                // sin consulta - devolver todos
-                products = productoService.obtenerProductosDesdeBase();
+                // sin query - return all
+                products = productService.getProductsFromBase();
             }
 
-            // aplicar filtro de categoría
+            // apply filtro de categoría
             if (category != null && !category.trim().isEmpty()) {
                 products = products.stream()
-                        .filter(p -> p.getCategoria() != null && 
-                                p.getCategoria().equalsIgnoreCase(category))
+                        .filter(p -> p.getCategory() != null && 
+                                p.getCategory().equalsIgnoreCase(category))
                         .collect(Collectors.toList());
             }
 
-            // aplicar filtro de precio máximo
+            // apply filtro de price máximo
             if (maxPrice != null) {
                 products = products.stream()
-                        .filter(p -> p.getPrecio() != null && 
-                                p.getPrecio().doubleValue() <= maxPrice)
+                        .filter(p -> p.getPrice() != null && 
+                                p.getPrice().doubleValue() <= maxPrice)
                         .collect(Collectors.toList());
             }
 
-            // aplicar límite
+            // apply límite
             if (limit != null && limit > 0) {
                 products = products.stream()
                         .limit(limit)
@@ -82,108 +82,108 @@ public class AgentToolsController {
 
             return ResponseEntity.ok(products);
         } catch (Exception e) {
-            // devolver lista vacía en caso de error (según contrato de herramienta LangChain)
+            // return lista vacía en caso de error (según contrato de herramienta LangChain)
             return ResponseEntity.ok(List.of());
         }
     }
 
-    // obtiene pedidos de usuario (compras) por ID de usuario
-    // nota: userId debe ser clienteId en este sistema
-    @GetMapping(value = "/obtener-pedidos-usuario", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Map<String, Object>>> obtenerPedidosUsuario(
+    // gets orders de user (purchases) por ID de user
+    // nota: userId debe ser customerId en este sistema
+    @GetMapping(value = "/get-user-orders", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Map<String, Object>>> getUserOrders(
             @RequestParam String userId
     ) {
         try {
-            Long clienteId = Long.parseLong(userId);
-            List<CompraEntity> compras = compraService.listarPorCliente(clienteId);
+            Long customerId = Long.parseLong(userId);
+            List<PurchaseEntity> purchases = purchaseService.listByCustomer(customerId);
             
             // convertir a formato de mapa simple para LangChain
-            List<Map<String, Object>> orders = compras.stream()
-                    .map(compra -> {
+            List<Map<String, Object>> orders = purchases.stream()
+                    .map(purchase -> {
                         Map<String, Object> order = new HashMap<>();
-                        order.put("id", compra.getCompraId());
-                        order.put("pedidoId", compra.getCompraId()); // para compatibilidad
-                        order.put("estado", compra.getEstado() != null ? compra.getEstado().name() : "PENDIENTE");
-                        order.put("fecha", compra.getFechaCompra());
-                        order.put("total", compra.getPrecioTotal());
-                        order.put("descripcion", compra.getDescripcion());
+                        order.put("id", purchase.getPurchaseId());
+                        order.put("orderId", purchase.getPurchaseId()); // para compatibilidad
+                        order.put("status", purchase.getStatus() != null ? purchase.getStatus().name() : "PENDING");
+                        order.put("date", purchase.getPurchaseDate());
+                        order.put("total", purchase.getTotalPrice());
+                        order.put("description", purchase.getDescription());
                         return order;
                     })
                     .collect(Collectors.toList());
             
             return ResponseEntity.ok(orders);
         } catch (Exception e) {
-            // devolver lista vacía en caso de error
+            // return lista vacía en caso de error
             return ResponseEntity.ok(List.of());
         }
     }
 
-    // obtiene estadísticas de negocio para un vendedor
-    // nota: sellerId debe ser negocioId en este sistema
-    @GetMapping(value = "/obtener-estadisticas-negocio", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, Object>> obtenerEstadisticasNegocio(
+    // gets estadísticas de business para un seller
+    // nota: sellerId debe ser businessId en este sistema
+    @GetMapping(value = "/get-business-statistics", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> getBusinessStatistics(
             @RequestParam String sellerId
     ) {
         try {
-            Long negocioId = Long.parseLong(sellerId);
+            Long businessId = Long.parseLong(sellerId);
             
-            // obtener todos los pedidos para este negocio
-            List<PedidoEntity> pedidos = pedidoService.listarPorNegocio(negocioId);
+            // get all los orders para este business
+            List<OrderEntity> orders = orderService.listByBusiness(businessId);
             
-            // calcular estadísticas
-            long totalPedidos = pedidos.size();
-            double totalSales = pedidos.stream()
-                    .filter(p -> p.getPrecioTotal() != null)
-                    .mapToDouble(p -> p.getPrecioTotal().doubleValue())
+            // calculate estadísticas
+            long totalOrders = orders.size();
+            double totalSales = orders.stream()
+                    .filter(p -> p.getTotalPrice() != null)
+                    .mapToDouble(p -> p.getTotalPrice().doubleValue())
                     .sum();
             
-            double averageOrderValue = totalPedidos > 0 ? totalSales / totalPedidos : 0.0;
+            double averageOrderValue = totalOrders > 0 ? totalSales / totalOrders : 0.0;
             
-            // contar por estado
-            long pedidosRecibidos = pedidos.stream()
-                    .filter(p -> p.getEstado() != null && 
-                            (p.getEstado().name().equals("RECIBIDO") || 
-                             p.getEstado().name().equals("FINALIZADO")))
+            // contar por status
+            long receivedOrders = orders.stream()
+                    .filter(p -> p.getStatus() != null && 
+                            (p.getStatus().name().equals("RECEIVED") || 
+                             p.getStatus().name().equals("COMPLETED")))
                     .count();
             
             Map<String, Object> stats = new HashMap<>();
             stats.put("totalSales", totalSales);
-            stats.put("totalOrders", totalPedidos);
+            stats.put("totalOrders", totalOrders);
             stats.put("averageOrderValue", averageOrderValue);
-            stats.put("completedOrders", pedidosRecibidos);
-            stats.put("pendingOrders", totalPedidos - pedidosRecibidos);
+            stats.put("completedOrders", receivedOrders);
+            stats.put("pendingOrders", totalOrders - receivedOrders);
             
             return ResponseEntity.ok(stats);
         } catch (Exception e) {
-            // devolver estadísticas vacías en caso de error
+            // return estadísticas vacías en caso de error
             return ResponseEntity.ok(new HashMap<>());
         }
     }
 
-    // obtiene información detallada sobre un producto específico por ID
-    @GetMapping(value = "/obtener-detalles-producto", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProductoDTO> obtenerDetallesProducto(
+    // gets información detallada sobre un product específico por ID
+    @GetMapping(value = "/get-details-product", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ProductDTO> getProductDetails(
             @RequestParam Integer productId
     ) {
         try {
-            return productoService.obtenerProductoPorId(productId.longValue())
-                    .map(producto -> {
-                        ProductoDTO dto = new ProductoDTO();
-                        dto.setProductoId(producto.getProductoId());
-                        dto.setTitulo(producto.getTitulo());
-                        dto.setPrecio(producto.getPrecio());
-                        dto.setDescripcion(producto.getDescripcion());
-                        dto.setCategoria(producto.getCategoria());
-                        dto.setUrlImagen(producto.getUrlImagen());
-                        dto.setCodigo(producto.getCodigo());
-                        dto.setMarca(producto.getMarca());
+            return productService.getProductById(productId.longValue())
+                    .map(product -> {
+                        ProductDTO dto = new ProductDTO();
+                        dto.setProductId(product.getProductId());
+                        dto.setTitle(product.getTitle());
+                        dto.setPrice(product.getPrice());
+                        dto.setDescription(product.getDescription());
+                        dto.setCategory(product.getCategory());
+                        dto.setImageUrl(product.getImageUrl());
+                        dto.setCode(product.getCode());
+                        dto.setBrand(product.getBrand());
                         return dto;
                     })
                     .map(ResponseEntity::ok)
-                    .orElse(ResponseEntity.ok(new ProductoDTO()));
+                    .orElse(ResponseEntity.ok(new ProductDTO()));
         } catch (Exception e) {
-            // devolver DTO vacío en caso de error
-            return ResponseEntity.ok(new ProductoDTO());
+            // return DTO vacío en caso de error
+            return ResponseEntity.ok(new ProductDTO());
         }
     }
 }

@@ -1,14 +1,14 @@
 package com.amazin.app.admin.service;
 
-import com.amazin.app.admin.dto.PlataformaStatsDTO;
-import com.amazin.app.admin.model.PlataformaConfigEntity;
-import com.amazin.app.admin.repository.PlataformaConfigRepository;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
-import com.amazin.app.transaccion.compra.repository.CompraRepository;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.admin.dto.PlatformStatsDTO;
+import com.amazin.app.admin.model.PlatformConfigEntity;
+import com.amazin.app.admin.repository.PlatformConfigRepository;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
+import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
+import com.amazin.app.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Servicio que calcula las métricas necesarias para el dashboard de administración.
+ * Service que calcula las métricas necesarias para el dashboard de administración.
  * La lógica es deliberadamente sencilla y pensada para entorno demo.
  */
 @Service
@@ -31,30 +31,30 @@ import java.util.List;
 public class AdminDashboardService {
 
     private final UserRepository userRepository;
-    private final NegocioRepository negocioRepository;
-    private final CompraRepository compraRepository;
-    private final CompraItemRepository compraItemRepository;
-    private final PlataformaConfigRepository plataformaConfigRepository;
+    private final BusinessRepository businessRepository;
+    private final PurchaseRepository purchaseRepository;
+    private final PurchaseItemRepository purchaseItemRepository;
+    private final PlatformConfigRepository platformConfigRepository;
 
     private static final int REVENUE_WINDOW_MINUTES = 60;
 
-    public PlataformaStatsDTO construirEstadisticasDashboard() {
+    public PlatformStatsDTO buildStatisticsDashboard() {
         long totalUsers = userRepository.count();
-        long totalNegocios = negocioRepository.count();
+        long totalBusinesses = businessRepository.count();
 
-        // Entregas = compras entregadas
-        List<CompraEntity> entregas = compraRepository.findByEstado(CompraEntity.EstadoCompra.ENTREGADA);
-        long totalEntregas = entregas.size();
+        // Deliveries = purchases deliverydas
+        List<PurchaseEntity> deliveries = purchaseRepository.findByStatus(PurchaseEntity.PurchaseStatus.DELIVERED);
+        long totalDeliveries = deliveries.size();
 
-        long entregasHoy = entregas.stream()
-                .filter(c -> c.getFechaEntregaReal() != null &&
-                        c.getFechaEntregaReal().toLocalDate().equals(java.time.LocalDate.now()))
+        long deliveriesToday = deliveries.stream()
+                .filter(c -> c.getActualDeliveryDate() != null &&
+                        c.getActualDeliveryDate().toLocalDate().equals(java.time.LocalDate.now()))
                 .count();
 
-        PlataformaConfigEntity config = plataformaConfigRepository.findAll()
+        PlatformConfigEntity config = platformConfigRepository.findAll()
                 .stream()
                 .findFirst()
-                .orElseGet(PlataformaConfigEntity::new);
+                .orElseGet(PlatformConfigEntity::new);
 
         BigDecimal baseCommissionPercent = config.getBaseCommissionPercent() != null
                 ? config.getBaseCommissionPercent()
@@ -64,10 +64,10 @@ public class AdminDashboardService {
                 ? config.getPlusPricePerMinute()
                 : BigDecimal.valueOf(0.02);
 
-        // TODO (backlog Redis/OLAP): mover este cálculo a un agregado incremental cuando el volumen crezca.
-        BigDecimal commissionRevenue = calcularIngresosPorComision(baseCommissionPercent);
+        // TODO (backlog Redis/OLAP): mover este cálculo a un added incremental cuando el volumen crezca.
+        BigDecimal commissionRevenue = calculateCommissionRevenue(baseCommissionPercent);
 
-        // Por ahora estimamos ingresos de Plus como una simulación suave basada en nº de usuarios y precio/minuto.
+        // Por ahora estimamos Plus revenue como una simulación suave basada en nº de users y price/minuto.
         long premiumUsers = userRepository.countByIsPremiumTrue();
         BigDecimal plusRevenue = plusPricePerMinute
                 .multiply(BigDecimal.valueOf(premiumUsers))
@@ -75,28 +75,28 @@ public class AdminDashboardService {
 
         BigDecimal totalRevenue = commissionRevenue.add(plusRevenue).setScale(2, RoundingMode.HALF_UP);
 
-        List<PlataformaStatsDTO.RevenuePointDTO> series =
-                construirSerieIngresosSintetica(totalRevenue, REVENUE_WINDOW_MINUTES);
+        List<PlatformStatsDTO.RevenuePointDTO> series =
+                buildSyntheticRevenueSeries(totalRevenue, REVENUE_WINDOW_MINUTES);
 
-        return PlataformaStatsDTO.builder()
-                .users(PlataformaStatsDTO.Metric.builder()
+        return PlatformStatsDTO.builder()
+                .users(PlatformStatsDTO.Metric.builder()
                         .total(totalUsers)
-                        // TODO (analytics): calcular crecimiento real respecto a periodo anterior.
+                        // TODO (analytics): calculate crecimiento real respecto a periodo anterior.
                         .growth(12.5d)
                         .today(0)
                         .build())
-                .businesses(PlataformaStatsDTO.BusinessMetric.builder()
-                        .total(totalNegocios)
-                        // TODO (negocios): contar pendientes reales (negocios.verificado = false).
+                .businesses(PlatformStatsDTO.BusinessMetric.builder()
+                        .total(totalBusinesses)
+                        // TODO (businesses): contar pending reales (businesses.verified = false).
                         .pending(0L)
                         .growth(8.3d)
                         .build())
-                .deliveries(PlataformaStatsDTO.Metric.builder()
-                        .total(totalEntregas)
-                        .today(entregasHoy)
+                .deliveries(PlatformStatsDTO.Metric.builder()
+                        .total(totalDeliveries)
+                        .today(deliveriesToday)
                         .growth(5.0d)
                         .build())
-                .revenue(PlataformaStatsDTO.RevenueMetric.builder()
+                .revenue(PlatformStatsDTO.RevenueMetric.builder()
                         .total(totalRevenue)
                         .growth(7.2d)
                         .build())
@@ -105,27 +105,27 @@ public class AdminDashboardService {
     }
 
     /**
-     * Calcula los ingresos por comisión en base a las líneas de compra.
-     * Se recorre sólo la parte entregada para mantener el coste razonable en un entorno demo.
+     * Calcula los commission revenue en base a las líneas de purchase.
+     * Se recorre sólo la parte deliveryda para mantener el coste razonable en un entorno demo.
      */
-    private BigDecimal calcularIngresosPorComision(BigDecimal baseCommissionPercent) {
-        List<CompraItemEntity> deliveredItems =
-                compraItemRepository.findByCompra_Estado(CompraEntity.EstadoCompra.ENTREGADA);
+    private BigDecimal calculateCommissionRevenue(BigDecimal baseCommissionPercent) {
+        List<PurchaseItemEntity> deliveredItems =
+                purchaseItemRepository.findByPurchase_Status(PurchaseEntity.PurchaseStatus.DELIVERED);
 
         BigDecimal total = BigDecimal.ZERO;
 
-        for (CompraItemEntity item : deliveredItems) {
-            if (item.getPrecioSubtotal() == null || item.getNegocio() == null) {
+        for (PurchaseItemEntity item : deliveredItems) {
+            if (item.getSubtotal() == null || item.getBusiness() == null) {
                 continue;
             }
-            BigDecimal commissionPercent = item.getNegocio().getCommissionPercent() != null
-                    ? item.getNegocio().getCommissionPercent()
+            BigDecimal commissionPercent = item.getBusiness().getCommissionPercent() != null
+                    ? item.getBusiness().getCommissionPercent()
                     : baseCommissionPercent;
 
             // Comisión = subtotal * (porcentaje / 100)
             BigDecimal commissionFraction = commissionPercent
                     .divide(BigDecimal.valueOf(100), 6, RoundingMode.HALF_UP);
-            BigDecimal commissionAmount = item.getPrecioSubtotal()
+            BigDecimal commissionAmount = item.getSubtotal()
                     .multiply(commissionFraction)
                     .setScale(2, RoundingMode.HALF_UP);
 
@@ -136,14 +136,14 @@ public class AdminDashboardService {
     }
 
     /**
-     * Genera una serie sintética de ingresos por minuto para el último tramo de tiempo.
+     * Genera una synthetic revenue series por minuto para el último tramo de time.
      * Esta serie es puramente visual y se basa en dividir el total en un tramo suave.
      */
-    private List<PlataformaStatsDTO.RevenuePointDTO> construirSerieIngresosSintetica(
+    private List<PlatformStatsDTO.RevenuePointDTO> buildSyntheticRevenueSeries(
             BigDecimal totalRevenue,
             int minutes
     ) {
-        List<PlataformaStatsDTO.RevenuePointDTO> series = new ArrayList<>(minutes);
+        List<PlatformStatsDTO.RevenuePointDTO> series = new ArrayList<>(minutes);
 
         if (minutes <= 0) {
             return series;
@@ -165,7 +165,7 @@ public class AdminDashboardService {
                     .setScale(4, RoundingMode.HALF_UP);
 
             series.add(
-                    PlataformaStatsDTO.RevenuePointDTO.builder()
+                    PlatformStatsDTO.RevenuePointDTO.builder()
                             .timestamp(formatter.format(ts))
                             .amount(value)
                             .build()

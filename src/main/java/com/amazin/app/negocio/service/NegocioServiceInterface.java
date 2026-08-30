@@ -1,27 +1,27 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.dto.SetupRequest;
-import com.amazin.app.usuario.model.UsuarioEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.dto.SetupRequest;
+import com.amazin.app.user.model.UserEntity;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public interface NegocioServiceInterface {
-    NegocioEntity crearNegocio(NegocioEntity negocio);
+public interface BusinessServiceInterface {
+    BusinessEntity createBusiness(BusinessEntity business);
 
-    List<NegocioEntity> listarNegocios();
+    List<BusinessEntity> listBusinesses();
 
-    Optional<NegocioEntity> obtenerPorId(Long id);
+    Optional<BusinessEntity> getById(Long id);
 
-    void eliminarNegocio(Long id);
+    void deleteBusiness(Long id);
 
-    NegocioEntity crearNegocioDesdePOI(String username, Map<String, Object> poiData);
+    BusinessEntity createBusinessFromPOI(String username, Map<String, Object> poiData);
 
-    void asociarNegocioConUsuario(String username, Long negocioId);
+    void associateBusinessWithUser(String username, Long businessId);
 
-    Optional<NegocioEntity> obtenerNegocioPorUsuario(String username);
+    Optional<BusinessEntity> getBusinessByUser(String username);
 
-    UsuarioEntity completarSetupUsuario(NegocioEntity negocio, SetupRequest request);
+    UserEntity completeUserSetup(BusinessEntity business, SetupRequest request);
 }

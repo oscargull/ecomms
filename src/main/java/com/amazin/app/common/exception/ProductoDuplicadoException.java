@@ -1,7 +1,7 @@
 package com.amazin.app.common.exception;
 
-public class ProductoDuplicadoException extends RuntimeException {
-    public ProductoDuplicadoException(String message) {
+public class DuplicateProductException extends RuntimeException {
+    public DuplicateProductException(String message) {
         super(message);
     }
 }

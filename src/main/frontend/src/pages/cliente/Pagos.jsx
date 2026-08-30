@@ -61,7 +61,7 @@ function Pagos() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'CLIENTE') {
+  if (!isAuthenticated || userRole !== 'CUSTOMER') {
     return null;
   }
 

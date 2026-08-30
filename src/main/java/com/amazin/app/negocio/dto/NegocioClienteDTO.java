@@ -1,4 +1,4 @@
-package com.amazin.app.negocio.dto;
+package com.amazin.app.business.dto;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,25 +9,25 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class NegocioClienteDTO {
+public class BusinessCustomerDTO {
 
-    private Long clienteId;
-    private String nombre;
-    private String apellidos;
-    private String telefono;
+    private Long customerId;
+    private String name;
+    private String lastNames;
+    private String phone;
 
     /**
-     * Número total de compras asociadas a este negocio para el cliente.
+     * Número total de purchases asociadas a este business para el customer.
      */
-    private Long totalPedidos;
+    private Long totalOrders;
 
     /**
-     * Suma del importe total pagado (precio productos + delivery) en este negocio.
+     * Suma del importe total pagado (price products + delivery) en este business.
      */
-    private BigDecimal totalGastado;
+    private BigDecimal totalSpent;
 
     /**
-     * Indica si el cliente es VIP para este negocio concreto (no paga costes extra de entrega).
+     * Indica si el customer es VIP para este business concreto (no paga costes extra de delivery).
      */
     private Boolean vip;
 }

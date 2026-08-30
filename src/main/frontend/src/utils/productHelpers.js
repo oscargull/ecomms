@@ -19,24 +19,24 @@ export function normalizeInventoryResponse(response) {
  * Mapea un item de inventario de la respuesta del API
  */
 export function mapInventoryResponseItem(item, fallbackIndex = 0) {
-  // maneja tanto producto_id (desde JSON) como productoId (camelCase)
-  const productoId = item?.producto_id ?? item?.productoId ?? item?.id;
-  const sku = item?.codigo || item?.sku || `SKU-${productoId ?? fallbackIndex}`;
+  // maneja tanto product_id (desde JSON) como productId (camelCase)
+  const productoId = item?.product_id ?? item?.productId ?? item?.id;
+  const sku = item?.code || item?.sku || `SKU-${productoId ?? fallbackIndex}`;
   const stock = safeNumber(item?.stock ?? item?.cantidadDisponible ?? item?.cantidad, 0);
-  const cost = safeNumber(item?.precioCoste ?? item?.precio, 0);
-  const baseSale = safeNumber(item?.precioVenta ?? item?.precio, 0);
+  const cost = safeNumber(item?.precioCoste ?? item?.price, 0);
+  const baseSale = safeNumber(item?.precioVenta ?? item?.price, 0);
   const suggestedSale = cost > 0 ? Number((cost * 1.3).toFixed(2)) : (baseSale || 0);
 
   return {
     productoId: productoId ?? sku,
     sku,
-    nombre: item?.titulo || item?.nombre || 'Producto sin nombre',
-    categoria: item?.categoria || 'Sin categoría',
+    nombre: item?.title || item?.nombre || 'Producto sin nombre',
+    categoria: item?.category || 'Sin categoría',
     stock,
-    marca: item?.marca || 'Sin marca',
+    marca: item?.brand || 'Sin marca',
     costo: cost,
-    imagen: item?.urlImagen || item?.imagen || 'https://via.placeholder.com/120?text=Producto',
-    descripcion: item?.descripcion || '',
+    imagen: item?.imageUrl || item?.imagen || 'https://via.placeholder.com/120?text=Producto',
+    descripcion: item?.description || '',
     tags: item?.tags || [],
     suggestedSale
   };
@@ -142,30 +142,30 @@ export function countSelectedInventory(selections) {
  * Mapea un ProductoDTO a formato de producto
  */
 export function mapProductoDTOToProduct(productoDto, inventoryItems) {
-  // maneja tanto producto_id (desde JSON) como productoId (camelCase)
-  const productoId = productoDto?.producto_id ?? productoDto?.productoId;
+  // maneja tanto product_id (desde JSON) como productId (camelCase)
+  const productoId = productoDto?.product_id ?? productoDto?.productId;
   
   // busca el item de inventario coincidente por productoId o codigo
   const inventoryItem = inventoryItems.find(
     item => {
       const itemProductoId = item.productoId;
-      const dtoProductoId = productoDto?.producto_id ?? productoDto?.productoId;
-      return itemProductoId === dtoProductoId || item.sku === productoDto?.codigo;
+      const dtoProductoId = productoDto?.product_id ?? productoDto?.productId;
+      return itemProductoId === dtoProductoId || item.sku === productoDto?.code;
     }
   );
 
   // extrae datos del ProductoDTO
-  const sku = productoDto?.codigo || `SKU-${productoId}`;
-  const nombre = productoDto?.titulo || 'Producto sin nombre';
-  const categoria = productoDto?.categoria || 'Sin categoría';
-  const marca = productoDto?.marca || 'Sin marca';
-  const imagen = productoDto?.urlImagen || 'https://via.placeholder.com/120?text=Producto';
-  const descripcion = productoDto?.descripcion || '';
+  const sku = productoDto?.code || `SKU-${productoId}`;
+  const nombre = productoDto?.title || 'Producto sin nombre';
+  const categoria = productoDto?.category || 'Sin categoría';
+  const marca = productoDto?.brand || 'Sin marca';
+  const imagen = productoDto?.imageUrl || 'https://via.placeholder.com/120?text=Producto';
+  const descripcion = productoDto?.description || '';
 
   // obtiene stock y precioVenta del item de inventario si está disponible
   const stock = inventoryItem?.stock ?? 0;
-  const costo = inventoryItem?.costo ?? safeNumber(productoDto?.precio, 0);
-  const salePrice = inventoryItem?.suggestedSale ?? safeNumber(productoDto?.precio, 0);
+  const costo = inventoryItem?.costo ?? safeNumber(productoDto?.price, 0);
+  const salePrice = inventoryItem?.suggestedSale ?? safeNumber(productoDto?.price, 0);
   const tags = inventoryItem?.tags || [];
 
   return {

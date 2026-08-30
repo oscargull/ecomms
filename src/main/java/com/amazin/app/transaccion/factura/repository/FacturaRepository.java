@@ -1,15 +1,15 @@
-package com.amazin.app.transaccion.factura.repository;
+package com.amazin.app.transaction.invoice.repository;
 
-import com.amazin.app.transaccion.factura.model.FacturaEntity;
+import com.amazin.app.transaction.invoice.model.InvoiceEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-public interface FacturaRepository extends JpaRepository<FacturaEntity, Long> {
+public interface InvoiceRepository extends JpaRepository<InvoiceEntity, Long> {
 
-    Optional<FacturaEntity> findByNumero(String numero);
+    Optional<InvoiceEntity> findByNumber(String number);
 }
 
 

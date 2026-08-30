@@ -76,9 +76,9 @@ function Setup() {
             const response = await apiClient.post(`/setup/${negocioId}`, {
                 username: registerData.username,
                 password: registerData.password,
-                nombre: registerData.nombre,
+                name: registerData.nombre,
                 email: registerData.email,
-                roles: ['VENDEDOR'] // Siempre VENDEDOR para setup de negocio
+                roles: ['SELLER'] // Siempre VENDEDOR para setup de negocio
             });
             
             console.log('Setup success:', response);
@@ -134,7 +134,7 @@ function Setup() {
     return (
         <div className="auth-container">
             <div className="auth-card">
-                <h2>Configurar cuenta para {negocioData.nombre}</h2>
+                <h2>Configurar cuenta para {negocioData.name}</h2>
                 <p className="subtitle">Crea tu cuenta de vendedor para gestionar tu negocio</p>
 
                 <form className="auth-form" onSubmit={handleSubmit}>

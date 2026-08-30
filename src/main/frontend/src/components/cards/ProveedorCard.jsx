@@ -26,21 +26,21 @@ export default function ProveedorCard({
   onEdit
 }) {
   const {
-    nombre,
-    tipo,
+    name: nombre,
+    type: tipo,
     email,
-    telefono,
-    valoracionPromedio,
-    totalValoraciones,
-    pedidoCantidadMinima,
-    pedidoPrecioMinimo,
-    costoEnvioMinimo,
-    costoEnvioBase,
-    distanciaAZamora,
-    ciudad,
-    pais,
-    sitioWeb,
-    contactoNombre
+    phone: telefono,
+    average_rating: valoracionPromedio,
+    total_ratings: totalValoraciones,
+    order_min_quantity: pedidoCantidadMinima,
+    order_min_price: pedidoPrecioMinimo,
+    shipping_cost_minimum: costoEnvioMinimo,
+    shipping_cost_base: costoEnvioBase,
+    distance_to_zamora: distanciaAZamora,
+    city: ciudad,
+    country: pais,
+    website: sitioWeb,
+    contact_name: contactoNombre
   } = proveedor || {};
 
   const {

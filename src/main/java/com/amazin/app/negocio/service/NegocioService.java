@@ -1,13 +1,13 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.dto.SetupRequest;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.usuario.model.RoleEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.RoleRepository;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.dto.SetupRequest;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.user.model.RoleEntity;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.RoleRepository;
+import com.amazin.app.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,149 +26,149 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class NegocioService implements NegocioServiceInterface {
+public class BusinessService implements BusinessServiceInterface {
 
-    private final NegocioRepository repository;
+    private final BusinessRepository repository;
     private final UserRepository userRepository;
     private final DashboardEventService dashboardEventService;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public NegocioEntity crearNegocio(NegocioEntity negocio) {
-        return repository.save(negocio);
+    public BusinessEntity createBusiness(BusinessEntity business) {
+        return repository.save(business);
     }
 
     @Override
-    public List<NegocioEntity> listarNegocios() {
+    public List<BusinessEntity> listBusinesses() {
         return repository.findAll();
     }
 
     @Override
-    public Optional<NegocioEntity> obtenerPorId(Long id) {
+    public Optional<BusinessEntity> getById(Long id) {
         return repository.findById(id);
     }
 
     @Override
-    public void eliminarNegocio(Long id) {
+    public void deleteBusiness(Long id) {
         repository.deleteById(id);
     }
 
     @Override
-    public NegocioEntity crearNegocioDesdePOI(String username, Map<String, Object> poiData) {
-        // Get user entity if username is provided (optional - for pending negocios)
-        UsuarioEntity usuario = null;
+    public BusinessEntity createBusinessFromPOI(String username, Map<String, Object> poiData) {
+        // Get user entity if username is provided (optional - for pending businesses)
+        UserEntity user = null;
         if (username != null && !username.trim().isEmpty()) {
-            usuario = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+            user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User no found: " + username));
         }
 
-        String nombre = (String) poiData.get("nombre");
-        if (nombre == null || nombre.trim().isEmpty()) {
-            throw new RuntimeException("El nombre del negocio es requerido");
+        String name = (String) poiData.get("name");
+        if (name == null || name.trim().isEmpty()) {
+            throw new RuntimeException("El name del business es requerido");
         }
 
-        // Check if negocio with this name already exists
-        if (repository.findByNombre(nombre).isPresent()) {
-            throw new RuntimeException("Ya existe un negocio con el nombre: " + nombre);
+        // Check if business with this name already exists
+        if (repository.findByName(name).isPresent()) {
+            throw new RuntimeException("Ya existe un business con el name: " + name);
         }
 
-        // Create negocio from POI data
-        NegocioEntity negocio = new NegocioEntity();
-        negocio.setUsuario(usuario); // Puede ser null para negocios pendientes
-        negocio.setNombre(nombre);
+        // Create business from POI data
+        BusinessEntity business = new BusinessEntity();
+        business.setUser(user); // Puede ser null para businesses pending
+        business.setName(name);
         
-        // Map tipo
-        String tipoStr = (String) poiData.get("tipo");
+        // Map type
+        String typeStr = (String) poiData.get("type");
         try {
-            negocio.setTipo(NegocioEntity.TipoNegocio.valueOf(tipoStr));
+            business.setType(BusinessEntity.BusinessType.valueOf(typeStr));
         } catch (IllegalArgumentException e) {
-            negocio.setTipo(NegocioEntity.TipoNegocio.other);
+            business.setType(BusinessEntity.BusinessType.other);
         }
 
-        LocalizacionEntity localizacion = negocio.getLocalizacion();
-        if (localizacion == null) {
-            localizacion = new LocalizacionEntity();
+        LocationEntity location = business.getLocation();
+        if (location == null) {
+            location = new LocationEntity();
         }
-        localizacion.setLatitud(toBigDecimal(poiData.get("latitud")));
-        localizacion.setLongitud(toBigDecimal(poiData.get("longitud")));
-        localizacion.setDireccionCompleta((String) poiData.getOrDefault("direccionCompleta", poiData.get("direccion")));
-        localizacion.setCiudad((String) poiData.get("ciudad"));
-        localizacion.setCodigoPostal((String) poiData.get("codigoPostal"));
-        localizacion.setPais((String) poiData.get("pais"));
-        localizacion.setBarrio((String) poiData.get("barrio"));
-        localizacion.setReferencia((String) poiData.get("referencia"));
-        negocio.setLocalizacion(localizacion);
+        location.setLatitude(toBigDecimal(poiData.get("latitude")));
+        location.setLongitude(toBigDecimal(poiData.get("longitude")));
+        location.setFullAddress((String) poiData.getOrDefault("fullAddress", poiData.get("address")));
+        location.setCity((String) poiData.get("city"));
+        location.setPostalCode((String) poiData.get("postalCode"));
+        location.setCountry((String) poiData.get("country"));
+        location.setNeighborhood((String) poiData.get("neighborhood"));
+        location.setReference((String) poiData.get("reference"));
+        business.setLocation(location);
 
         // Set contact info
-        negocio.setTelefono((String) poiData.get("telefono"));
-        negocio.setEmail((String) poiData.get("email"));
-        negocio.setSitioWeb((String) poiData.get("sitioWeb"));
+        business.setPhone((String) poiData.get("phone"));
+        business.setEmail((String) poiData.get("email"));
+        business.setWebsite((String) poiData.get("website"));
 
         // Set metadata
-        String fuenteStr = (String) poiData.get("fuente");
-        if (fuenteStr != null) {
+        String sourceStr = (String) poiData.get("source");
+        if (sourceStr != null) {
             try {
-                negocio.setFuente(NegocioEntity.Fuente.valueOf(fuenteStr));
+                business.setSource(BusinessEntity.Source.valueOf(sourceStr));
             } catch (IllegalArgumentException e) {
-                negocio.setFuente(NegocioEntity.Fuente.OSM);
+                business.setSource(BusinessEntity.Source.OSM);
             }
         } else {
-            negocio.setFuente(NegocioEntity.Fuente.OSM);
+            business.setSource(BusinessEntity.Source.OSM);
         }
 
-        negocio.setActivo(poiData.get("activo") != null ? (Boolean) poiData.get("activo") : true);
-        negocio.setVerificado(poiData.get("verificado") != null ? (Boolean) poiData.get("verificado") : true);
+        business.setActive(poiData.get("active") != null ? (Boolean) poiData.get("active") : true);
+        business.setVerified(poiData.get("verified") != null ? (Boolean) poiData.get("verified") : true);
 
-        NegocioEntity savedNegocio = repository.save(negocio);
+        BusinessEntity savedBusiness = repository.save(business);
         
-        // publicar evento de negocio pendiente si no está verificado
-        if (Boolean.FALSE.equals(savedNegocio.getVerificado())) {
+        // publish evento de business pending si no está verified
+        if (Boolean.FALSE.equals(savedBusiness.getVerified())) {
             try {
                 dashboardEventService.businessPendingApproval(
-                    savedNegocio.getNegocioId().toString(),
-                    savedNegocio.getNombre()
+                    savedBusiness.getBusinessId().toString(),
+                    savedBusiness.getName()
                 );
             } catch (Exception e) {
-                log.warn("Error al publicar evento de negocio pendiente: {}", e.getMessage());
+                log.warn("Failed to publish evento de business pending: {}", e.getMessage());
             }
         }
         
-        return savedNegocio;
+        return savedBusiness;
     }
 
     @Override
-    public void asociarNegocioConUsuario(String username, Long negocioId) {
+    public void associateBusinessWithUser(String username, Long businessId) {
         // Get user entity
-        UsuarioEntity usuario = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User no found: " + username));
 
-        // Get negocio
-        NegocioEntity negocio = repository.findById(negocioId)
-            .orElseThrow(() -> new RuntimeException("Negocio no encontrado: " + negocioId));
+        // Get business
+        BusinessEntity business = repository.findById(businessId)
+            .orElseThrow(() -> new RuntimeException("Business no found: " + businessId));
 
-        // Associate negocio with user
-        negocio.setUsuario(usuario);
-        repository.save(negocio);
+        // Associate business with user
+        business.setUser(user);
+        repository.save(business);
     }
 
     @Override
-    public Optional<NegocioEntity> obtenerNegocioPorUsuario(String username) {
-        UsuarioEntity usuario = userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
-        return repository.findByUsuario(usuario);
+    public Optional<BusinessEntity> getBusinessByUser(String username) {
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new RuntimeException("User no found: " + username));
+        return repository.findByUser(user);
     }
 
     @Override
-    public UsuarioEntity completarSetupUsuario(NegocioEntity negocio, SetupRequest request) {
-        if (negocio == null) {
-            throw new IllegalArgumentException("El negocio es obligatorio para completar el setup.");
+    public UserEntity completeUserSetup(BusinessEntity business, SetupRequest request) {
+        if (business == null) {
+            throw new IllegalArgumentException("El business es obligatorio para complete el setup.");
         }
-        UsuarioEntity existingUsuario = negocio.getUsuario();
-        if (existingUsuario == null) {
-            // Comentario en español: si el negocio no tiene usuario asociado, lo creamos en base al SetupRequest.
+        UserEntity existingUser = business.getUser();
+        if (existingUser == null) {
+            // Comment en español: si el business no tiene user asociado, lo creamos en base al SetupRequest.
             userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
-                throw new IllegalArgumentException("El nombre de usuario ya está en uso.");
+                throw new IllegalArgumentException("El name de user ya está en uso.");
             });
 
             if (StringUtils.hasText(request.getEmail())) {
@@ -178,71 +178,71 @@ public class NegocioService implements NegocioServiceInterface {
                 });
             }
 
-            UsuarioEntity nuevoUsuario = new UsuarioEntity();
-            nuevoUsuario.setUsername(request.getUsername());
-            nuevoUsuario.setPassword(passwordEncoder.encode(request.getPassword()));
-            nuevoUsuario.setActivo(Boolean.TRUE);
+            UserEntity newUser = new UserEntity();
+            newUser.setUsername(request.getUsername());
+            newUser.setPassword(passwordEncoder.encode(request.getPassword()));
+            newUser.setActive(Boolean.TRUE);
 
-            if (StringUtils.hasText(request.getNombre())) {
-                nuevoUsuario.setNombre(request.getNombre());
+            if (StringUtils.hasText(request.getName())) {
+                newUser.setName(request.getName());
             }
             if (StringUtils.hasText(request.getEmail())) {
-                nuevoUsuario.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
+                newUser.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
             }
 
             Set<RoleEntity> roles = new LinkedHashSet<>();
-            // Rol por defecto para usuarios de negocio
-            ensureRole(roles, "VENDEDOR");
+            // Rol por defecto para users de business
+            ensureRole(roles, "SELLER");
             if (request.getRoles() != null) {
                 request.getRoles().forEach(roleName -> ensureRole(roles, roleName));
             }
-            nuevoUsuario.setRoles(roles);
+            newUser.setRoles(roles);
 
-            existingUsuario = userRepository.save(nuevoUsuario);
-            negocio.setUsuario(existingUsuario);
-            repository.save(negocio);
+            existingUser = userRepository.save(newUser);
+            business.setUser(existingUser);
+            repository.save(business);
         }
 
-        final UsuarioEntity usuario = existingUsuario;
-        if (!usuario.getUsername().equalsIgnoreCase(request.getUsername())) {
+        final UserEntity user = existingUser;
+        if (!user.getUsername().equalsIgnoreCase(request.getUsername())) {
             userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
-                if (existing.getUsuario_id() != usuario.getUsuario_id()) {
-                    throw new IllegalArgumentException("El nombre de usuario ya está en uso.");
+                if (existing.getUser_id() != user.getUser_id()) {
+                    throw new IllegalArgumentException("El name de user ya está en uso.");
                 }
             });
-            usuario.setUsername(request.getUsername());
+            user.setUsername(request.getUsername());
         }
 
         if (StringUtils.hasText(request.getEmail())) {
             String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
-            String currentEmail = usuario.getEmail() != null ? usuario.getEmail().toLowerCase(Locale.ROOT) : null;
+            String currentEmail = user.getEmail() != null ? user.getEmail().toLowerCase(Locale.ROOT) : null;
             if (currentEmail == null || !currentEmail.equals(normalizedEmail)) {
                 userRepository.findByEmail(normalizedEmail).ifPresent(existing -> {
-                    if (existing.getUsuario_id() != usuario.getUsuario_id()) {
+                    if (existing.getUser_id() != user.getUser_id()) {
                         throw new IllegalArgumentException("El email ya está en uso.");
                     }
                 });
-                usuario.setEmail(normalizedEmail);
+                user.setEmail(normalizedEmail);
             }
         }
 
-        if (StringUtils.hasText(request.getNombre())) {
-            usuario.setNombre(request.getNombre());
+        if (StringUtils.hasText(request.getName())) {
+            user.setName(request.getName());
         }
 
-        usuario.setPassword(passwordEncoder.encode(request.getPassword()));
-        usuario.setActivo(Boolean.TRUE);
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setActive(Boolean.TRUE);
 
-        Set<RoleEntity> roles = usuario.getRoles() != null ? usuario.getRoles() : new LinkedHashSet<>();
-        ensureRole(roles, "VENDEDOR");
+        Set<RoleEntity> roles = user.getRoles() != null ? user.getRoles() : new LinkedHashSet<>();
+        ensureRole(roles, "SELLER");
         if (request.getRoles() != null) {
             request.getRoles().forEach(roleName -> ensureRole(roles, roleName));
         }
-        usuario.setRoles(roles);
+        user.setRoles(roles);
 
-        UsuarioEntity saved = userRepository.save(usuario);
-        negocio.setUsuario(saved);
-        repository.save(negocio);
+        UserEntity saved = userRepository.save(user);
+        business.setUser(saved);
+        repository.save(business);
         return saved;
     }
 
@@ -256,7 +256,7 @@ public class NegocioService implements NegocioServiceInterface {
             return;
         }
         RoleEntity roleEntity = roleRepository.findByName(normalized)
-                .orElseThrow(() -> new IllegalArgumentException("Rol no encontrado: " + normalized));
+                .orElseThrow(() -> new IllegalArgumentException("Rol no found: " + normalized));
         roles.add(roleEntity);
     }
 

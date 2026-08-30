@@ -21,7 +21,7 @@ export default function InformacionTiendaTab({ business }) {
               type="text"
               className="form-control"
               placeholder="Ej: Lunes a Viernes 9:00-20:00"
-              defaultValue={business?.horario}
+              defaultValue={business?.openingHours}
             />
           </div>
           <div className="mb-3">

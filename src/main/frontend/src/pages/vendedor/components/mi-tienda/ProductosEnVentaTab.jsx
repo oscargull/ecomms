@@ -18,7 +18,7 @@ import {
 
 export default function ProductosEnVentaTab({ business }) {
   const navigate = useNavigate();
-  const negocioId = business?.negocioId ?? business?.negocio_id ?? business?.id;
+  const negocioId = business?.business_id ?? business?.businessId ?? business?.id;
 
   const [products, setProducts] = useState([]);
   const [viewMode, setViewMode] = useState('table');
@@ -214,10 +214,10 @@ export default function ProductosEnVentaTab({ business }) {
         }
         
         return {
-          productoId: productoId,
-          precioVenta: Number.isNaN(priceValue) || priceValue <= 0 ? item.suggestedSale : priceValue
+          productId: productoId,
+          salePrice: Number.isNaN(priceValue) || priceValue <= 0 ? item.suggestedSale : priceValue
         };
-      }).filter(item => item != null && item.productoId != null); // filtra items inválidos
+      }).filter(item => item != null && item.productId != null); // filtra items inválidos
 
       if (productosToAdd.length === 0) {
         alert('No se pudieron procesar los productos seleccionados. Verifique que los productos tengan IDs válidos.');

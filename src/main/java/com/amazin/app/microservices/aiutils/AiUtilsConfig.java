@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 
 /**
- * Configuración específica para el microservicio AI Utils (embeddings + embellecimiento).
- * Comentario en español: se apoya en ServiceConfigEntity para datos dinámicos.
+ * Configuración específica para el microservice AI Utils (embeddings + enrichment).
+ * Comment en español: se apoya en ServiceConfigEntity para datos dinámicos.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,7 +23,7 @@ public class AiUtilsConfig {
     @Value("${embedding.service.url:http://localhost:8002}")
     private String embeddingServiceUrl;
 
-    public ServiceConfigEntity obtenerOCrear() {
+    public ServiceConfigEntity getOrCreate() {
         Optional<ServiceConfigEntity> existing = serviceConfigRepository.findById(SERVICE_NAME);
         return existing.orElseGet(() -> {
             ServiceConfigEntity entity = new ServiceConfigEntity();

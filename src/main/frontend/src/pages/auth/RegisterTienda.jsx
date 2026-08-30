@@ -139,18 +139,18 @@ function RegisterTienda() {
             setFormData(prev => ({
                 ...prev,
                 // Auto-completar campos de Información Básica (excepto tipo y precioNivel)
-                nombre: negocio.nombre || prev.nombre,
-                telefono: negocio.telefono || prev.telefono,
+                nombre: negocio.name || prev.nombre,
+                telefono: negocio.phone || prev.telefono,
                 email: negocio.email || prev.email,
-                sitioWeb: negocio.sitioWeb || prev.sitioWeb,
-                horario: negocio.horario || prev.horario,
+                sitioWeb: negocio.website || prev.sitioWeb,
+                horario: negocio.openingHours || prev.horario,
                 // Auto-completar campos de Ubicación
                 latitud: location.lat?.toString() || prev.latitud,
                 longitud: location.lng?.toString() || prev.longitud,
-                direccion: location.direccionCompleta || location.address || negocio.direccion || negocio.localizacion?.direccionCompleta || negocio.localizacion?.direccion || prev.direccion,
-                ciudad: location.ciudad || negocio.ciudad || negocio.localizacion?.ciudad || prev.ciudad,
-                codigoPostal: location.codigoPostal || negocio.codigoPostal || negocio.localizacion?.codigoPostal || prev.codigoPostal,
-                pais: location.pais || negocio.pais || negocio.localizacion?.pais || prev.pais || 'España'
+                direccion: location.direccionCompleta || location.address || negocio.address || negocio.location?.fullAddress || prev.direccion,
+                ciudad: location.ciudad || negocio.city || negocio.location?.city || prev.ciudad,
+                codigoPostal: location.codigoPostal || negocio.postal_code || negocio.location?.postalCode || prev.codigoPostal,
+                pais: location.pais || negocio.country || negocio.location?.country || prev.pais || 'España'
             }));
         } else if (location.poiDetails && location.poiDetails.tags) {
             // Si hay datos de POI (OpenStreetMap), usar esos datos que son más ricos
@@ -218,25 +218,25 @@ function RegisterTienda() {
 
         try {
             const negocioData = {
-                nombre: formData.nombre.trim(),
-                tipo: formData.tipo,
-                latitud: parseFloat(formData.latitud),
-                longitud: parseFloat(formData.longitud),
-                direccion: formData.direccion || undefined,
-                ciudad: formData.ciudad || undefined,
-                codigoPostal: formData.codigoPostal || undefined,
-                pais: formData.pais || 'España',
-                telefono: formData.telefono || undefined,
+                name: formData.nombre.trim(),
+                type: formData.tipo,
+                latitude: parseFloat(formData.latitud),
+                longitude: parseFloat(formData.longitud),
+                fullAddress: formData.direccion || undefined,
+                city: formData.ciudad || undefined,
+                postalCode: formData.codigoPostal || undefined,
+                country: formData.pais || 'España',
+                phone: formData.telefono || undefined,
                 email: formData.email.trim(),
-                sitioWeb: formData.sitioWeb || undefined,
-                horario: formData.horario || undefined,
-                precioNivel: formData.precioNivel || undefined,
-                fuente: 'USUARIO',
-                activo: false,
-                verificado: false
+                website: formData.sitioWeb || undefined,
+                openingHours: formData.horario || undefined,
+                price_level: formData.precioNivel || undefined,
+                source: 'USUARIO',
+                active: false,
+                verified: false
             };
 
-            const createdNegocio = await apiClient.post('/negocios/register-poi', negocioData);
+            const createdNegocio = await apiClient.post('/businesses/register-business', negocioData);
             
             console.log('Negocio registrado:', createdNegocio);
             

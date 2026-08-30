@@ -1,6 +1,6 @@
-package com.amazin.app.proveedor.repository;
+package com.amazin.app.supplier.repository;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
+import com.amazin.app.supplier.model.SupplierEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -8,14 +8,14 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ProveedorRepository extends JpaRepository<ProveedorEntity, Long> {
+public interface SupplierRepository extends JpaRepository<SupplierEntity, Long> {
     
-    List<ProveedorEntity> findByActivoTrue();
+    List<SupplierEntity> findByActiveTrue();
     
-    Optional<ProveedorEntity> findByNombre(String nombre);
+    Optional<SupplierEntity> findByName(String name);
     
-    List<ProveedorEntity> findByCiudad(String ciudad);
+    List<SupplierEntity> findByCity(String city);
 
-    List<ProveedorEntity> findAll();
+    List<SupplierEntity> findAll();
 }
 

@@ -1,10 +1,10 @@
-package com.amazin.app.negocio.model;
+package com.amazin.app.business.model;
 
-import com.amazin.app.localizacion.dto.LocalizacionMapper;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.negocio.dto.NegocioDTO;
-import com.amazin.app.negocio.dto.NegocioPendienteDTO;
-import com.amazin.app.negocio.dto.NegocioSimpleDTO;
+import com.amazin.app.location.dto.LocationMapper;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.business.dto.BusinessDTO;
+import com.amazin.app.business.dto.PendingBusinessDTO;
+import com.amazin.app.business.dto.SimpleBusinessDTO;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -12,139 +12,139 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 @Component
-public class NegocioMapper {
+public class BusinessMapper {
 
-    private final LocalizacionMapper localizacionMapper;
+    private final LocationMapper locationMapper;
 
-    public NegocioMapper(LocalizacionMapper localizacionMapper) {
-        this.localizacionMapper = localizacionMapper;
+    public BusinessMapper(LocationMapper locationMapper) {
+        this.locationMapper = locationMapper;
     }
 
-    public NegocioDTO toDTO(NegocioEntity entity) {
+    public BusinessDTO toDTO(BusinessEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        NegocioDTO dto = new NegocioDTO();
-        dto.setNegocioId(entity.getNegocioId());
-        dto.setUsuarioId(entity.getUsuario() != null ? (long) entity.getUsuario().getUsuario_id() : null);
-        dto.setNombre(entity.getNombre());
-        dto.setTipo(entity.getTipo());
-        dto.setImagenUrl(entity.getImagenUrl());
+        BusinessDTO dto = new BusinessDTO();
+        dto.setBusinessId(entity.getBusinessId());
+        dto.setUserId(entity.getUser() != null ? (long) entity.getUser().getUser_id() : null);
+        dto.setName(entity.getName());
+        dto.setType(entity.getType());
+        dto.setImageUrl(entity.getImageUrl());
         dto.setRating(entity.getRating());
         dto.setTotalRatings(entity.getTotalRatings());
-        dto.setPrecioNivel(entity.getPrecioNivel());
-        dto.setHorario(entity.getHorario());
-        dto.setTelefono(entity.getTelefono());
-        dto.setSitioWeb(entity.getSitioWeb());
+        dto.setPriceLevel(entity.getPriceLevel());
+        dto.setOpeningHours(entity.getOpeningHours());
+        dto.setPhone(entity.getPhone());
+        dto.setWebsite(entity.getWebsite());
         dto.setEmail(entity.getEmail());
-        dto.setFuente(entity.getFuente());
-        dto.setActivo(entity.getActivo());
-        dto.setVerificado(entity.getVerificado());
+        dto.setSource(entity.getSource());
+        dto.setActive(entity.getActive());
+        dto.setVerified(entity.getVerified());
         dto.setDeliveryRadiusKm(entity.getDeliveryRadiusKm());
         dto.setDeliveryExtraCostOutsideRadius(entity.getDeliveryExtraCostOutsideRadius());
 
-        LocalizacionEntity localizacion = entity.getLocalizacion();
-        dto.setLocalizacion(localizacionMapper.toDTO(localizacion));
-        if (localizacion != null) {
-            dto.setLatitud(localizacion.getLatitud());
-            dto.setLongitud(localizacion.getLongitud());
-            dto.setDireccion(localizacion.getDireccionCompleta());
-            dto.setCiudad(localizacion.getCiudad());
-            dto.setCodigoPostal(localizacion.getCodigoPostal());
-            dto.setPais(localizacion.getPais());
+        LocationEntity location = entity.getLocation();
+        dto.setLocation(locationMapper.toDTO(location));
+        if (location != null) {
+            dto.setLatitude(location.getLatitude());
+            dto.setLongitude(location.getLongitude());
+            dto.setAddress(location.getFullAddress());
+            dto.setCity(location.getCity());
+            dto.setPostalCode(location.getPostalCode());
+            dto.setCountry(location.getCountry());
         }
 
         return dto;
     }
 
-    public NegocioEntity toEntity(NegocioDTO dto) {
+    public BusinessEntity toEntity(BusinessDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        NegocioEntity entity = new NegocioEntity();
-        entity.setNegocioId(dto.getNegocioId());
-        entity.setNombre(dto.getNombre());
-        entity.setTipo(dto.getTipo());
-        entity.setImagenUrl(dto.getImagenUrl());
+        BusinessEntity entity = new BusinessEntity();
+        entity.setBusinessId(dto.getBusinessId());
+        entity.setName(dto.getName());
+        entity.setType(dto.getType());
+        entity.setImageUrl(dto.getImageUrl());
         entity.setRating(dto.getRating());
         entity.setTotalRatings(dto.getTotalRatings());
-        entity.setPrecioNivel(dto.getPrecioNivel());
-        entity.setHorario(dto.getHorario());
-        entity.setTelefono(dto.getTelefono());
-        entity.setSitioWeb(dto.getSitioWeb());
+        entity.setPriceLevel(dto.getPriceLevel());
+        entity.setOpeningHours(dto.getOpeningHours());
+        entity.setPhone(dto.getPhone());
+        entity.setWebsite(dto.getWebsite());
         entity.setEmail(dto.getEmail());
-        entity.setFuente(dto.getFuente());
+        entity.setSource(dto.getSource());
         entity.setDeliveryRadiusKm(dto.getDeliveryRadiusKm());
         entity.setDeliveryExtraCostOutsideRadius(dto.getDeliveryExtraCostOutsideRadius());
 
-        LocalizacionEntity localizacion = buildLocalizacionFromDTO(dto);
-        entity.setLocalizacion(localizacion);
+        LocationEntity location = buildLocationFromDTO(dto);
+        entity.setLocation(location);
 
         return entity;
     }
 
-    private LocalizacionEntity buildLocalizacionFromDTO(NegocioDTO dto) {
-        // si hay LocalizacionDTO, usarlo directamente
-        if (dto.getLocalizacion() != null) {
-            return localizacionMapper.toEntity(dto.getLocalizacion());
+    private LocationEntity buildLocationFromDTO(BusinessDTO dto) {
+        // si hay LocationDTO, usarlo directamente
+        if (dto.getLocation() != null) {
+            return locationMapper.toEntity(dto.getLocation());
         }
         
-        // si no hay LocalizacionDTO pero hay campos, crear entidad desde ellos
-        if (dto.getLatitud() != null || dto.getLongitud() != null || dto.getDireccion() != null 
-                || dto.getCiudad() != null || dto.getCodigoPostal() != null || dto.getPais() != null) {
-            LocalizacionEntity localizacion = new LocalizacionEntity();
-            if (dto.getLatitud() != null) localizacion.setLatitud(dto.getLatitud());
-            if (dto.getLongitud() != null) localizacion.setLongitud(dto.getLongitud());
-            if (dto.getDireccion() != null) localizacion.setDireccionCompleta(dto.getDireccion());
-            if (dto.getCiudad() != null) localizacion.setCiudad(dto.getCiudad());
-            if (dto.getCodigoPostal() != null) localizacion.setCodigoPostal(dto.getCodigoPostal());
-            if (dto.getPais() != null) localizacion.setPais(dto.getPais());
-            return localizacion;
+        // si no hay LocationDTO pero hay campos, create entity desde ellos
+        if (dto.getLatitude() != null || dto.getLongitude() != null || dto.getAddress() != null 
+                || dto.getCity() != null || dto.getPostalCode() != null || dto.getCountry() != null) {
+            LocationEntity location = new LocationEntity();
+            if (dto.getLatitude() != null) location.setLatitude(dto.getLatitude());
+            if (dto.getLongitude() != null) location.setLongitude(dto.getLongitude());
+            if (dto.getAddress() != null) location.setFullAddress(dto.getAddress());
+            if (dto.getCity() != null) location.setCity(dto.getCity());
+            if (dto.getPostalCode() != null) location.setPostalCode(dto.getPostalCode());
+            if (dto.getCountry() != null) location.setCountry(dto.getCountry());
+            return location;
         }
         
         return null;
     }
 
-    public NegocioSimpleDTO toSimpleDTO(NegocioEntity negocio, long productosActivos, long totalPedidos, BigDecimal baseCommission) {
-        String ciudad = negocio.getLocalizacion() != null ? negocio.getLocalizacion().getCiudad() : null;
+    public SimpleBusinessDTO toSimpleDTO(BusinessEntity business, long activeProducts, long totalOrders, BigDecimal baseCommission) {
+        String city = business.getLocation() != null ? business.getLocation().getCity() : null;
 
-        return NegocioSimpleDTO.builder()
-                .negocioId(negocio.getNegocioId())
-                .nombre(negocio.getNombre())
-                .ciudad(ciudad)
-                .activo(negocio.getActivo())
-                .verificado(negocio.getVerificado())
-                .rating(negocio.getRating())
-                .totalRatings(negocio.getTotalRatings())
-                .totalPedidos(totalPedidos)
-                .productosActivos(productosActivos)
-                .commissionPercent(negocio.getCommissionPercent())
+        return SimpleBusinessDTO.builder()
+                .businessId(business.getBusinessId())
+                .name(business.getName())
+                .city(city)
+                .active(business.getActive())
+                .verified(business.getVerified())
+                .rating(business.getRating())
+                .totalRatings(business.getTotalRatings())
+                .totalOrders(totalOrders)
+                .activeProducts(activeProducts)
+                .commissionPercent(business.getCommissionPercent())
                 .baseCommissionPercent(baseCommission)
                 .build();
     }
 
-    public NegocioPendienteDTO toPendienteDTO(NegocioEntity negocio) {
-        String ciudad = negocio.getLocalizacion() != null ? negocio.getLocalizacion().getCiudad() : null;
-        String direccion = negocio.getLocalizacion() != null ? negocio.getLocalizacion().getDireccionCompleta() : null;
-        String fecha = negocio.getFechaCreacion() != null
-                ? negocio.getFechaCreacion().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT))
+    public PendingBusinessDTO toPendingDTO(BusinessEntity business) {
+        String city = business.getLocation() != null ? business.getLocation().getCity() : null;
+        String address = business.getLocation() != null ? business.getLocation().getFullAddress() : null;
+        String date = business.getCreatedAt() != null
+                ? business.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT))
                 : null;
 
-        Double commission = negocio.getCommissionPercent() != null
-                ? negocio.getCommissionPercent().doubleValue()
+        Double commission = business.getCommissionPercent() != null
+                ? business.getCommissionPercent().doubleValue()
                 : null;
 
-        return NegocioPendienteDTO.builder()
-                .negocioId(negocio.getNegocioId())
-                .nombre(negocio.getNombre())
-                .tipo(negocio.getTipo() != null ? negocio.getTipo().name() : null)
-                .ciudad(ciudad)
-                .direccion(direccion)
-                .email(negocio.getEmail())
-                .telefono(negocio.getTelefono())
-                .fechaRegistro(fecha)
+        return PendingBusinessDTO.builder()
+                .businessId(business.getBusinessId())
+                .name(business.getName())
+                .type(business.getType() != null ? business.getType().name() : null)
+                .city(city)
+                .address(address)
+                .email(business.getEmail())
+                .phone(business.getPhone())
+                .registrationDate(date)
                 .commissionPercent(commission)
                 .build();
     }

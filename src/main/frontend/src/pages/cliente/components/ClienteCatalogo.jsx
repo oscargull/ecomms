@@ -102,18 +102,18 @@ function ClienteCatalogo() {
             );
             console.log('searchTerm', searchTerm);
             console.log('response', JSON.stringify(response, null, 2));
-            if (response.success && response.resultados) {
-                // Map ProductoResultado to product format
-                const mappedProducts = response.resultados.map(resultado => ({
-                    productoId: resultado.producto_id,
-                    titulo: resultado.titulo,
-                    descripcion: resultado.descripcion,
-                    categoria: resultado.categoria,
-                    precio: resultado.precio,
-                    urlImagen: resultado.url_imagen,
-                    marca: resultado.marca,
-                    codigo: resultado.codigo,
-                    similitud: resultado.similitud
+            if (response.success && response.results) {
+                // Map ProductResult to product format
+                const mappedProducts = response.results.map(resultado => ({
+                    productId: resultado.productId,
+                    title: resultado.title,
+                    description: resultado.description,
+                    category: resultado.category,
+                    price: resultado.price,
+                    imageUrl: resultado.imageUrl,
+                    brand: resultado.brand,
+                    code: resultado.code,
+                    similarity: resultado.similarity
                 }));
                 
                 setProducts(mappedProducts);

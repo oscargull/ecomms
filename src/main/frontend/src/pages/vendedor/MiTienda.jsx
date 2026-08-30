@@ -27,7 +27,7 @@ export default function MiTienda() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     navigate('/');
     return null;
   }
@@ -79,10 +79,10 @@ export default function MiTienda() {
               <div className="card-body">
                 <div className="d-flex align-items-center justify-content-between flex-wrap gap-3">
                   <div className="d-flex align-items-center">
-                    {myBusiness.imagen_url ? (
+                    {myBusiness.image_url ? (
                       <img
-                        src={myBusiness.imagen_url}
-                        alt={myBusiness.nombre}
+                        src={myBusiness.image_url}
+                        alt={myBusiness.name}
                         className="rounded me-3"
                         style={{ width: '60px', height: '60px', objectFit: 'cover' }}
                       />
@@ -95,14 +95,14 @@ export default function MiTienda() {
                       </div>
                     )}
                     <div>
-                      <h4 className="mb-1 fw-bold">{myBusiness.nombre || 'Mi Negocio'}</h4>
+                      <h4 className="mb-1 fw-bold">{myBusiness.name || 'Mi Negocio'}</h4>
                       <small className="text-muted d-block">
-                        {myBusiness.direccion || 'Sin dirección'}
+                        {myBusiness.address || 'Sin dirección'}
                       </small>
-                      {myBusiness.horario && (
+                      {myBusiness.openingHours && (
                         <small className="text-muted d-block">
                           <i className="bi bi-clock me-1"></i>
-                          {myBusiness.horario}
+                          {myBusiness.openingHours}
                         </small>
                       )}
                     </div>
@@ -118,10 +118,10 @@ export default function MiTienda() {
                           </span>
                         </small>
                       )}
-                      {myBusiness.precio_nivel && (
+                      {myBusiness.price_level && (
                         <small className="text-muted">
                           <i className="bi bi-tag me-1"></i>
-                          {myBusiness.precio_nivel}
+                          {myBusiness.price_level}
                         </small>
                       )}
                     </div>
@@ -129,10 +129,10 @@ export default function MiTienda() {
                       <span className="fw-semibold me-2">Estado:</span>
                       <span
                         className={`badge px-3 py-2 ${
-                          myBusiness.activo ? 'bg-success' : 'bg-secondary'
+                          myBusiness.active ? 'bg-success' : 'bg-secondary'
                         }`}
                       >
-                        {myBusiness.activo ? 'Abierto' : 'Cerrado'}
+                        {myBusiness.active ? 'Abierto' : 'Cerrado'}
                       </span>
                     </div>
                   </div>

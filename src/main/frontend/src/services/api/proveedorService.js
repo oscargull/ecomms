@@ -1,19 +1,19 @@
 import { apiClient } from './baseApi';
 
 export const proveedorService = {
-  getAll: () => apiClient.get('/proveedores'),
-  getById: (id) => apiClient.get(`/proveedores/${id}`),
-  create: (proveedorDto) => apiClient.post('/proveedores', proveedorDto),
-  update: (id, proveedorDto) => apiClient.put(`/proveedores/${id}`, proveedorDto),
-  delete: (id) => apiClient.delete(`/proveedores/${id}`),
+  getAll: () => apiClient.get('/suppliers'),
+  getById: (id) => apiClient.get(`/suppliers/${id}`),
+  create: (proveedorDto) => apiClient.post('/suppliers', proveedorDto),
+  update: (id, proveedorDto) => apiClient.put(`/suppliers/${id}`, proveedorDto),
+  delete: (id) => apiClient.delete(`/suppliers/${id}`),
 
 
   async addProveedorToNegocio(negocioId, proveedorId) {
-    return apiClient.post(`/negocios/${negocioId}/proveedores/${proveedorId}`);
+    return apiClient.post(`/businesses/${negocioId}/suppliers/${proveedorId}`);
   },
-  getCatalog: (id, pageSize = 50) => apiClient.get(`/proveedores/${id}/catalogo?pageSize=${pageSize}`),
+  getCatalog: (id, pageSize = 50) => apiClient.get(`/suppliers/${id}/catalog?pageSize=${pageSize}`),
 
   async getProveedoresByNegocio(negocioId) {
-    return apiClient.get(`/proveedores/negocio/${negocioId}`);
+    return apiClient.get(`/suppliers/business/${negocioId}`);
   },
 };

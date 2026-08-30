@@ -1,4 +1,4 @@
-package com.amazin.app.proveedor.model;
+package com.amazin.app.supplier.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -11,55 +11,55 @@ import java.math.BigDecimal;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class ProveedorDTO {
-    @JsonProperty("proveedor_id")
-    private Long proveedorId;
+public class SupplierDTO {
+    @JsonProperty("supplier_id")
+    private Long supplierId;
 
-    private String nombre;
+    private String name;
 
-    @JsonProperty("tipo")
-    private ProveedorEntity.TipoProveedor tipo;
+    @JsonProperty("type")
+    private SupplierEntity.SupplierType type;
 
-    @JsonProperty("distancia_a_zamora")
-    private BigDecimal distanciaAZamora;
-    private String direccion;
-    private String ciudad;
+    @JsonProperty("distance_to_zamora")
+    private BigDecimal distanceToZamora;
+    private String address;
+    private String city;
 
-    @JsonProperty("codigo_postal")
-    private String codigoPostal;
+    @JsonProperty("postal_code")
+    private String postalCode;
 
-    private String pais;
-    private String telefono;
+    private String country;
+    private String phone;
 
-    @JsonProperty("sitio_web")
-    private String sitioWeb;
+    @JsonProperty("website")
+    private String website;
 
     private String email;
 
-    @JsonProperty("contacto_nombre")
-    private String contactoNombre;
+    @JsonProperty("contact_name")
+    private String contactName;
 
-    @JsonProperty("indice_efectividad")
-    private BigDecimal indiceEfectividad;
+    @JsonProperty("effectiveness_index")
+    private BigDecimal effectivenessIndex;
 
-    @JsonProperty("costo_envio_minimo")
-    private BigDecimal costoEnvioMinimo;
+    @JsonProperty("shipping_cost_minimum")
+    private BigDecimal shippingCostMinimum;
 
-    @JsonProperty("costo_envio_base")
-    private BigDecimal costoEnvioBase;
+    @JsonProperty("shipping_cost_base")
+    private BigDecimal shippingCostBase;
 
-    @JsonProperty("pedido_precio_minimo")
-    private BigDecimal pedidoPrecioMinimo;
+    @JsonProperty("order_min_price")
+    private BigDecimal orderMinPrice;
 
-    @JsonProperty("pedido_cantidad_minima")
-    private Integer pedidoCantidadMinima;
+    @JsonProperty("order_min_quantity")
+    private Integer orderMinQuantity;
 
-    @JsonProperty("valoracion_promedio")
-    private BigDecimal valoracionPromedio;
+    @JsonProperty("average_rating")
+    private BigDecimal averageRating;
 
-    @JsonProperty("total_valoraciones")
-    private Integer totalValoraciones;
+    @JsonProperty("total_ratings")
+    private Integer totalRatings;
 
-    private Boolean activo;
+    private Boolean active;
 }
 

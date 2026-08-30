@@ -1,11 +1,11 @@
 package com.amazin.app.delivery.controller;
 
-import com.amazin.app.delivery.dto.RutaDTO;
+import com.amazin.app.delivery.dto.RouteDTO;
 import com.amazin.app.delivery.dto.DeliveryDTO;
-import com.amazin.app.delivery.dto.RankRutasResponseDTO;
+import com.amazin.app.delivery.dto.RankRoutesResponseDTO;
 import com.amazin.app.delivery.service.DeliveryRedisService;
-import com.amazin.app.delivery.service.RutasService;
-import com.amazin.app.transaccion.compra.repository.CompraRepository;
+import com.amazin.app.delivery.service.RoutesService;
+import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -31,64 +31,64 @@ import java.util.Map;
 @Slf4j
 public class DeliveryController {
 
-    private final RutasService rutasService;
+    private final RoutesService routesService;
     private final DeliveryRedisService deliveryRedisService;
-    private final CompraRepository compraRepository;
+    private final PurchaseRepository purchaseRepository;
 
-    @PostMapping("/compras/{compraId}/plan")
-    public ResponseEntity<RutaDTO> planificarRuta(@PathVariable Long compraId) {
-        RutaDTO route = rutasService.calcularRutaOptima(compraId);
+    @PostMapping("/purchases/{purchaseId}/plan")
+    public ResponseEntity<RouteDTO> planRoute(@PathVariable Long purchaseId) {
+        RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
         return ResponseEntity.ok(route);
     }
 
-    @GetMapping("/compras/{compraId}/route")
-    public ResponseEntity<RutaDTO> obtenerUltimaRuta(@PathVariable Long compraId) {
-        return rutasService.obtenerUltimaRuta(compraId)
+    @GetMapping("/purchases/{purchaseId}/route")
+    public ResponseEntity<RouteDTO> getLatestRoute(@PathVariable Long purchaseId) {
+        return routesService.getLatestRoute(purchaseId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/compras/{compraId}/simulate")
-    public ResponseEntity<RutaDTO> planificarYSimular(@PathVariable Long compraId) {
-        RutaDTO route = rutasService.calcularRutaOptima(compraId);
-        log.info("Ruta calculada para compra {}", compraId);
+    @PostMapping("/purchases/{purchaseId}/simulate")
+    public ResponseEntity<RouteDTO> planAndSimulate(@PathVariable Long purchaseId) {
+        RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
+        log.info("Route calculada para purchase {}", purchaseId);
         return ResponseEntity.accepted().body(route);
     }
 
     // ========== Endpoints Redis ==========
 
     @GetMapping("/redis/active")
-    public ResponseEntity<List<DeliveryDTO>> obtenerEntregasActivasRedis() {
-        return ResponseEntity.ok(deliveryRedisService.obtenerEntregasActivas());
+    public ResponseEntity<List<DeliveryDTO>> getActiveDeliveriesRedis() {
+        return ResponseEntity.ok(deliveryRedisService.getActiveDeliveries());
     }
 
     @PostMapping("/redis/start")
-    public ResponseEntity<Void> iniciarEntrega(@RequestBody DeliveryDTO request) {
-        deliveryRedisService.iniciarEntrega(request);
+    public ResponseEntity<Void> startDelivery(@RequestBody DeliveryDTO request) {
+        deliveryRedisService.startDelivery(request);
         return ResponseEntity.ok().build();
     }
 
     /**
-     * Inicia una entrega calculando la ruta automáticamente desde compraId
+     * Inicia una delivery calculando la route automáticamente desde purchaseId
      */
-    @PostMapping("/redis/start-from-compra/{compraId}")
-    public ResponseEntity<DeliveryDTO> iniciarEntregaDesdeCompra(
-            @PathVariable Long compraId,
+    @PostMapping("/redis/start-from-purchase/{purchaseId}")
+    public ResponseEntity<DeliveryDTO> startDeliveryFromPurchase(
+            @PathVariable Long purchaseId,
             @RequestParam(required = false) String driverId,
             @RequestParam(required = false) String deliveryId) {
-        // Calcular la ruta
-        RutaDTO route = rutasService.calcularRutaOptima(compraId);
+        // Calculate la route
+        RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
         
-        // Crear DeliveryDTO con la ruta
+        // Create DeliveryDTO con la route
         DeliveryDTO status = DeliveryDTO.builder()
                 .deliveryId(deliveryId != null ? deliveryId : route.getRouteId().toString())
                 .driverId(driverId)
-                .compraId(compraId)
-                .clienteId(route.getClienteId())
+                .purchaseId(purchaseId)
+                .customerId(route.getCustomerId())
                 .route(route)
                 .build();
         
-        deliveryRedisService.iniciarEntrega(status);
+        deliveryRedisService.startDelivery(status);
         return ResponseEntity.ok(status);
     }
 
@@ -96,116 +96,116 @@ public class DeliveryController {
     public ResponseEntity<Void> updateStatus(
             @PathVariable String deliveryId,
             @RequestParam String status) {
-        deliveryRedisService.actualizarEstadoEntrega(deliveryId, status);
+        deliveryRedisService.updateDeliveryStatus(deliveryId, status);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/redis/{deliveryId}/complete")
-    public ResponseEntity<Void> completarEntrega(@PathVariable String deliveryId) {
-        deliveryRedisService.completarEntrega(deliveryId);
+    public ResponseEntity<Void> completeDelivery(@PathVariable String deliveryId) {
+        deliveryRedisService.completeDelivery(deliveryId);
         return ResponseEntity.ok().build();
     }
 
     @GetMapping("/redis/{deliveryId}")
-    public ResponseEntity<DeliveryDTO> obtenerEntrega(@PathVariable String deliveryId) {
-        DeliveryDTO delivery = deliveryRedisService.obtenerEntrega(deliveryId);
+    public ResponseEntity<DeliveryDTO> getDelivery(@PathVariable String deliveryId) {
+        DeliveryDTO delivery = deliveryRedisService.getDelivery(deliveryId);
         return delivery != null 
             ? ResponseEntity.ok(delivery) 
             : ResponseEntity.notFound().build();
     }
 
     /**
-     * Obtiene rutas rankeadas por eficiencia para una compra.
-     * Genera múltiples alternativas de ruta y las rankea usando el modelo de ML.
+     * Obtiene routes rankeadas por eficiencia para una purchase.
+     * Genera múltiples alternativas de route y las rankea usando el model de ML.
      */
-    @GetMapping("/compras/{compraId}/ranked-routes")
-    public ResponseEntity<RankRutasResponseDTO> getRankedRoutes(
-            @PathVariable Long compraId,
+    @GetMapping("/purchases/{purchaseId}/ranked-routes")
+    public ResponseEntity<RankRoutesResponseDTO> getRankedRoutes(
+            @PathVariable Long purchaseId,
             @RequestParam(required = false, defaultValue = "3") Integer topK) {
-        log.info("Obteniendo rutas rankeadas para compra {}", compraId);
-        RankRutasResponseDTO rankedRoutes = rutasService.getRankedRoutes(compraId, topK);
+        log.info("Obteniendo routes rankeadas para purchase {}", purchaseId);
+        RankRoutesResponseDTO rankedRoutes = routesService.getRankedRoutes(purchaseId, topK);
         return ResponseEntity.ok(rankedRoutes);
     }
 
     /**
-     * Endpoint dedicado para AgentAuto que crea una entrega directamente
-     * sin pasar por las validaciones de iniciarEntregaSiCompraLista.
+     * Endpoint dedicado para AgentAuto que crea una delivery directamente
+     * sin pasar por las validaciones de startDeliverySiPurchaseLista.
      * 
      * Este endpoint:
-     * 1. Calcula la ruta (persiste automáticamente en DB)
-     * 2. Crea la entrega en Redis
+     * 1. Calcula la route (persiste automáticamente en DB)
+     * 2. Crea la delivery en Redis
      * 3. Inicia la simulación
      * 
-     * Bypassa todas las validaciones de items aprobados y estado de compra.
+     * Bypassa all las validaciones de items approved y status de purchase.
      */
-    @PostMapping("/agentauto/compras/{compraId}/create-delivery")
-    public ResponseEntity<?> crearEntregaParaAgenteAutomatico(@PathVariable Long compraId) {
-        log.info("🤖 [AgentAuto] Creando entrega directamente para compra {} (bypassing validaciones)", compraId);
+    @PostMapping("/agentauto/purchases/{purchaseId}/create-delivery")
+    public ResponseEntity<?> createDeliveryForAutomaticAgent(@PathVariable Long purchaseId) {
+        log.info("🤖 [AgentAuto] Creando delivery directamente para purchase {} (bypassing validaciones)", purchaseId);
         
         try {
-            // Verificar que la compra existe
-            if (!compraRepository.existsById(compraId)) {
-                log.warn("🤖 [AgentAuto] Compra {} no encontrada", compraId);
+            // Verify que la purchase existe
+            if (!purchaseRepository.existsById(purchaseId)) {
+                log.warn("🤖 [AgentAuto] Purchase {} no encontrada", purchaseId);
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "Compra no encontrada: " + compraId));
+                    .body(Map.of("error", "Purchase no encontrada: " + purchaseId));
             }
             
-            // Verificar si ya existe una entrega para esta compra
-            DeliveryDTO existingDelivery = deliveryRedisService.findDeliveryByCompraId(compraId);
+            // Verify si ya existe una delivery para esta purchase
+            DeliveryDTO existingDelivery = deliveryRedisService.findDeliveryByPurchaseId(purchaseId);
             if (existingDelivery != null) {
-                log.info("🤖 [AgentAuto] Entrega ya existe para compra {} - deliveryId: {}", 
-                        compraId, existingDelivery.getDeliveryId());
+                log.info("🤖 [AgentAuto] Delivery already exists para purchase {} - deliveryId: {}", 
+                        purchaseId, existingDelivery.getDeliveryId());
                 Map<String, Object> response = new HashMap<>();
-                response.put("message", "Entrega ya existe");
+                response.put("message", "Delivery already exists");
                 response.put("deliveryId", existingDelivery.getDeliveryId());
-                response.put("compraId", compraId);
+                response.put("purchaseId", purchaseId);
                 return ResponseEntity.ok(response);
             }
             
-            // 1. Calcular ruta (esto persiste automáticamente en DB via persistRouteLog)
-            log.info("🤖 [AgentAuto] Calculando ruta para compra {}", compraId);
-            RutaDTO route = rutasService.calcularRutaOptima(compraId);
+            // 1. Calculate route (esto persiste automáticamente en DB via persistRouteLog)
+            log.info("🤖 [AgentAuto] Calculando route para purchase {}", purchaseId);
+            RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
             String routeIdStr = route.getRouteId() != null ? route.getRouteId().toString() : null;
-            log.info("🤖 [AgentAuto] ✓ Ruta calculada y persistida en DB - routeId: {}, compraId: {}", routeIdStr, compraId);
+            log.info("🤖 [AgentAuto] ✓ Route calculada y persistida en DB - routeId: {}, purchaseId: {}", routeIdStr, purchaseId);
             
-            // Obtener clienteId de la compra
-            Long clienteId = compraRepository.findById(compraId)
-                .map(compra -> compra.getCliente() != null ? compra.getCliente().getClienteId() : null)
+            // Get customerId de la purchase
+            Long customerId = purchaseRepository.findById(purchaseId)
+                .map(purchase -> purchase.getCustomer() != null ? purchase.getCustomer().getCustomerId() : null)
                 .orElse(null);
             
-            // 2. Crear entrega en Redis
-            String deliveryId = routeIdStr != null ? routeIdStr : "delivery-" + compraId;
+            // 2. Create delivery en Redis
+            String deliveryId = routeIdStr != null ? routeIdStr : "delivery-" + purchaseId;
             DeliveryDTO deliveryStatus = DeliveryDTO.builder()
                     .deliveryId(deliveryId)
                     .driverId(null)
-                    .compraId(compraId)
-                    .clienteId(clienteId)
+                    .purchaseId(purchaseId)
+                    .customerId(customerId)
                     .route(route)
                     .build();
             
-            log.info("🤖 [AgentAuto] Creando entrega en Redis - deliveryId: {}, compraId: {}, clienteId: {}", 
-                    deliveryId, compraId, clienteId);
-            deliveryRedisService.iniciarEntrega(deliveryStatus);
-            log.info("🤖 [AgentAuto] ✓ Entrega creada en Redis - deliveryId: {}", deliveryId);
+            log.info("🤖 [AgentAuto] Creando delivery en Redis - deliveryId: {}, purchaseId: {}, customerId: {}", 
+                    deliveryId, purchaseId, customerId);
+            deliveryRedisService.startDelivery(deliveryStatus);
+            log.info("🤖 [AgentAuto] ✓ Delivery created en Redis - deliveryId: {}", deliveryId);
             
             
-            // Respuesta exitosa
+            // Response exitosa
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("message", "Entrega creada exitosamente");
+            response.put("message", "Delivery created successfully");
             response.put("deliveryId", deliveryId);
-            response.put("compraId", compraId);
-            response.put("clienteId", clienteId);
+            response.put("purchaseId", purchaseId);
+            response.put("customerId", customerId);
             response.put("routeId", routeIdStr);
             
             return ResponseEntity.ok(response);
             
         } catch (Exception e) {
-            log.error("🤖 [AgentAuto] ✗ Error al crear entrega para compra {}: {}", compraId, e.getMessage(), e);
+            log.error("🤖 [AgentAuto] ✗ Failed to create delivery para purchase {}: {}", purchaseId, e.getMessage(), e);
             Map<String, Object> errorResponse = new HashMap<>();
             errorResponse.put("success", false);
-            errorResponse.put("error", "Error al crear entrega: " + e.getMessage());
-            errorResponse.put("compraId", compraId);
+            errorResponse.put("error", "Failed to create delivery: " + e.getMessage());
+            errorResponse.put("purchaseId", purchaseId);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
         }
     }

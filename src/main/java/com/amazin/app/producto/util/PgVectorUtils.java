@@ -1,4 +1,4 @@
-package com.amazin.app.producto.util;
+package com.amazin.app.product.util;
 
 /**
  * Utility helpers to convert between Java double[] arrays and PostgreSQL pgvector literals.

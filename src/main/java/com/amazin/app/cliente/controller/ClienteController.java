@@ -1,13 +1,13 @@
-package com.amazin.app.cliente.controller;
+package com.amazin.app.customer.controller;
 
-import com.amazin.app.cliente.model.ClienteDTO;
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.cliente.model.ClienteMapper;
-import com.amazin.app.cliente.service.ClienteService;
-import com.amazin.app.producto.model.ProductoMapper;
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.customer.model.CustomerDTO;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.customer.model.CustomerMapper;
+import com.amazin.app.customer.service.CustomerService;
+import com.amazin.app.product.model.ProductMapper;
+import com.amazin.app.location.dto.LocationDTO;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.model.ProductEntity;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,172 +23,172 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/clientes")
+@RequestMapping("/api/customers")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
 @RequiredArgsConstructor
-public class ClienteController {
+public class CustomerController {
 
-    private final ClienteService clienteService;
-    private final ClienteMapper clienteMapper;
-    private final ProductoMapper productoMapper;
+    private final CustomerService customerService;
+    private final CustomerMapper customerMapper;
+    private final ProductMapper productMapper;
 
-    // obtiene el nombre de usuario del Authentication actual
-    // reutilizado en múltiples métodos para evitar duplicación
-    private String obtenerUsername(Authentication authentication) {
+    // gets el name de user del Authentication actual
+    // reutilizado en múltiples méall para evitar duplicación
+    private String getUsername(Authentication authentication) {
         Authentication auth = authentication != null ? authentication : SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getName() == null) {
-            throw new IllegalStateException("Usuario no autenticado");
+            throw new IllegalStateException("User no authenticated");
         }
         return auth.getName();
     }
 
     @PostMapping
-    public ResponseEntity<?> guardarCliente(@Valid @RequestBody ClienteDTO clienteDTO) {
+    public ResponseEntity<?> saveCustomer(@Valid @RequestBody CustomerDTO customerDTO) {
         try {
-            ClienteDTO clienteGuardado = clienteService.guardarCliente(clienteDTO);
+            CustomerDTO customerSaved = customerService.saveCustomer(customerDTO);
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("cliente", clienteGuardado);
-            response.put("mensaje", "Cliente guardado exitosamente");
+            response.put("customer", customerSaved);
+            response.put("message", "Customer saved successfully");
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error interno del servidor",
-                    "mensaje", e.getMessage()
+                    "error", "Internal server error",
+                    "message", e.getMessage()
                 ));
         }
     }
 
     @GetMapping
-    public ResponseEntity<List<ClienteDTO>> listarTodosLosClientes() {
-        List<ClienteDTO> clientes = clienteService.listarTodosLosClientes();
-        return ResponseEntity.ok(clientes);
+    public ResponseEntity<List<CustomerDTO>> listAllCustomers() {
+        List<CustomerDTO> customers = customerService.listAllCustomers();
+        return ResponseEntity.ok(customers);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerCliente(@PathVariable Long id) {
-        Optional<ClienteEntity> cliente = clienteService.obtenerPorId(id);
-        if (cliente.isPresent()) {
-            return ResponseEntity.ok(clienteMapper.toDTO(cliente.get()));
+    public ResponseEntity<?> getCustomer(@PathVariable Long id) {
+        Optional<CustomerEntity> customer = customerService.getById(id);
+        if (customer.isPresent()) {
+            return ResponseEntity.ok(customerMapper.toDTO(customer.get()));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Cliente no encontrado"
+                "message", "Customer not found"
             ));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizarCliente(@PathVariable Long id, @Valid @RequestBody ClienteDTO clienteDTO) {
-        Optional<ClienteEntity> clienteExistente = clienteService.obtenerPorId(id);
-        if (clienteExistente.isPresent()) {
-            ClienteEntity clienteEntity = clienteMapper.toEntity(clienteDTO);
-            ClienteEntity actualizado = clienteService.actualizarCliente(id, clienteEntity);
-            return ResponseEntity.ok(clienteMapper.toDTO(actualizado));
+    public ResponseEntity<?> updateCustomer(@PathVariable Long id, @Valid @RequestBody CustomerDTO customerDTO) {
+        Optional<CustomerEntity> customerExisting = customerService.getById(id);
+        if (customerExisting.isPresent()) {
+            CustomerEntity customerEntity = customerMapper.toEntity(customerDTO);
+            CustomerEntity updated = customerService.updateCustomer(id, customerEntity);
+            return ResponseEntity.ok(customerMapper.toDTO(updated));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Cliente no encontrado"
+                "message", "Customer not found"
             ));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> eliminarCliente(@PathVariable Long id) {
-        Optional<ClienteEntity> cliente = clienteService.obtenerPorId(id);
-        if (cliente.isPresent()) {
-            clienteService.eliminarCliente(id);
+    public ResponseEntity<?> deleteCustomer(@PathVariable Long id) {
+        Optional<CustomerEntity> customer = customerService.getById(id);
+        if (customer.isPresent()) {
+            customerService.deleteCustomer(id);
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "mensaje", "Cliente eliminado exitosamente"
+                "message", "Customer deleted successfully"
             ));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
             .body(Map.of(
                 "success", false,
-                "mensaje", "Cliente no encontrado"
+                "message", "Customer not found"
             ));
     }
 
-    @PostMapping("/{id}/localizacion")
-    public ResponseEntity<?> actualizarLocalizacionCliente(
+    @PostMapping("/{id}/location")
+    public ResponseEntity<?> updateCustomerLocation(
             @PathVariable Long id,
-            @Valid @RequestBody LocalizacionDTO localizacionDTO) {
+            @Valid @RequestBody LocationDTO locationDTO) {
         try {
-            ClienteDTO updated = clienteService.actualizarLocalizacionCliente(id, localizacionDTO);
+            CustomerDTO updated = customerService.updateCustomerLocation(id, locationDTO);
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "cliente", updated,
-                "mensaje", "Ubicación actualizada exitosamente"
+                "customer", updated,
+                "message", "Ubicación updated successfully"
             ));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
                 .body(Map.of(
                     "success", false,
-                    "error", "Error de validación",
-                    "mensaje", e.getMessage()
+                    "error", "Validation error",
+                    "message", e.getMessage()
                 ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al actualizar ubicación",
-                    "mensaje", e.getMessage()
+                    "error", "Failed to update location",
+                    "message", e.getMessage()
                 ));
         }
     }
 
-    @GetMapping("/my-cliente")
-    public ResponseEntity<?> getMyCliente(Authentication authentication) {
+    @GetMapping("/my-customer")
+    public ResponseEntity<?> getMyCustomer(Authentication authentication) {
         try {
-            String username = obtenerUsername(authentication);
-            ClienteDTO cliente = clienteService.obtenerClientePorUsername(username);
-            if (cliente != null) {
-                return ResponseEntity.ok(cliente);
+            String username = getUsername(authentication);
+            CustomerDTO customer = customerService.getCustomerByUsername(username);
+            if (customer != null) {
+                return ResponseEntity.ok(customer);
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "No se encontró un perfil de cliente para este usuario"));
+                    .body(Map.of("error", "No customer profile found for this user"));
             }
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al obtener cliente: " + e.getMessage()));
+                .body(Map.of("error", "Failed to get customer: " + e.getMessage()));
         }
     }
 
-    // -------- Favoritos (wishlist) --------
+    // -------- Favorites (wishlist) --------
 
-    @GetMapping("/favoritos")
-    public ResponseEntity<?> getFavoritos(Authentication authentication) {
+    @GetMapping("/favorites")
+    public ResponseEntity<?> getFavorites(Authentication authentication) {
         try {
-            String username = obtenerUsername(authentication);
-            List<ProductoEntity> favoritos = clienteService.obtenerFavoritosPorUsername(username);
-            List<ProductoDTO> favoritosDTO = favoritos.stream()
-                .map(productoMapper::toDTO)
+            String username = getUsername(authentication);
+            List<ProductEntity> favorites = customerService.getFavoritesByUsername(username);
+            List<ProductDTO> favoritesDTO = favorites.stream()
+                .map(productMapper::toDTO)
                 .collect(Collectors.toList());
 
-            return ResponseEntity.ok(favoritosDTO);
+            return ResponseEntity.ok(favoritesDTO);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al obtener favoritos: " + e.getMessage()));
+                .body(Map.of("error", "Failed to get favorites: " + e.getMessage()));
         }
     }
 
-    @PostMapping("/favoritos/{productoId}")
-    public ResponseEntity<?> addProductoAFavoritos(@PathVariable Long productoId, Authentication authentication) {
+    @PostMapping("/favorites/{productId}")
+    public ResponseEntity<?> addProductToFavorites(@PathVariable Long productId, Authentication authentication) {
         try {
-            String username = obtenerUsername(authentication);
-            clienteService.agregarProductoAFavoritos(username, productoId);
-            return ResponseEntity.ok(Map.of("success", true, "mensaje", "Producto añadido a favoritos"));
+            String username = getUsername(authentication);
+            customerService.addProductToFavorites(username, productId);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Product added a favorites"));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", e.getMessage()));
@@ -197,16 +197,16 @@ public class ClienteController {
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al añadir a favoritos: " + e.getMessage()));
+                .body(Map.of("error", "Failed to add a favorites: " + e.getMessage()));
         }
     }
 
-    @DeleteMapping("/favoritos/{productoId}")
-    public ResponseEntity<?> removeProductoDeFavoritos(@PathVariable Long productoId, Authentication authentication) {
+    @DeleteMapping("/favorites/{productId}")
+    public ResponseEntity<?> removeProductFromFavorites(@PathVariable Long productId, Authentication authentication) {
         try {
-            String username = obtenerUsername(authentication);
-            clienteService.eliminarProductoDeFavoritos(username, productoId);
-            return ResponseEntity.ok(Map.of("success", true, "mensaje", "Producto eliminado de favoritos"));
+            String username = getUsername(authentication);
+            customerService.deleteProductFromFavorites(username, productId);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Product deleted de favorites"));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", e.getMessage()));
@@ -215,16 +215,16 @@ public class ClienteController {
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al eliminar de favoritos: " + e.getMessage()));
+                .body(Map.of("error", "Failed to delete de favorites: " + e.getMessage()));
         }
     }
 
-    @GetMapping("/favoritos/{productoId}/exists")
-    public ResponseEntity<?> isProductoFavorito(@PathVariable Long productoId, Authentication authentication) {
+    @GetMapping("/favorites/{productId}/exists")
+    public ResponseEntity<?> isProductFavorite(@PathVariable Long productId, Authentication authentication) {
         try {
-            String username = obtenerUsername(authentication);
-            boolean favorito = clienteService.esProductoFavorito(username, productoId);
-            return ResponseEntity.ok(Map.of("favorito", favorito));
+            String username = getUsername(authentication);
+            boolean favorite = customerService.isProductFavorite(username, productId);
+            return ResponseEntity.ok(Map.of("favorite", favorite));
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", e.getMessage()));
@@ -233,7 +233,7 @@ public class ClienteController {
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al comprobar favorito: " + e.getMessage()));
+                .body(Map.of("error", "Failed to check favorite: " + e.getMessage()));
         }
     }
 }

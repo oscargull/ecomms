@@ -26,7 +26,7 @@ export default function Ventas() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     navigate('/');
     return null;
   }
@@ -116,7 +116,7 @@ function OrdenesVentaTab({ business }) {
   const [approvingId, setApprovingId] = useState(null);
   const [showRoutesModal, setShowRoutesModal] = useState(false);
   const [selectedCompraId, setSelectedCompraId] = useState(null);
-  const negocioId = business?.negocio_id ?? business?.negocioId;
+  const negocioId = business?.business_id ?? business?.businessId;
 
   const formatCurrency = (value) =>
     new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(value || 0);
@@ -152,7 +152,7 @@ function OrdenesVentaTab({ business }) {
       await compraService.approveItem(itemId, true);
       setOrders((prev) =>
         prev.filter(
-          (order) => (order.compra_item_id ?? order.compraItemId ?? order.id) !== itemId
+          (order) => (order.purchase_item_id ?? order.purchaseItemId ?? order.id) !== itemId
         )
       );
     } catch (err) {
@@ -246,15 +246,15 @@ function OrdenesVentaTab({ business }) {
       {!loading && orders.length > 0 && (
         <div className="d-flex flex-column gap-3">
           {orders.map((order) => {
-            const orderId = order.compra_item_id ?? order.compraItemId ?? order.id;
+            const orderId = order.purchase_item_id ?? order.purchaseItemId ?? order.id;
             const productoNombre =
-              order.producto_titulo ??
+              order.product_title ??
               order.productoTitulo ??
-              `Producto #${order.producto_id ?? order.productoId}`;
-            const subtotal = order.precio_subtotal ?? order.precioSubtotal ?? 0;
-            const cantidad = order.cantidad ?? 1;
-            const direccion = order.direccion_entrega ?? order.direccionEntrega ?? 'Sin dirección';
-            const cliente = order.cliente_nombre ?? order.clienteNombre ?? 'Cliente reservado';
+              `Producto #${order.product_id ?? order.productId}`;
+            const subtotal = order.subtotal ?? order.precioSubtotal ?? 0;
+            const cantidad = order.quantity ?? 1;
+            const direccion = order.delivery_address ?? order.direccionEntrega ?? 'Sin dirección';
+            const cliente = order.customer_name ?? order.clienteNombre ?? 'Cliente reservado';
 
             return (
               <div key={orderId} className="border rounded p-3 shadow-sm">
@@ -262,7 +262,7 @@ function OrdenesVentaTab({ business }) {
                   <div>
                     <p className="fw-bold mb-1">{productoNombre}</p>
                     <small className="text-muted d-block">
-                      Compra #{order.compra_id ?? order.compraId}
+                      Compra #{order.purchase_id ?? order.purchaseId}
                     </small>
                     <small className="text-muted d-block">Cliente: {cliente}</small>
                     <small className="text-muted d-block">Entrega: {direccion}</small>
@@ -278,7 +278,7 @@ function OrdenesVentaTab({ business }) {
                     <button
                       className="btn btn-outline-primary btn-sm"
                       onClick={() => {
-                        setSelectedCompraId(order.compra_id ?? order.compraId);
+                        setSelectedCompraId(order.purchase_id ?? order.purchaseId);
                         setShowRoutesModal(true);
                       }}
                     >

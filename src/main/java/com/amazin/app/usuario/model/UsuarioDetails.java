@@ -1,4 +1,4 @@
-package com.amazin.app.usuario.model;
+package com.amazin.app.user.model;
 
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -8,32 +8,32 @@ import java.util.Collection;
 import java.util.Collections;
 
 
-public class UsuarioDetails implements UserDetails {
+public class AppUserDetails implements UserDetails {
 
-    private UsuarioEntity usuario;
+    private UserEntity user;
 
-    public UsuarioDetails(UsuarioEntity usuario) {
-        this.usuario = usuario;
+    public AppUserDetails(UserEntity user) {
+        this.user = user;
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (usuario.getRoles() == null || usuario.getRoles().isEmpty()) {
+        if (user.getRoles() == null || user.getRoles().isEmpty()) {
             return Collections.emptyList();
         }
-        return usuario.getRoles().stream()
+        return user.getRoles().stream()
             .map(role -> new SimpleGrantedAuthority("ROLE_" + role.getName()))
             .collect(java.util.stream.Collectors.toList());
     }
 
     @Override
     public String getUsername() {
-        return usuario.getUsername();
+        return user.getUsername();
     }
 
     @Override
     public String getPassword() {
-        return usuario.getPassword();
+        return user.getPassword();
     }
 
     @Override
@@ -57,10 +57,10 @@ public class UsuarioDetails implements UserDetails {
     }
 
     public String getEmail(){
-        return usuario.getEmail();
+        return user.getEmail();
     }
 
-    public int getUsuarioId(){
-        return usuario.getUsuario_id();
+    public int getUserId(){
+        return user.getUser_id();
     }
 }

@@ -2,13 +2,13 @@ package com.amazin.app.common.auth;
 
 import com.amazin.app.common.auth.dto.LoginRequest;
 import com.amazin.app.common.auth.dto.SignupRequest;
-import com.amazin.app.usuario.model.UsuarioDetails;
+import com.amazin.app.user.model.AppUserDetails;
 import com.amazin.app.common.auth.dto.JwtResponse;
-import com.amazin.app.usuario.model.RoleEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.RoleRepository;
-import com.amazin.app.usuario.repository.UserRepository;
-import com.amazin.app.cliente.service.ClienteService;
+import com.amazin.app.user.model.RoleEntity;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.RoleRepository;
+import com.amazin.app.user.repository.UserRepository;
+import com.amazin.app.customer.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -43,19 +43,19 @@ public class AuthService {
 
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
-    private final ClienteService clienteService;
+    private final CustomerService customerService;
     private final DashboardEventService dashboardEventService;
     private final ToastService toastService;
 
 
-    public ResponseEntity<?> autenticarUsuario (@RequestBody LoginRequest loginRequest){
+    public ResponseEntity<?> authenticateUser (@RequestBody LoginRequest loginRequest){
         try {
             // validaciones
             if (loginRequest.getUsername() == null || loginRequest.getUsername().trim().isEmpty()) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Username is required");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Username is required");
             }
             if (loginRequest.getPassword() == null || loginRequest.getPassword().isEmpty()) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Password is required");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Password is required");
             }
 
             // autenticacion
@@ -65,21 +65,21 @@ public class AuthService {
 
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            // generar token JWT
-            String jwt = jwtUtils.generarTokenJwt(authentication);
+            // generate token JWT
+            String jwt = jwtUtils.generateTokenJwt(authentication);
 
-            UsuarioDetails userDetails = (UsuarioDetails) authentication.getPrincipal();
+            AppUserDetails userDetails = (AppUserDetails) authentication.getPrincipal();
 
             Set<String> roles = userDetails.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toSet());
 
-            // Publicar evento de inicio de sesión para el dashboard
+            // Publish evento de inicio de sesión para el dashboard
             try {
-                String userId = String.valueOf(userDetails.getUsuarioId());
+                String userId = String.valueOf(userDetails.getUserId());
                 dashboardEventService.userLoggedIn(userId, userDetails.getUsername(), "unknown");
             } catch (Exception e) {
-                logger.warn("Error al publicar evento de login en dashboard", e);
+                logger.warn("Failed to publish evento de login en dashboard", e);
             }
 
             return ResponseEntity.ok(new JwtResponse(jwt,
@@ -88,38 +88,38 @@ public class AuthService {
                         roles));
 
         } catch (BadCredentialsException bcex) {
-            return construirRespuestaError(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+            return buildResponseError(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         } catch (UsernameNotFoundException ufex) {
-            return construirRespuestaError(HttpStatus.UNAUTHORIZED, "User not found");
+            return buildResponseError(HttpStatus.UNAUTHORIZED, "User not found");
         } catch (Exception e) {
-            return construirRespuestaError(HttpStatus.INTERNAL_SERVER_ERROR, "Authentication failed: " + e.getMessage());
+            return buildResponseError(HttpStatus.INTERNAL_SERVER_ERROR, "Authentication failed: " + e.getMessage());
         }
     }
 
-    public ResponseEntity<?> registrarUsuario(@Valid @RequestBody SignupRequest signupRequest) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest) {
         try {
             // Validate input
             if (signupRequest.getUsername() == null || signupRequest.getUsername().trim().isEmpty()) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Username is required");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Username is required");
             }
             if (signupRequest.getPassword() == null || signupRequest.getPassword().isEmpty()) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Password is required");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Password is required");
             }
             if (signupRequest.getPassword().length() < 6) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Password must be at least 6 characters");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Password must be at least 6 characters");
             }
 
             // Check if username already exists
             if (userRepository.findByUsername(signupRequest.getUsername()).isPresent()) {
-                return construirRespuestaError(HttpStatus.BAD_REQUEST, "Username already exists");
+                return buildResponseError(HttpStatus.BAD_REQUEST, "Username already exists");
             }
 
             // Create new user
-            UsuarioEntity usuario = new UsuarioEntity();
-            usuario.setUsername(signupRequest.getUsername());
-            usuario.setPassword(passwordEncoder.encode(signupRequest.getPassword())); // Encode password
-            usuario.setNombre(signupRequest.getNombre());
-            usuario.setEmail(signupRequest.getEmail());
+            UserEntity user = new UserEntity();
+            user.setUsername(signupRequest.getUsername());
+            user.setPassword(passwordEncoder.encode(signupRequest.getPassword())); // Encode password
+            user.setName(signupRequest.getName());
+            user.setEmail(signupRequest.getEmail());
 
             // Set roles from signup request (default to USER if no roles provided)
             List<String> requestedRoles = signupRequest.getRoles();
@@ -131,43 +131,43 @@ public class AuthService {
             Set<RoleEntity> rolesToAdd = new HashSet<>();
             for (String roleName : requestedRoles) {
                 RoleEntity role = roleRepository.findByName(roleName.toUpperCase())
-                    .orElseThrow(() -> new RuntimeException("Role " + roleName + " not found. Available roles: ADMIN, USER, CLIENTE, VENDEDOR"));
+                    .orElseThrow(() -> new RuntimeException("Role " + roleName + " not found. Available roles: ADMIN, USER, CUSTOMER, SELLER"));
                 rolesToAdd.add(role);
             }
-            usuario.setRoles(rolesToAdd);
+            user.setRoles(rolesToAdd);
 
             // Save user
-            UsuarioEntity savedUsuario = userRepository.save(usuario);
+            UserEntity savedUser = userRepository.save(user);
 
-            // Automatically create Cliente profile if user has CLIENTE role
-            boolean hasClienteRole = savedUsuario.getRoles().stream()
-                .anyMatch(role -> "CLIENTE".equalsIgnoreCase(role.getName()));
+            // Automatically create Customer profile if user has CUSTOMER role
+            boolean hasCustomerRole = savedUser.getRoles().stream()
+                .anyMatch(role -> "CUSTOMER".equalsIgnoreCase(role.getName()));
             
-            if (hasClienteRole) {
-                logger.info("Creating cliente profile for user: {}", savedUsuario.getUsername());
-                clienteService.crearClienteDesdeUsuario(savedUsuario);
+            if (hasCustomerRole) {
+                logger.info("Creating customer profile for user: {}", savedUser.getUsername());
+                customerService.createCustomerFromUser(savedUser);
             }
 
-            // Publicar evento de registro para el dashboard
+            // Publish evento de registration para el dashboard
             try {
-                String userId = String.valueOf(savedUsuario.getUsuario_id());
-                dashboardEventService.userRegistered(userId, savedUsuario.getUsername());
+                String userId = String.valueOf(savedUser.getUser_id());
+                dashboardEventService.userRegistered(userId, savedUser.getUsername());
             } catch (Exception e) {
-                logger.warn("Error al publicar evento de registro en dashboard", e);
+                logger.warn("Failed to publish evento de registration en dashboard", e);
             }
 
-            // Enviar toast de bienvenida al usuario
+            // Send toast de bienvenida al user
             try {
                 toastService.success(
-                    savedUsuario.getUsername(),
-                    "¡Bienvenido a LocallyApp! Tu cuenta ha sido creada exitosamente."
+                    savedUser.getUsername(),
+                    "¡Bienvenido a LocallyApp! Tu cuenta ha sido created successfully."
                 );
             } catch (Exception e) {
-                logger.warn("Error al enviar toast de registro", e);
+                logger.warn("Failed to send toast de registration", e);
             }
 
             // Build roles list for response
-            List<String> roleNames = savedUsuario.getRoles().stream()
+            List<String> roleNames = savedUser.getRoles().stream()
                 .map(RoleEntity::getName)
                 .collect(Collectors.toList());
 
@@ -175,23 +175,23 @@ public class AuthService {
             response.put("success", true);
             response.put("message", "User registered successfully");
             response.put("user", Map.of(
-                "id", savedUsuario.getUsuario_id(),
-                "username", savedUsuario.getUsername(),
-                "email", savedUsuario.getEmail() != null ? savedUsuario.getEmail() : "",
-                "nombre", savedUsuario.getNombre() != null ? savedUsuario.getNombre() : "",
+                "id", savedUser.getUser_id(),
+                "username", savedUser.getUsername(),
+                "email", savedUser.getEmail() != null ? savedUser.getEmail() : "",
+                "name", savedUser.getName() != null ? savedUser.getName() : "",
                 "roles", roleNames
             ));
 
             return ResponseEntity.ok(response);
 
         } catch (RuntimeException e) {
-            return construirRespuestaError(HttpStatus.BAD_REQUEST, e.getMessage());
+            return buildResponseError(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (Exception e) {
-            return construirRespuestaError(HttpStatus.INTERNAL_SERVER_ERROR, "Registration failed: " + e.getMessage());
+            return buildResponseError(HttpStatus.INTERNAL_SERVER_ERROR, "Registration failed: " + e.getMessage());
         }
     }
 
-    private ResponseEntity<Map<String, Object>> construirRespuestaError(HttpStatus status, String message) {
+    private ResponseEntity<Map<String, Object>> buildResponseError(HttpStatus status, String message) {
         Map<String, Object> errorResponse = new HashMap<>();
         errorResponse.put("success", false);
         errorResponse.put("error", status.getReasonPhrase());

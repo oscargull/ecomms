@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-// servicio para gestionar entregas en Redis con actualizaciones en tiempo real
+// service para gestionar deliveries en Redis con updatees en time real
 // también escucha eventos Redis y los reenvía por WebSocket
 @Service
 @RequiredArgsConstructor
@@ -42,12 +42,12 @@ public class DeliveryRedisService {
     private static final String DELIVERY_PREFIX = "delivery:";
 
     /**
-     * Inicia una nueva entrega y la almacena en Redis
+     * Inicia una nueva delivery y la almacena en Redis
      */
-    public void iniciarEntrega(DeliveryDTO request) {
+    public void startDelivery(DeliveryDTO request) {
         String deliveryId = request.getDeliveryId();
-        log.info("🚚 [RedisDeliveries] Iniciando entrega en Redis - deliveryId: {}, compraId: {}, clienteId: {}", 
-                deliveryId, request.getCompraId(), request.getClienteId());
+        log.info("🚚 [RedisDeliveries] Iniciando delivery en Redis - deliveryId: {}, purchaseId: {}, customerId: {}", 
+                deliveryId, request.getPurchaseId(), request.getCustomerId());
         
         DeliveryDTO status = DeliveryDTO.builder()
                 .deliveryId(deliveryId)
@@ -55,34 +55,34 @@ public class DeliveryRedisService {
                 .status("ACTIVE")
                 .startTime(LocalDateTime.now())
                 .lastUpdated(LocalDateTime.now())
-                .compraId(request.getCompraId())
-                .clienteId(request.getClienteId())
-                .route(request.getRoute()) // Incluir la ruta completa
+                .purchaseId(request.getPurchaseId())
+                .customerId(request.getCustomerId())
+                .route(request.getRoute()) // Include la route completa
                 .build();
 
-        // almacenar entrega con TTL (8 horas)
+        // almacenar delivery con TTL (8 horas)
         try {
             redisService.establecerValorConTTL(DELIVERY_PREFIX + deliveryId, status, 8, TimeUnit.HOURS);
-            log.info("🚚 [RedisDeliveries] ✓ Entrega almacenada en Redis - clave: {}", DELIVERY_PREFIX + deliveryId);
+            log.info("🚚 [RedisDeliveries] ✓ Delivery almacenada en Redis - clave: {}", DELIVERY_PREFIX + deliveryId);
 
-            // agregar a conjunto de entregas activas
-            redisService.agregarASet(ACTIVE_DELIVERIES_KEY, deliveryId);
-            log.info("🚚 [RedisDeliveries] ✓ Entrega agregada al conjunto de entregas activas - deliveryId: {}", deliveryId);
+            // add a conjunto de deliveries activas
+            redisService.addASet(ACTIVE_DELIVERIES_KEY, deliveryId);
+            log.info("🚚 [RedisDeliveries] ✓ Delivery agregada al conjunto de deliveries activas - deliveryId: {}", deliveryId);
 
-            // publicar actualización en tiempo real
+            // publish actualización en time real
             publishUpdate("DELIVERY_STARTED", status);
-            log.info("🚚 [RedisDeliveries] ✓ Entrega iniciada exitosamente - deliveryId: {}, compraId: {}, clienteId: {}. " +
-                    "Evento DELIVERY_STARTED publicado en Redis Pub/Sub.", deliveryId, request.getCompraId(), request.getClienteId());
+            log.info("🚚 [RedisDeliveries] ✓ Delivery iniciada successfully - deliveryId: {}, purchaseId: {}, customerId: {}. " +
+                    "Evento DELIVERY_STARTED publicado en Redis Pub/Sub.", deliveryId, request.getPurchaseId(), request.getCustomerId());
         } catch (Exception e) {
-            log.error("🚚 [RedisDeliveries] ✗ Error al almacenar entrega en Redis - deliveryId: {}, compraId: {}", 
-                    deliveryId, request.getCompraId(), e);
+            log.error("🚚 [RedisDeliveries] ✗ Failed to almacenar delivery en Redis - deliveryId: {}, purchaseId: {}", 
+                    deliveryId, request.getPurchaseId(), e);
             throw e;
         }
     }
 
-    // actualiza el estado de una entrega
-    public void actualizarEstadoEntrega(String deliveryId, String status) {
-        DeliveryDTO delivery = obtenerEntrega(deliveryId);
+    // actualiza el status de una delivery
+    public void updateDeliveryStatus(String deliveryId, String status) {
+        DeliveryDTO delivery = getDelivery(deliveryId);
         if (delivery != null) {
             delivery.setStatus(status);
             delivery.setLastUpdated(LocalDateTime.now());
@@ -90,106 +90,106 @@ public class DeliveryRedisService {
             redisService.establecerValorConTTL(DELIVERY_PREFIX + deliveryId, delivery, 8, TimeUnit.HOURS);
 
             publishUpdate("STATUS_UPDATED", delivery);
-            log.info("Estado de entrega actualizado: {} -> {}", deliveryId, status);
+            log.info("Status de delivery updated: {} -> {}", deliveryId, status);
         } else {
-            log.warn("No se encontró la entrega para actualizar: {}", deliveryId);
+            log.warn("No se encontró la delivery para update: {}", deliveryId);
         }
     }
 
 
-    // completa una entrega y la elimina de Redis
-    public void completarEntrega(String deliveryId) {
-        log.info("🚚 [RedisDeliveries] Intentando completar entrega - deliveryId: {}", deliveryId);
-        DeliveryDTO delivery = obtenerEntrega(deliveryId);
+    // completa una delivery y la elimina de Redis
+    public void completeDelivery(String deliveryId) {
+        log.info("🚚 [RedisDeliveries] Intentando complete delivery - deliveryId: {}", deliveryId);
+        DeliveryDTO delivery = getDelivery(deliveryId);
         if (delivery != null) {
-            log.info("🚚 [RedisDeliveries] Entrega encontrada - deliveryId: {}, compraId: {}, clienteId: {}", 
-                    deliveryId, delivery.getCompraId(), delivery.getClienteId());
+            log.info("🚚 [RedisDeliveries] Delivery encontrada - deliveryId: {}, purchaseId: {}, customerId: {}", 
+                    deliveryId, delivery.getPurchaseId(), delivery.getCustomerId());
             
-            // importante: publicar el evento ANTES de eliminar la entrega para que los clientes puedan recibir la notificación
+            // importante: publish el evento ANTES de delete la delivery para que los customers puedan receive la notificación
             publishUpdate("DELIVERY_COMPLETED", delivery);
-            log.info("🚚 [RedisDeliveries] ✓ Evento DELIVERY_COMPLETED publicado - deliveryId: {}, compraId: {}, clienteId: {}", 
-                    deliveryId, delivery.getCompraId(), delivery.getClienteId());
+            log.info("🚚 [RedisDeliveries] ✓ Evento DELIVERY_COMPLETED publicado - deliveryId: {}, purchaseId: {}, customerId: {}", 
+                    deliveryId, delivery.getPurchaseId(), delivery.getCustomerId());
 
-            // remover de conjunto de entregas activas
+            // remover de conjunto de deliveries activas
             redisService.removerDeSet(ACTIVE_DELIVERIES_KEY, deliveryId);
-            log.info("🚚 [RedisDeliveries] ✓ Entrega removida del conjunto de entregas activas - deliveryId: {}", deliveryId);
+            log.info("🚚 [RedisDeliveries] ✓ Delivery removida del conjunto de deliveries activas - deliveryId: {}", deliveryId);
 
-            // eliminar datos de la entrega
-            redisService.eliminarClave(DELIVERY_PREFIX + deliveryId);
-            log.info("🚚 [RedisDeliveries] ✓ Datos de entrega eliminados de Redis - deliveryId: {}", deliveryId);
+            // delete datos de la delivery
+            redisService.deleteClave(DELIVERY_PREFIX + deliveryId);
+            log.info("🚚 [RedisDeliveries] ✓ Datos de delivery deleteds de Redis - deliveryId: {}", deliveryId);
         } else {
-            log.warn("🚚 [RedisDeliveries] ⚠️ No se encontró la entrega para completar - deliveryId: {}", deliveryId);
-            log.debug("🚚 [RedisDeliveries] Buscando entregas activas para verificar...");
-            Set<Object> activeIds = redisService.obtenerMiembrosSet(ACTIVE_DELIVERIES_KEY);
+            log.warn("🚚 [RedisDeliveries] ⚠️ No se encontró la delivery para complete - deliveryId: {}", deliveryId);
+            log.debug("🚚 [RedisDeliveries] Buscando deliveries activas para verify...");
+            Set<Object> activeIds = redisService.getMiembrosSet(ACTIVE_DELIVERIES_KEY);
             if (activeIds != null && !activeIds.isEmpty()) {
-                log.info("🚚 [RedisDeliveries] Entregas activas encontradas: {}", activeIds);
+                log.info("🚚 [RedisDeliveries] Deliveries activas encontradas: {}", activeIds);
             }
         }
     }
 
-    // obtiene todas las entregas activas
-    public List<DeliveryDTO> obtenerEntregasActivas() {
-        Set<Object> deliveryIds = redisService.obtenerMiembrosSet(ACTIVE_DELIVERIES_KEY);
+    // gets all las deliveries activas
+    public List<DeliveryDTO> getActiveDeliveries() {
+        Set<Object> deliveryIds = redisService.getMiembrosSet(ACTIVE_DELIVERIES_KEY);
 
         if (deliveryIds == null || deliveryIds.isEmpty()) {
-            log.debug("🚚 [RedisDeliveries] No hay entregas activas en el conjunto");
+            log.debug("🚚 [RedisDeliveries] No hay deliveries activas en el conjunto");
             return Collections.emptyList();
         }
 
-        log.info("🚚 [RedisDeliveries] Obteniendo {} entregas activas desde Redis", deliveryIds.size());
+        log.info("🚚 [RedisDeliveries] Obteniendo {} deliveries activas desde Redis", deliveryIds.size());
         List<DeliveryDTO> deliveries = new ArrayList<>();
         List<String> orphanedIds = new ArrayList<>();
         
         for (Object id : deliveryIds) {
             String deliveryId = (String) id;
-            DeliveryDTO delivery = obtenerEntrega(deliveryId);
+            DeliveryDTO delivery = getDelivery(deliveryId);
             if (delivery != null) {
-                // verificar que el status sea ACTIVE
+                // verify que el status sea ACTIVE
                 if ("ACTIVE".equals(delivery.getStatus())) {
                     deliveries.add(delivery);
-                    log.debug("🚚 [RedisDeliveries] Entrega activa encontrada - deliveryId: {}, compraId: {}, clienteId: {}", 
-                            deliveryId, delivery.getCompraId(), delivery.getClienteId());
+                    log.debug("🚚 [RedisDeliveries] Delivery activa encontrada - deliveryId: {}, purchaseId: {}, customerId: {}", 
+                            deliveryId, delivery.getPurchaseId(), delivery.getCustomerId());
                 } else {
-                    log.warn("🚚 [RedisDeliveries] ⚠️ Entrega en conjunto activo pero con status {} - deliveryId: {}, compraId: {}", 
-                            delivery.getStatus(), deliveryId, delivery.getCompraId());
+                    log.warn("🚚 [RedisDeliveries] ⚠️ Delivery en conjunto active pero con status {} - deliveryId: {}, purchaseId: {}", 
+                            delivery.getStatus(), deliveryId, delivery.getPurchaseId());
                     orphanedIds.add(deliveryId);
                 }
             } else {
-                log.warn("🚚 [RedisDeliveries] ⚠️ Entrega en conjunto activo pero no encontrada en Redis - deliveryId: {}", deliveryId);
+                log.warn("🚚 [RedisDeliveries] ⚠️ Delivery en conjunto active pero no encontrada en Redis - deliveryId: {}", deliveryId);
                 orphanedIds.add(deliveryId);
             }
         }
         
-        // limpiar entregas huérfanas del conjunto
+        // limpiar deliveries huérfanas del conjunto
         if (!orphanedIds.isEmpty()) {
-            log.info("🚚 [RedisDeliveries] Limpiando {} entregas huérfanas del conjunto activo", orphanedIds.size());
+            log.info("🚚 [RedisDeliveries] Limpiando {} deliveries huérfanas del conjunto active", orphanedIds.size());
             for (String orphanId : orphanedIds) {
                 redisService.removerDeSet(ACTIVE_DELIVERIES_KEY, orphanId);
             }
         }
 
-        log.info("🚚 [RedisDeliveries] ✓ {} entregas activas válidas obtenidas", deliveries.size());
+        log.info("🚚 [RedisDeliveries] ✓ {} deliveries activas válidas retrieved", deliveries.size());
         return deliveries;
     }
 
-    // obtiene una entrega por su ID
-    public DeliveryDTO obtenerEntrega(String deliveryId) {
+    // gets una delivery por su ID
+    public DeliveryDTO getDelivery(String deliveryId) {
         try {
-            Object value = redisService.obtenerValor(DELIVERY_PREFIX + deliveryId);
+            Object value = redisService.getValor(DELIVERY_PREFIX + deliveryId);
             
             if (value == null) {
                 return null;
             }
             
-            return deserializarDeliveryDTO(value);
+            return deserializeDeliveryDTO(value);
         } catch (Exception e) {
-            log.error("🚚 [RedisDeliveries] ✗ Error al obtener entrega {} desde Redis", deliveryId, e);
+            log.error("🚚 [RedisDeliveries] ✗ Failed to get delivery {} desde Redis", deliveryId, e);
             return null;
         }
     }
 
-    // método helper para deserializar DeliveryDTO desde diferentes formatos
-    private DeliveryDTO deserializarDeliveryDTO(Object value) {
+    // método helper para deserialize DeliveryDTO desde diferentes formatos
+    private DeliveryDTO deserializeDeliveryDTO(Object value) {
         if (value == null) {
             return null;
         }
@@ -203,29 +203,29 @@ public class DeliveryRedisService {
         try {
             return objectMapper.convertValue(value, DeliveryDTO.class);
         } catch (Exception e) {
-            log.warn("Error al convertir objeto a DeliveryDTO: {}", e.getMessage());
+            log.warn("Failed to convertir objeto a DeliveryDTO: {}", e.getMessage());
             return null;
         }
     }
 
-    // busca una entrega activa por compraId
-    public DeliveryDTO findDeliveryByCompraId(Long compraId) {
-        if (compraId == null) {
+    // busca una delivery activa por purchaseId
+    public DeliveryDTO findDeliveryByPurchaseId(Long purchaseId) {
+        if (purchaseId == null) {
             return null;
         }
         
         try {
-            List<DeliveryDTO> activeDeliveries = obtenerEntregasActivas();
+            List<DeliveryDTO> activeDeliveries = getActiveDeliveries();
             for (DeliveryDTO delivery : activeDeliveries) {
-                if (compraId.equals(delivery.getCompraId())) {
-                    log.debug("🚚 [RedisDeliveries] Entrega encontrada para compraId {} - deliveryId: {}", compraId, delivery.getDeliveryId());
+                if (purchaseId.equals(delivery.getPurchaseId())) {
+                    log.debug("🚚 [RedisDeliveries] Delivery encontrada para purchaseId {} - deliveryId: {}", purchaseId, delivery.getDeliveryId());
                     return delivery;
                 }
             }
-            log.debug("🚚 [RedisDeliveries] No se encontró entrega activa para compraId {}", compraId);
+            log.debug("🚚 [RedisDeliveries] No se encontró delivery activa para purchaseId {}", purchaseId);
             return null;
         } catch (Exception e) {
-            log.error("🚚 [RedisDeliveries] ✗ Error al buscar entrega por compraId {}", compraId, e);
+            log.error("🚚 [RedisDeliveries] ✗ Failed to search delivery por purchaseId {}", purchaseId, e);
             return null;
         }
     }
@@ -239,22 +239,22 @@ public class DeliveryRedisService {
                     .status(delivery.getStatus())
                     .startTime(delivery.getStartTime())
                     .lastUpdated(delivery.getLastUpdated())
-                    .compraId(delivery.getCompraId())
-                    .clienteId(delivery.getClienteId())
+                    .purchaseId(delivery.getPurchaseId())
+                    .customerId(delivery.getCustomerId())
                     .route(delivery.getRoute())
                     .eventType(eventType)
                     .build();
             
             String topic = deliveryTopic.getTopic();
-            log.info("🚚 [RedisDeliveries] 📤 Publicando en Redis Pub/Sub - eventType: {}, deliveryId: {}, compraId: {}, clienteId: {}, topic: {}", 
-                    eventType, delivery.getDeliveryId(), delivery.getCompraId(), delivery.getClienteId(), topic);
+            log.info("🚚 [RedisDeliveries] 📤 Publicando en Redis Pub/Sub - eventType: {}, deliveryId: {}, purchaseId: {}, customerId: {}, topic: {}", 
+                    eventType, delivery.getDeliveryId(), delivery.getPurchaseId(), delivery.getCustomerId(), topic);
             
-            redisService.publicarEnTopic(deliveryTopic, update);
+            redisService.publishEnTopic(deliveryTopic, update);
             
-            log.info("🚚 [RedisDeliveries] ✓ Mensaje publicado en Redis Pub/Sub - eventType: {}, deliveryId: {}, topic: {}", 
+            log.info("🚚 [RedisDeliveries] ✓ Message publicado en Redis Pub/Sub - eventType: {}, deliveryId: {}, topic: {}", 
                     eventType, delivery.getDeliveryId(), topic);
         } catch (Exception e) {
-            log.error("🚚 [RedisDeliveries] ✗ Error al publicar en Redis Pub/Sub - eventType: {}, deliveryId: {}", 
+            log.error("🚚 [RedisDeliveries] ✗ Failed to publish en Redis Pub/Sub - eventType: {}, deliveryId: {}", 
                     eventType, delivery.getDeliveryId(), e);
             throw e;
         }
@@ -262,7 +262,7 @@ public class DeliveryRedisService {
 
     // inicializa la suscripción a eventos Redis y los reenvía por WebSocket
     @PostConstruct
-    public void suscribirseAEventosEntrega() {
+    public void subscribeAEventosDelivery() {
         try {
             redisContainer.addMessageListener(new MessageListener() {
                 @Override
@@ -271,9 +271,9 @@ public class DeliveryRedisService {
                         String channel = new String(message.getChannel(), StandardCharsets.UTF_8);
                         byte[] bodyBytes = message.getBody();
                         
-                        log.debug("🚚 [WebSocket] Mensaje recibido de Redis - canal: {}, tamaño: {} bytes", channel, bodyBytes.length);
+                        log.debug("🚚 [WebSocket] Message received de Redis - canal: {}, tamaño: {} bytes", channel, bodyBytes.length);
                         
-                        // deserializar el mensaje
+                        // deserialize el message
                         DeliveryDTO update = null;
                         try {
                             Object deserialized = jsonRedisSerializer.deserialize(bodyBytes);
@@ -283,36 +283,36 @@ public class DeliveryRedisService {
                                 return;
                             }
                             
-                            update = deserializarDeliveryDTO(deserialized);
+                            update = deserializeDeliveryDTO(deserialized);
                             
                             if (update == null) {
-                                // intentar deserializar como JSON string directamente
+                                // intentar deserialize como JSON string directamente
                                 String jsonString = new String(bodyBytes, StandardCharsets.UTF_8);
                                 update = objectMapper.readValue(jsonString, DeliveryDTO.class);
                             }
                         } catch (Exception e) {
-                            log.error("🚚 [WebSocket] Error al deserializar mensaje: {}", e.getMessage());
+                            log.error("🚚 [WebSocket] Failed to deserialize message: {}", e.getMessage());
                             return;
                         }
                         
                         if (update == null || update.getEventType() == null || update.getDeliveryId() == null) {
-                            log.warn("🚚 [WebSocket] Mensaje de entrega incompleto");
+                            log.warn("🚚 [WebSocket] Message de delivery incompleto");
                             return;
                         }
                         
-                        // enviar a todos los clientes suscritos a entregas
+                        // send a all los customers suscritos a deliveries
                         messagingTemplate.convertAndSend("/topic/deliveries", update);
                         log.debug("🚚 [WebSocket] Actualización enviada a /topic/deliveries - eventType: {}, deliveryId: {}", 
                                 update.getEventType(), update.getDeliveryId());
                     } catch (Exception e) {
-                        log.error("🚚 [WebSocket] Error al procesar mensaje Redis", e);
+                        log.error("🚚 [WebSocket] Failed to process message Redis", e);
                     }
                 }
             }, deliveryTopic);
 
-            log.info("🚚 [WebSocket] Suscripción a eventos Redis de entregas iniciada - topic: {}", deliveryTopic.getTopic());
+            log.info("🚚 [WebSocket] Suscripción a eventos Redis de deliveries iniciada - topic: {}", deliveryTopic.getTopic());
         } catch (Exception e) {
-            log.error("🚚 [WebSocket] Error al suscribirse a eventos Redis de entregas", e);
+            log.error("🚚 [WebSocket] Failed to subscribe a eventos Redis de deliveries", e);
         }
     }
 }

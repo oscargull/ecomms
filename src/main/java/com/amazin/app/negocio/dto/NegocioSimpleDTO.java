@@ -1,4 +1,4 @@
-package com.amazin.app.negocio.dto;
+package com.amazin.app.business.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,28 +11,28 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class NegocioSimpleDTO {
+public class SimpleBusinessDTO {
 
-    private Long negocioId;
-    private String nombre;
-    private String ciudad;
-    private Boolean activo;
-    private Boolean verificado;
+    private Long businessId;
+    private String name;
+    private String city;
+    private Boolean active;
+    private Boolean verified;
     private BigDecimal rating;
     private Integer totalRatings;
 
     /**
-     * Número total de pedidos (items de compra) asociados a este negocio.
+     * Número total de orders (items de purchase) asociados a este business.
      */
-    private long totalPedidos;
+    private long totalOrders;
 
     /**
-     * Número de productos activos (en venta) en el inventario del negocio.
+     * Número de products actives (en sale) en el inventory del business.
      */
-    private long productosActivos;
+    private long activeProducts;
 
     /**
-     * Comisión específica del negocio (si existe) y comisión base de plataforma,
+     * Comisión específica del business (si existe) y comisión base de platform,
      * para que el admin vea rápidamente qué porcentaje se aplica.
      */
     private BigDecimal commissionPercent;

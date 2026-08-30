@@ -27,7 +27,7 @@ export default function ModalAddProveedor({ business, onSuccess }) {
   };
 
   const handleSelectProveedor = async (proveedor) => {
-    const negocioId = business?.negocioId ?? business?.negocio_id ?? business?.id;
+    const negocioId = business?.business_id ?? business?.businessId ?? business?.id;
 
     if (!negocioId) {
       console.error('No hay negocio seleccionado');
@@ -37,7 +37,7 @@ export default function ModalAddProveedor({ business, onSuccess }) {
     try {
       await proveedorService.addProveedorToNegocio(
         negocioId,
-        proveedor.proveedor_id || proveedor.proveedorId
+        proveedor.supplier_id
       );
       onSuccess?.();
     } catch (error) {
@@ -59,7 +59,7 @@ export default function ModalAddProveedor({ business, onSuccess }) {
         <div className="list-group">
           {proveedores.map((proveedor) => (
             <ProveedorListItem
-              key={proveedor.proveedor_id || proveedor.proveedorId}
+              key={proveedor.supplier_id}
               proveedor={proveedor}
               onSelect={handleSelectProveedor}
             />
@@ -73,10 +73,10 @@ export default function ModalAddProveedor({ business, onSuccess }) {
 function ProveedorListItem({ proveedor, onSelect }) {
   if (!proveedor) return null;
 
-  const nombre = proveedor.nombre || 'Sin nombre';
-  const ciudad = proveedor.ciudad;
-  const tipo = proveedor.tipo;
-  const valoracion = proveedor.valoracion_promedio ?? proveedor.valoracionPromedio;
+  const nombre = proveedor.name || 'Sin nombre';
+  const ciudad = proveedor.city;
+  const tipo = proveedor.type;
+  const valoracion = proveedor.average_rating ?? proveedor.valoracionPromedio;
 
   return (
     <button

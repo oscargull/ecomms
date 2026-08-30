@@ -56,7 +56,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
         fetchedProducts = await productService.fetchRandomProducts();
       }
       
-      const products = Array.isArray(fetchedProducts) ? fetchedProducts : (fetchedProducts?.productos || fetchedProducts?.data || []);
+      const products = Array.isArray(fetchedProducts) ? fetchedProducts : (fetchedProducts?.products || fetchedProducts?.data || []);
       setProductos(products || []);
     } catch (error) {
       console.error('Error searching products:', error);
@@ -69,20 +69,20 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
   // filtra productos por categoría (filtrado del lado del cliente)
   const filteredProductos = productos.filter(p => {
     const matchesCategory = selectedCategory === 'all' || 
-      (p.categoria || p.category || '').toLowerCase() === selectedCategory.toLowerCase();
+      p.category.toLowerCase() === selectedCategory.toLowerCase();
     return matchesCategory;
   });
 
   const handleAddItem = (producto) => {
     // primero, guarda producto en base de datos si es necesario
     const existingItem = selectedItems.find(item => 
-      (item.codigo || item.code) === (producto.codigo || producto.code)
+      item.code === producto.code
     );
     
     if (existingItem) {
       setSelectedItems(items => 
         items.map(item => 
-          item.codigo === producto.codigo 
+          item.code === producto.code 
             ? { ...item, cantidad: item.cantidad + 1 }
             : item
         )
@@ -91,13 +91,13 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
       setSelectedItems(items => [...items, {
         ...producto,
         cantidad: 1,
-        precioUnitario: producto.precio || producto.price || 0
+        precioUnitario: producto.price || 0
       }]);
     }
   };
 
   const handleRemoveItem = (codigo) => {
-    setSelectedItems(items => items.filter(item => (item.codigo || item.code) !== codigo));
+    setSelectedItems(items => items.filter(item => item.code !== codigo));
   };
 
   const handleUpdateQuantity = (codigo, cantidad) => {
@@ -107,7 +107,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
     }
     setSelectedItems(items =>
       items.map(item =>
-        (item.codigo || item.code) === codigo
+        item.code === codigo
           ? { ...item, cantidad: parseInt(cantidad) }
           : item
       )
@@ -122,7 +122,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
       const savedProducts = [];
       for (const item of selectedItems) {
         try {
-          const codigo = item.codigo || item.code;
+          const codigo = item.code;
           if (!codigo) {
             console.error('Product code missing for item:', item);
             continue;
@@ -136,32 +136,32 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
           } catch (error) {
             // producto no existe, créalo
             const productData = {
-              titulo: item.titulo || item.product_name || 'Producto sin nombre',
-              precio: item.precio || item.price || 0,
-              descripcion: item.descripcion || item.ingredients_text || '',
-              categoria: item.categoria || item.category || '',
-              urlImagen: item.urlImagen || item.image_url || item.image_small_url || '',
-              codigo: codigo,
-              marca: item.marca || item.brands || '',
+              title: item.title || item.product_name || 'Producto sin nombre',
+              price: item.price || 0,
+              description: item.description || item.ingredients_text || '',
+              category: item.category || '',
+              imageUrl: item.imageUrl || item.image_url || item.image_small_url || '',
+              code: codigo,
+              brand: item.brand || item.brands || '',
               //cantidad: item.cantidad || '',
               //nutriScore: item.nutriScore || item.nutriscore_grade || '',
               //ecoscore: item.ecoscore || item.ecoscore_grade || ''
             };
             
             const createResponse = await productService.create(productData);
-            producto = createResponse?.producto || createResponse;
+            producto = createResponse?.product || createResponse;
           }
           
-          const productoId = producto?.productoId || producto?.producto_id;
+          const productoId = producto?.product_id;
           if (!productoId) {
             console.error('Could not get productoId for:', item);
             continue;
           }
           
           savedProducts.push({
-            productoId: productoId,
-            cantidad: item.cantidad,
-            precioUnitario: item.precioUnitario || item.precio || item.price || 0
+            productId: productoId,
+            quantity: item.cantidad,
+            unitPrice: item.precioUnitario || item.price || 0
           });
         } catch (error) {
           console.error('Error saving product:', error);
@@ -175,8 +175,8 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
       }
 
       // crea pedido con items
-      const negocioId = business?.negocioId || business?.negocio_id || business?.id;
-      const proveedorId = selectedProveedor?.proveedorId || selectedProveedor?.proveedor_id;
+      const negocioId = business?.business_id || business?.businessId || business?.id;
+      const proveedorId = selectedProveedor?.supplier_id;
       
       if (!proveedorId) {
         alert('Error: No se ha seleccionado un proveedor');
@@ -184,10 +184,10 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
       }
       
       const pedidoDto = {
-        negocioId,
-        proveedorId,
-        estado: 'PLANIFICADO',
-        descripcion: `Pedido a ${selectedProveedor?.nombre || 'Proveedor'}`
+        businessId: negocioId,
+        supplierId: proveedorId,
+        status: 'PLANNED',
+        description: `Pedido a ${selectedProveedor?.name || 'Proveedor'}`
       };
 
       await pedidoService.createWithItems(pedidoDto, savedProducts);
@@ -203,7 +203,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
   };
 
   const total = selectedItems.reduce((sum, item) => 
-    sum + (item.cantidad * (item.precioUnitario || item.precio || item.price || 0)), 0
+    sum + (item.cantidad * (item.precioUnitario || item.price || 0)), 0
   );
 
   // el filtrado ahora es manejado por el useEffect con debouncing
@@ -253,15 +253,15 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
           <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
             {proveedores.map(prov => (
               <div
-                key={prov.proveedorId || prov.proveedor_id}
-                className={`card mb-2 cursor-pointer ${selectedProveedor?.proveedorId === prov.proveedorId || selectedProveedor?.proveedor_id === prov.proveedor_id ? 'border-primary' : ''}`}
+                key={prov.supplier_id}
+                className={`card mb-2 cursor-pointer ${selectedProveedor?.supplier_id === prov.supplier_id ? 'border-primary' : ''}`}
                 onClick={() => setSelectedProveedor(prov)}
                 style={{ cursor: 'pointer' }}
               >
                 <div className="card-body">
-                  <h6>🏢 {prov.nombre}</h6>
+                  <h6>🏢 {prov.name}</h6>
                   <small className="text-muted">
-                    {prov.ciudad} · {prov.tipo}
+                    {prov.city} · {prov.type}
                   </small>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
           <h5 className="mb-3">
             Añadir Productos al Pedido
             {selectedProveedor && (
-              <span className="text-muted ms-2">· {selectedProveedor.nombre}</span>
+              <span className="text-muted ms-2">· {selectedProveedor.name}</span>
             )}
           </h5>
           
@@ -323,7 +323,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
                 onChange={(e) => setSelectedCategory(e.target.value)}
               >
                 <option value="all">Todas las categorías</option>
-                {[...new Set(productos.map(p => p.categoria || p.category).filter(Boolean))].map(cat => (
+                {[...new Set(productos.map(p => p.category).filter(Boolean))].map(cat => (
                   <option key={cat} value={cat.toLowerCase()}>{cat}</option>
                 ))}
               </select>
@@ -343,14 +343,14 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
             <div style={{ maxHeight: '400px', overflowY: 'auto', marginBottom: '20px' }}>
               <div className="row g-3">
                 {filteredProductos.map(producto => (
-                  <div key={producto.codigo || producto.code} className="col-md-6 col-lg-4">
+                  <div key={producto.code} className="col-md-6 col-lg-4">
                     <div className="card h-100">
                       <div className="card-body p-3">
                         <div className="d-flex align-items-start">
-                          {(producto.urlImagen || producto.image_url || producto.image_small_url) ? (
+                          {producto.imageUrl ? (
                             <img
-                              src={producto.urlImagen || producto.image_url || producto.image_small_url}
-                              alt={producto.titulo || producto.product_name}
+                              src={producto.imageUrl}
+                              alt={producto.title}
                               style={{ 
                                 width: '60px', 
                                 height: '60px', 
@@ -370,13 +370,13 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
                           )}
                           <div className="flex-grow-1">
                             <h6 className="mb-1" style={{ fontSize: '0.9rem' }}>
-                              {producto.titulo || producto.product_name || 'Sin nombre'}
+                              {producto.title || 'Sin nombre'}
                             </h6>
                             <small className="text-muted d-block mb-2">
-                              {producto.categoria || producto.category || 'Sin categoría'}
+                              {producto.category || 'Sin categoría'}
                             </small>
                             <div className="d-flex justify-content-between align-items-center">
-                              <span className="fw-bold">{formatPrice(producto.precio || producto.price)}</span>
+                              <span className="fw-bold">{formatPrice(producto.price)}</span>
                               <button
                                 className="btn btn-sm btn-primary"
                                 onClick={() => handleAddItem(producto)}
@@ -399,20 +399,20 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
             <div className="border-top pt-3">
               <h6>Productos añadidos:</h6>
               {selectedItems.map(item => (
-                <div key={item.codigo || item.code} className="d-flex justify-content-between align-items-center mb-2">
-                  <span>{item.titulo || item.product_name} × {item.cantidad}</span>
+                <div key={item.code} className="d-flex justify-content-between align-items-center mb-2">
+                  <span>{item.title} × {item.cantidad}</span>
                   <div>
                     <input
                       type="number"
                       className="form-control form-control-sm d-inline-block"
                       style={{ width: '60px' }}
                       value={item.cantidad}
-                      onChange={(e) => handleUpdateQuantity(item.codigo || item.code, e.target.value)}
+                      onChange={(e) => handleUpdateQuantity(item.code, e.target.value)}
                       min="1"
                     />
                     <button
                       className="btn btn-sm btn-outline-danger ms-2"
-                      onClick={() => handleRemoveItem(item.codigo || item.code)}
+                      onClick={() => handleRemoveItem(item.code)}
                     >
                       <i className="bi bi-trash"></i>
                     </button>
@@ -443,7 +443,7 @@ export default function NewPedidoModal({ business, proveedor, onClose, onSuccess
         <div>
           <h5 className="mb-3">Resumen del Pedido</h5>
           <div className="mb-3">
-            <p><strong>Proveedor:</strong> {selectedProveedor?.nombre || 'No seleccionado'}</p>
+            <p><strong>Proveedor:</strong> {selectedProveedor?.name || 'No seleccionado'}</p>
             <p><strong>Productos:</strong> {selectedItems.length}</p>
             <p><strong>Total:</strong> {formatPrice(total)}</p>
           </div>

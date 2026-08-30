@@ -1,11 +1,11 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.model.NegocioProveedoresEntity;
-import com.amazin.app.negocio.repository.NegocioProveedoresRepository;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.proveedor.model.ProveedorEntity;
-import com.amazin.app.proveedor.repository.ProveedorRepository;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.model.BusinessSuppliersEntity;
+import com.amazin.app.business.repository.BusinessSuppliersRepository;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.supplier.model.SupplierEntity;
+import com.amazin.app.supplier.repository.SupplierRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,67 +13,67 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-public class NegocioProveedoresService {
+public class BusinessSuppliersService {
 
-    private final NegocioRepository negocioRepository;
-    private final ProveedorRepository proveedorRepository;
-    private final NegocioProveedoresRepository negocioProveedoresRepository;
+    private final BusinessRepository businessRepository;
+    private final SupplierRepository supplierRepository;
+    private final BusinessSuppliersRepository businessSuppliersRepository;
 
-    public NegocioProveedoresService(NegocioRepository negocioRepository,
-                                     ProveedorRepository proveedorRepository,
-                                     NegocioProveedoresRepository negocioProveedoresRepository) {
-        this.negocioRepository = negocioRepository;
-        this.proveedorRepository = proveedorRepository;
-        this.negocioProveedoresRepository = negocioProveedoresRepository;
+    public BusinessSuppliersService(BusinessRepository businessRepository,
+                                     SupplierRepository supplierRepository,
+                                     BusinessSuppliersRepository businessSuppliersRepository) {
+        this.businessRepository = businessRepository;
+        this.supplierRepository = supplierRepository;
+        this.businessSuppliersRepository = businessSuppliersRepository;
     }
 
 
-    public List<ProveedorEntity> obtenerProveedoresPorNegocio(Long negocioId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado"));
-        return negocioProveedoresRepository.findByNegocio(negocio).stream()
-                .map(NegocioProveedoresEntity::getProveedor)
+    public List<SupplierEntity> getSuppliersByBusiness(Long businessId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found"));
+        return businessSuppliersRepository.findByBusiness(business).stream()
+                .map(BusinessSuppliersEntity::getSupplier)
                 .collect(Collectors.toList());
     }
 
 
     @Transactional
-    public void agregarProveedorANegocio(Long negocioId, Long proveedorId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado"));
+    public void addSupplierToBusiness(Long businessId, Long supplierId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found"));
 
-        ProveedorEntity proveedor = proveedorRepository.findById(proveedorId)
-                .orElseThrow(() -> new IllegalArgumentException("Proveedor no encontrado"));
+        SupplierEntity supplier = supplierRepository.findById(supplierId)
+                .orElseThrow(() -> new IllegalArgumentException("Supplier no found"));
 
         // Avoid duplicates thanks to the unique constraint and this exists check
-        if (negocioProveedoresRepository.existsByNegocioAndProveedor(negocio, proveedor)) {
+        if (businessSuppliersRepository.existsByBusinessAndSupplier(business, supplier)) {
             return;
         }
 
-        NegocioProveedoresEntity vinculo = new NegocioProveedoresEntity();
-        vinculo.setNegocio(negocio);
-        vinculo.setProveedor(proveedor);
+        BusinessSuppliersEntity vinculo = new BusinessSuppliersEntity();
+        vinculo.setBusiness(business);
+        vinculo.setSupplier(supplier);
 
-        negocioProveedoresRepository.save(vinculo);
+        businessSuppliersRepository.save(vinculo);
     }
 
     @Transactional
-    public void eliminarProveedorDeNegocio(Long negocioId, Long proveedorId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado"));
+    public void deleteSupplierFromBusiness(Long businessId, Long supplierId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found"));
 
-        ProveedorEntity proveedor = proveedorRepository.findById(proveedorId)
-                .orElseThrow(() -> new IllegalArgumentException("Proveedor no encontrado"));
+        SupplierEntity supplier = supplierRepository.findById(supplierId)
+                .orElseThrow(() -> new IllegalArgumentException("Supplier no found"));
 
-        negocioProveedoresRepository.deleteByNegocioAndProveedor(negocio, proveedor);
+        businessSuppliersRepository.deleteByBusinessAndSupplier(business, supplier);
     }
 
     @Transactional(readOnly = true)
-    public List<NegocioProveedoresEntity> obtenerProveedoresParaNegocio(Long negocioId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado"));
+    public List<BusinessSuppliersEntity> getSuppliersForBusiness(Long businessId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found"));
 
-        return negocioProveedoresRepository.findByNegocio(negocio);
+        return businessSuppliersRepository.findByBusiness(business);
     }
 }
 

@@ -1,6 +1,6 @@
-package com.amazin.app.producto.model;
+package com.amazin.app.product.model;
 
-import com.amazin.app.negocio.model.NegocioInventarioEntity;
+import com.amazin.app.business.model.BusinessInventoryEntity;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -8,120 +8,120 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Component
-public class ProductoMapper {
+public class ProductMapper {
 
-    public ProductoDTO toDTO(ProductoEntity entity) {
+    public ProductDTO toDTO(ProductEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        ProductoDTO dto = new ProductoDTO();
-        dto.setProductoId(entity.getProductoId());
-        dto.setTitulo(entity.getTitulo());
-        dto.setPrecio(entity.getPrecio());
-        dto.setDescripcion(entity.getDescripcion());
-        dto.setCategoria(entity.getCategoria());
-        dto.setUrlImagen(entity.getUrlImagen());
-        dto.setCodigo(entity.getCodigo());
-        dto.setMarca(entity.getMarca());
+        ProductDTO dto = new ProductDTO();
+        dto.setProductId(entity.getProductId());
+        dto.setTitle(entity.getTitle());
+        dto.setPrice(entity.getPrice());
+        dto.setDescription(entity.getDescription());
+        dto.setCategory(entity.getCategory());
+        dto.setImageUrl(entity.getImageUrl());
+        dto.setCode(entity.getCode());
+        dto.setBrand(entity.getBrand());
         dto.setEmbedding(entity.getEmbedding());
 
         return dto;
     }
 
-    public ProductoEntity toEntity(ProductoDTO dto) {
+    public ProductEntity toEntity(ProductDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        ProductoEntity entity = new ProductoEntity();
-        entity.setProductoId(dto.getProductoId());
-        entity.setTitulo(dto.getTitulo());
-        entity.setPrecio(dto.getPrecio());
-        entity.setDescripcion(dto.getDescripcion());
-        entity.setCategoria(dto.getCategoria());
-        entity.setUrlImagen(dto.getUrlImagen());
-        entity.setCodigo(dto.getCodigo());
-        entity.setMarca(dto.getMarca());
+        ProductEntity entity = new ProductEntity();
+        entity.setProductId(dto.getProductId());
+        entity.setTitle(dto.getTitle());
+        entity.setPrice(dto.getPrice());
+        entity.setDescription(dto.getDescription());
+        entity.setCategory(dto.getCategory());
+        entity.setImageUrl(dto.getImageUrl());
+        entity.setCode(dto.getCode());
+        entity.setBrand(dto.getBrand());
         entity.setEmbedding(dto.getEmbedding());
 
         return entity;
     }
 
-    // convierte ProductoEntity a ProductoEmbeddingDTO
-    public ProductoEmbeddingDTO toEmbeddingDTO(ProductoEntity productoEntity) {
-        ProductoEmbeddingDTO embeddingDTO = new ProductoEmbeddingDTO();
-        embeddingDTO.setTitulo(productoEntity.getTitulo());
-        embeddingDTO.setDescripcion(productoEntity.getDescripcion());
-        embeddingDTO.setCategoria(productoEntity.getCategoria());
-        embeddingDTO.setMarca(productoEntity.getMarca());
-        embeddingDTO.setPrecio(productoEntity.getPrecio());
+    // convierte ProductEntity a ProductEmbeddingDTO
+    public ProductEmbeddingDTO toEmbeddingDTO(ProductEntity productEntity) {
+        ProductEmbeddingDTO embeddingDTO = new ProductEmbeddingDTO();
+        embeddingDTO.setTitle(productEntity.getTitle());
+        embeddingDTO.setDescription(productEntity.getDescription());
+        embeddingDTO.setCategory(productEntity.getCategory());
+        embeddingDTO.setBrand(productEntity.getBrand());
+        embeddingDTO.setPrice(productEntity.getPrice());
         return embeddingDTO;
     }
 
-    // mapea NegocioInventarioEntity a Map con datos de disponibilidad
-    public Map<String, Object> toDisponibilidadData(NegocioInventarioEntity inventario) {
-        var negocio = inventario.getNegocio();
+    // mapea BusinessInventoryEntity a Map con datos de disponibilidad
+    public Map<String, Object> toDisponibilidadData(BusinessInventoryEntity inventory) {
+        var business = inventory.getBusiness();
         Map<String, Object> data = new HashMap<>();
-        data.put("negocioId", negocio.getNegocioId());
-        data.put("nombreNegocio", negocio.getNombre());
-        if (negocio.getLocalizacion() != null) {
-            data.put("direccion", negocio.getLocalizacion().getDireccionCompleta());
-            data.put("ciudad", negocio.getLocalizacion().getCiudad());
-            data.put("latitud", negocio.getLocalizacion().getLatitud());
-            data.put("longitud", negocio.getLocalizacion().getLongitud());
+        data.put("businessId", business.getBusinessId());
+        data.put("businessName", business.getName());
+        if (business.getLocation() != null) {
+            data.put("address", business.getLocation().getFullAddress());
+            data.put("city", business.getLocation().getCity());
+            data.put("latitude", business.getLocation().getLatitude());
+            data.put("longitude", business.getLocation().getLongitude());
         } else {
-            data.put("direccion", null);
-            data.put("ciudad", null);
-            data.put("latitud", null);
-            data.put("longitud", null);
+            data.put("address", null);
+            data.put("city", null);
+            data.put("latitude", null);
+            data.put("longitude", null);
         }
-        data.put("telefono", negocio.getTelefono());
-        data.put("sitioWeb", negocio.getSitioWeb());
-        data.put("imagenUrl", negocio.getImagenUrl());
-        data.put("cantidad", inventario.getCantidad());
-        data.put("cantidadMinima", inventario.getCantidadMinima());
-        data.put("precioVenta", inventario.getPrecioVenta());
-        data.put("rating", negocio.getRating());
-        data.put("nivelPrecio", negocio.getPrecioNivel() != null ? negocio.getPrecioNivel().name() : null);
-        data.put("horario", negocio.getHorario());
+        data.put("phone", business.getPhone());
+        data.put("website", business.getWebsite());
+        data.put("imageUrl", business.getImageUrl());
+        data.put("quantity", inventory.getQuantity());
+        data.put("minQuantity", inventory.getMinQuantity());
+        data.put("salePrice", inventory.getSalePrice());
+        data.put("rating", business.getRating());
+        data.put("priceLevel", business.getPriceLevel() != null ? business.getPriceLevel().name() : null);
+        data.put("openingHours", business.getOpeningHours());
         return data;
     }
 
-    // mapea un resultado de Object[] a ProductoResultado
-    // el orden esperado es: producto_id, titulo, descripcion, categoria, precio,
-    // url_imagen, marca, codigo, similitud
-    public ProductoResultado toResultado(Object[] row) {
-        ProductoResultado resultado = new ProductoResultado();
+    // mapea un result de Object[] a ProductResult
+    // el orden esperado es: product_id, title, description, category, price,
+    // image_url, brand, code, similarity
+    public ProductResult toResult(Object[] row) {
+        ProductResult result = new ProductResult();
         
         if (row.length > 0 && row[0] != null) {
-            resultado.setProductoId(((Number) row[0]).longValue());
+            result.setProductId(((Number) row[0]).longValue());
         }
         if (row.length > 1 && row[1] != null) {
-            resultado.setTitulo(row[1].toString());
+            result.setTitle(row[1].toString());
         }
         if (row.length > 2 && row[2] != null) {
-            resultado.setDescripcion(row[2].toString());
+            result.setDescription(row[2].toString());
         }
         if (row.length > 3 && row[3] != null) {
-            resultado.setCategoria(row[3].toString());
+            result.setCategory(row[3].toString());
         }
         if (row.length > 4 && row[4] != null) {
-            resultado.setPrecio(new BigDecimal(row[4].toString()));
+            result.setPrice(new BigDecimal(row[4].toString()));
         }
         if (row.length > 5 && row[5] != null) {
-            resultado.setUrlImagen(row[5].toString());
+            result.setImageUrl(row[5].toString());
         }
         if (row.length > 6 && row[6] != null) {
-            resultado.setMarca(row[6].toString());
+            result.setBrand(row[6].toString());
         }
         if (row.length > 7 && row[7] != null) {
-            resultado.setCodigo(row[7].toString());
+            result.setCode(row[7].toString());
         }
         if (row.length > 8 && row[8] != null) {
-            resultado.setSimilitud(((Number) row[8]).doubleValue());
+            result.setSimilarity(((Number) row[8]).doubleValue());
         }
         
-        return resultado;
+        return result;
     }
 }

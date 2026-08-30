@@ -11,8 +11,8 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 /**
- * Configuración genérica de microservicios internos (AI Utils, Chatbot, Router, etc.).
- * Comentario en español: permite habilitar/deshabilitar servicios sin reinicio y guardar metadatos.
+ * Configuración genérica de microservices internals (AI Utils, Chatbot, Router, etc.).
+ * Comment en español: permite habilitar/deshabilitar services sin reinicio y save metadatos.
  */
 @Entity
 @Table(name = "service_config")
@@ -34,11 +34,11 @@ public class ServiceConfigEntity {
     @Column(name = "modified_by", length = 100)
     private String modifiedBy;
 
-    // Comentario en español: URL base opcional del microservicio (p.ej. http://localhost:8002).
+    // Comment en español: URL base opcional del microservice (p.ej. http://localhost:8002).
     @Column(name = "base_url", length = 255)
     private String baseUrl;
 
-    // Comentario en español: campo JSON/Texto para metadatos adicionales (p.ej. modelo, thresholds, etc.).
+    // Comment en español: campo JSON/Texto para metadatos adicionales (p.ej. model, thresholds, etc.).
     @Column(name = "metadata_json", columnDefinition = "TEXT")
     private String metadataJson;
 }

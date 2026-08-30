@@ -15,12 +15,12 @@ export default function ReceivePedidoModal({ pedido, onClose, onSuccess }) {
   const loadPedidoItems = async () => {
     try {
       setLoading(true);
-      const response = await pedidoService.getWithItems(pedido.pedidoId || pedido.pedido_id);
+      const response = await pedidoService.getWithItems(pedido.order_id);
       if (response?.items) {
         // inicializa cantidades recibidas con cantidades pedidas
         const initialItems = response.items.map(item => ({
           ...item,
-          cantidadRecibida: item.cantidad || item.cantidad_pedida || 0
+          cantidadRecibida: item.quantity || item.cantidad_pedida || 0
         }));
         setItems(initialItems);
       }
@@ -34,8 +34,8 @@ export default function ReceivePedidoModal({ pedido, onClose, onSuccess }) {
   const handleQuantityChange = (itemId, cantidad) => {
     setItems(items =>
       items.map(item => {
-        if ((item.pedidoItemId || item.pedido_item_id) === itemId) {
-          const orderedQty = item.cantidad || item.cantidad_pedida || 0;
+        if ((item.order_item_id) === itemId) {
+          const orderedQty = item.quantity || item.cantidad_pedida || 0;
           const receivedQty = parseInt(cantidad) || 0;
           
           // rastrea discrepancias
@@ -64,12 +64,12 @@ export default function ReceivePedidoModal({ pedido, onClose, onSuccess }) {
       setSubmitting(true);
       
       const itemsToReceive = items.map(item => ({
-        productoId: item.productoId || item.producto_id,
-        cantidad: item.cantidadRecibida,
-        precioUnitario: item.precioUnitario || item.precio_unitario
+        productId: item.product_id,
+        quantity: item.cantidadRecibida,
+        unitPrice: item.unit_price
       }));
 
-      await pedidoService.recibirPedido(pedido.pedidoId || pedido.pedido_id, itemsToReceive);
+      await pedidoService.recibirPedido(pedido.order_id, itemsToReceive);
       
       onSuccess?.();
       onClose();
@@ -87,13 +87,13 @@ export default function ReceivePedidoModal({ pedido, onClose, onSuccess }) {
 
   return (
     <div>
-      <h4 className="mb-3">Recepción de Pedido #{pedido.pedidoId || pedido.pedido_id}</h4>
+      <h4 className="mb-3">Recepción de Pedido #{pedido.order_id}</h4>
       <p className="text-muted mb-4">Verifica las cantidades recibidas:</p>
 
       <div style={{ maxHeight: '400px', overflowY: 'auto', marginBottom: '20px' }}>
         {items.map(item => {
-          const itemId = item.pedidoItemId || item.pedido_item_id;
-          const orderedQty = item.cantidad || item.cantidad_pedida || 0;
+          const itemId = item.order_item_id;
+          const orderedQty = item.quantity || item.cantidad_pedida || 0;
           const receivedQty = item.cantidadRecibida || 0;
           const hasDiscrepancy = discrepancies[itemId];
 
@@ -102,7 +102,7 @@ export default function ReceivePedidoModal({ pedido, onClose, onSuccess }) {
               <div className="card-body">
                 <div className="d-flex justify-content-between align-items-start mb-2">
                   <div>
-                    <strong>Producto ID: {item.productoId || item.producto_id}</strong>
+                    <strong>Producto ID: {item.product_id}</strong>
                     <div className="small text-muted">
                       Pedido: {orderedQty} unidades
                     </div>

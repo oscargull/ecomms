@@ -26,17 +26,17 @@ function Carrito(){
         <div>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {items.map((p, index) => {
-              const itemKey = p.id || p.productoId || p.codigo || p.code || p.__cartId || index;
+              const itemKey = p.id || p.product_id || p.code || p.__cartId || index;
               return (
                 <li key={itemKey} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: '1px solid #eee' }}>
-                  {(p.image || p.image_small_url || p.urlImagen) && (
+                  {(p.imageUrl || p.image || p.image_small_url) && (
                     <img 
-                      src={p.image || p.image_small_url || p.urlImagen} 
-                      alt={p.title || p.product_name || p.titulo || 'Producto'} 
+                      src={p.imageUrl || p.image || p.image_small_url} 
+                      alt={p.title || p.product_name || 'Producto'} 
                       style={{ width: 32, height: 32, objectFit: 'cover', borderRadius: 4 }} 
                     />
                   )}
-                  <span style={{ flex: 1 }}>{p.title || p.product_name || p.titulo || 'Producto'}</span>
+                  <span style={{ flex: 1 }}>{p.title || p.product_name || 'Producto'}</span>
                   {(p.price || p.precio) !== undefined && (
                     <span style={{ fontWeight: 'bold' }}>
                       €{typeof (p.price || p.precio) === 'number' 

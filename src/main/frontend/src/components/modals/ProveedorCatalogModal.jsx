@@ -10,7 +10,7 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
-    if (proveedor?.proveedorId || proveedor?.proveedor_id) {
+    if (proveedor?.supplier_id || proveedor?.supplierId) {
       loadCatalog();
     }
   }, [proveedor]);
@@ -18,10 +18,10 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
   const loadCatalog = async () => {
     try {
       setLoading(true);
-      const proveedorId = proveedor.proveedorId || proveedor.proveedor_id;
+      const proveedorId = proveedor.supplier_id || proveedor.supplierId;
       const response = await proveedorService.getCatalog(proveedorId, 50);
-      if (response?.productos) {
-        setProductos(response.productos);
+      if (response?.products) {
+        setProductos(response.products);
       }
     } catch (error) {
       console.error('Error loading catalog:', error);
@@ -32,9 +32,9 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
 
   const filteredProductos = productos.filter(p => {
     const matchesSearch = !searchTerm || 
-      (p.titulo || p.product_name || '').toLowerCase().includes(searchTerm.toLowerCase());
+      (p.title || p.product_name || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === 'all' || 
-      (p.categoria || p.category || '').toLowerCase() === selectedCategory.toLowerCase();
+      (p.category || '').toLowerCase() === selectedCategory.toLowerCase();
     return matchesSearch && matchesCategory;
   });
 
@@ -48,7 +48,7 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
 
   return (
     <div>
-      <h4 className="mb-3">Catálogo de {proveedor?.nombre || 'Proveedor'}</h4>
+      <h4 className="mb-3">Catálogo de {proveedor?.name || 'Proveedor'}</h4>
       
       <div className="mb-3">
         <input
@@ -64,7 +64,7 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
           onChange={(e) => setSelectedCategory(e.target.value)}
         >
           <option value="all">Todas las categorías</option>
-          {[...new Set(productos.map(p => p.categoria || p.category).filter(Boolean))].map(cat => (
+          {[...new Set(productos.map(p => p.category).filter(Boolean))].map(cat => (
             <option key={cat} value={cat.toLowerCase()}>{cat}</option>
           ))}
         </select>
@@ -78,27 +78,27 @@ export default function ProveedorCatalogModal({ proveedor, onClose, onAddToOrder
         <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
           {filteredProductos.map((producto) => (
             <div
-              key={producto.codigo || producto.code || producto.productoId}
+              key={producto.code || producto.product_id}
               className="card mb-2"
             >
               <div className="card-body p-3">
                 <div className="d-flex align-items-start">
-                  {producto.urlImagen || producto.image_url || producto.image_small_url ? (
+                  {producto.imageUrl || producto.image_url || producto.image_small_url ? (
                     <img
-                      src={producto.urlImagen || producto.image_url || producto.image_small_url}
-                      alt={producto.titulo || producto.product_name}
+                      src={producto.imageUrl || producto.image_url || producto.image_small_url}
+                      alt={producto.title || producto.product_name}
                       style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px', marginRight: '12px' }}
                     />
                   ) : (
                     <div style={{ width: '60px', height: '60px', backgroundColor: '#f0f0f0', borderRadius: '8px', marginRight: '12px' }} />
                   )}
                   <div className="flex-grow-1">
-                    <h6 className="mb-1">{producto.titulo || producto.product_name || 'Sin nombre'}</h6>
+                    <h6 className="mb-1">{producto.title || producto.product_name || 'Sin nombre'}</h6>
                     <small className="text-muted d-block mb-2">
-                      {producto.categoria || producto.category || 'Sin categoría'}
+                      {producto.category || 'Sin categoría'}
                     </small>
                     <div className="d-flex justify-content-between align-items-center">
-                      <span className="fw-bold">{formatPrice(producto.precio || producto.price)}</span>
+                      <span className="fw-bold">{formatPrice(producto.price)}</span>
                       {onAddToOrder && (
                         <button
                           className="btn btn-sm btn-primary"

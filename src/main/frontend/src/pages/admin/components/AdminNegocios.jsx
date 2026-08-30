@@ -164,7 +164,7 @@ export default function AdminNegocios() {
   const handleSendMessage = async () => {
     if (!messageModal.negocio) return;
     try {
-      await adminService.sendNegocioMessage(messageModal.negocio.negocioId, {
+      await adminService.sendNegocioMessage(messageModal.negocio.businessId, {
         message: messageModal.text,
       });
       setMessageModal({ open: false, negocio: null, text: '' });
@@ -194,7 +194,7 @@ export default function AdminNegocios() {
       return;
     }
     try {
-      await adminService.updateNegocioCommission(negocio.negocioId, parsed);
+      await adminService.updateNegocioCommission(negocio.businessId, parsed);
       setCommissionModal({ open: false, negocio: null, value: '' });
       // Recargar datos manteniendo la página actual
       await loadData();
@@ -208,7 +208,7 @@ export default function AdminNegocios() {
     const current = negocioPendiente.commissionPercent ?? config?.baseCommissionPercent ?? 5.0;
     setCommissionModal({
       open: true,
-      negocio: { negocioId: negocioPendiente.negocioId, nombre: negocioPendiente.nombre },
+      negocio: { businessId: negocioPendiente.businessId, name: negocioPendiente.name },
       value: current.toString(),
     });
   };
@@ -216,11 +216,11 @@ export default function AdminNegocios() {
   const handleApprovePending = async (negocioPendiente, approved) => {
     try {
       if (approved) {
-        await adminService.approveNegocioPendiente(negocioPendiente.negocioId);
-        console.log('Negocio aprobado correctamente:', negocioPendiente.nombre);
-        showSuccessToast?.(`Negocio ${negocioPendiente.nombre} aprobado`, 3500);
+        await adminService.approveNegocioPendiente(negocioPendiente.businessId);
+        console.log('Negocio aprobado correctamente:', negocioPendiente.name);
+        showSuccessToast?.(`Negocio ${negocioPendiente.name} aprobado`, 3500);
       } else {
-        await adminService.rejectNegocioPendiente(negocioPendiente.negocioId);
+        await adminService.rejectNegocioPendiente(negocioPendiente.businessId);
       }
       // Refrescar datos completos (incluye pendientes)
       await loadData();
@@ -351,7 +351,7 @@ export default function AdminNegocios() {
         <>
           <div className="row g-4 mb-4">
             {businesses.map((b) => (
-              <div key={b.negocioId} className="col-md-6 col-lg-4">
+              <div key={b.businessId} className="col-md-6 col-lg-4">
                 <BusinessCard
                   business={b}
                   onSendMessage={() => handleOpenMessage(b)}
@@ -465,7 +465,7 @@ export default function AdminNegocios() {
             <div className="modal-content">
               <div className="modal-header">
                 <h5 className="modal-title">
-                  Enviar mensaje a {messageModal.negocio?.nombre || 'Negocio'}
+                  Enviar mensaje a {messageModal.negocio?.name || 'Negocio'}
                 </h5>
                 <button
                   type="button"
@@ -511,7 +511,7 @@ export default function AdminNegocios() {
             <div className="modal-content">
               <div className="modal-header">
                 <h5 className="modal-title">
-                  Configurar comisión - {commissionModal.negocio?.nombre || 'Negocio'}
+                  Configurar comisión - {commissionModal.negocio?.name || 'Negocio'}
                 </h5>
                 <button
                   type="button"

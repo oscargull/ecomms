@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-// DTO para entregas activas almacenadas en Redis
-// incluye la información completa de la ruta para animación en el mapa
+// DTO para deliveries activas almacenadas en Redis
+// incluye la información completa de la route para animación en el mapa
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,13 +21,13 @@ public class DeliveryDTO {
     private String status;
     private LocalDateTime startTime;
     private LocalDateTime lastUpdated;
-    private Long compraId;
-    private Long clienteId;
+    private Long purchaseId;
+    private Long customerId;
     
-    // información completa de la ruta para animación
-    private RutaDTO route;
+    // información completa de la route para animación
+    private RouteDTO route;
     
-    // campo opcional para actualizaciones WebSocket
+    // campo opcional para updatees WebSocket
     private String eventType; // DELIVERY_STARTED, STATUS_UPDATED, DELIVERY_COMPLETED
 }
 

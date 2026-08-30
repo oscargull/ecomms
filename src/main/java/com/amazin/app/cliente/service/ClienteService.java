@@ -1,25 +1,25 @@
-package com.amazin.app.cliente.service;
+package com.amazin.app.customer.service;
 
-import com.amazin.app.cliente.model.ClienteDTO;
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
+import com.amazin.app.customer.model.CustomerDTO;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.location.dto.LocationDTO;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.user.model.UserEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface ClienteService {
-    List<ClienteDTO> listarTodosLosClientes();
-    ClienteDTO guardarCliente(ClienteDTO clienteDTO);
-    ClienteDTO actualizarLocalizacionCliente(Long clienteId, LocalizacionDTO localizacionDTO);
-    ClienteDTO obtenerClientePorUsername(String username);
-    Optional<ClienteEntity> obtenerPorId(Long id);
-    ClienteEntity actualizarCliente(Long id, ClienteEntity clienteActualizado);
-    void eliminarCliente(Long id);
-    List<ProductoEntity> obtenerFavoritosPorUsername(String username);
-    void agregarProductoAFavoritos(String username, Long productoId);
-    void eliminarProductoDeFavoritos(String username, Long productoId);
-    boolean esProductoFavorito(String username, Long productoId);
-    void crearClienteDesdeUsuario(UsuarioEntity usuario);
+public interface CustomerService {
+    List<CustomerDTO> listAllCustomers();
+    CustomerDTO saveCustomer(CustomerDTO customerDTO);
+    CustomerDTO updateCustomerLocation(Long customerId, LocationDTO locationDTO);
+    CustomerDTO getCustomerByUsername(String username);
+    Optional<CustomerEntity> getById(Long id);
+    CustomerEntity updateCustomer(Long id, CustomerEntity customerUpdated);
+    void deleteCustomer(Long id);
+    List<ProductEntity> getFavoritesByUsername(String username);
+    void addProductToFavorites(String username, Long productId);
+    void deleteProductFromFavorites(String username, Long productId);
+    boolean isProductFavorite(String username, Long productId);
+    void createCustomerFromUser(UserEntity user);
 }

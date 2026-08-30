@@ -33,17 +33,17 @@ public class ChatService {
     }
 
     /**
-     * procesa mensaje de chat llamando al agente LangChain.
+     * procesa message de chat llamando al agente LangChain.
      * el agente decidirá automáticamente cuándo llamar a los endpoints de herramientas de Spring.
      */
-    public ChatResponse procesarMensaje(String userMessage, String userRole, Map<String, Object> context) {
+    public ChatResponse processMessage(String userMessage, String userRole, Map<String, Object> context) {
         try {
             String url = chatbotServiceUrl + "/chat";
             
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("message", userMessage);
             requestBody.put("user_role", userRole != null ? userRole : "buyer");
-            // Pasamos el contexto de la UI como ui_context al servicio de LangChain
+            // Pasamos el contexto de la UI como ui_context al service de LangChain
             if (context != null && !context.isEmpty()) {
                 requestBody.put("ui_context", context);
             }
@@ -63,7 +63,7 @@ public class ChatService {
             logger.info("Received response from LangChain agent");
             
             return chatResponse != null ? chatResponse : new ChatResponse(
-                "Lo siento, no recibí una respuesta del asistente. Por favor, intenta de nuevo.",
+                "Lo siento, no recibí una response del asistente. Por favor, intenta de new.",
                 "error",
                 new HashMap<>()
             );
@@ -75,7 +75,7 @@ public class ChatService {
             errorData.put("error", e.getMessage());
             
             return new ChatResponse(
-                "Lo siento, ocurrió un error al procesar tu mensaje. Por favor, intenta de nuevo.",
+                "Lo siento, ocurrió un error al process tu message. Por favor, intenta de new.",
                 "error",
                 errorData
             );

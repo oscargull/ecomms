@@ -1,4 +1,4 @@
-package com.amazin.app.usuario.model;
+package com.amazin.app.user.model;
 
 import org.springframework.stereotype.Component;
 

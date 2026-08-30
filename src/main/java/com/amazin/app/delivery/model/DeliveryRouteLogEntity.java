@@ -30,9 +30,9 @@ public class DeliveryRouteLogEntity {
     private UUID routeId;
 
     @Column(nullable = false)
-    private Long compraId;
+    private Long purchaseId;
 
-    private Long clienteId;
+    private Long customerId;
 
     private Integer numberOfStores;
 

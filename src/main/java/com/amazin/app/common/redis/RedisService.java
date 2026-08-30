@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
-// servicio con métodos reutilizables para operaciones comunes de Redis
+// service con méall reutilizables para operaciones comunes de Redis
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -32,13 +32,13 @@ public class RedisService {
         redisTemplate.opsForValue().set(key, value, ttl, timeUnit);
     }
     
-    // obtiene un valor de Redis
-    public Object obtenerValor(String key) {
+    // gets un valor de Redis
+    public Object getValor(String key) {
         return redisTemplate.opsForValue().get(key);
     }
     
     // elimina una clave de Redis
-    public Boolean eliminarClave(String key) {
+    public Boolean deleteClave(String key) {
         return redisTemplate.delete(key);
     }
     
@@ -47,7 +47,7 @@ public class RedisService {
         return redisTemplate.hasKey(key);
     }
     
-    // establece TTL para una clave existente
+    // establece TTL para una clave existing
     public Boolean establecerExpiracion(String key, long ttl, TimeUnit timeUnit) {
         return redisTemplate.expire(key, ttl, timeUnit);
     }
@@ -55,7 +55,7 @@ public class RedisService {
     // ========== Operaciones con Sets ==========
 
     // agrega un valor a un set
-    public Long agregarASet(String key, Object value) {
+    public Long addASet(String key, Object value) {
         return redisTemplate.opsForSet().add(key, value);
     }
     
@@ -64,8 +64,8 @@ public class RedisService {
         return redisTemplate.opsForSet().remove(key, value);
     }
     
-    // obtiene todos los miembros de un set
-    public Set<Object> obtenerMiembrosSet(String key) {
+    // gets all los miembros de un set
+    public Set<Object> getMiembrosSet(String key) {
         return redisTemplate.opsForSet().members(key);
     }
     
@@ -76,30 +76,30 @@ public class RedisService {
 
     // ========== Operaciones con Hash ==========
 
-    // establece todos los campos de un hash
+    // establece all los campos de un hash
     public void establecerHash(String key, Map<String, Object> hash) {
         redisTemplate.opsForHash().putAll(key, hash);
     }
     
-    // obtiene un hash completo
-    public Map<Object, Object> obtenerHash(String key) {
+    // gets un hash completo
+    public Map<Object, Object> getHash(String key) {
         return redisTemplate.opsForHash().entries(key);
     }
 
     // ========== Pub/Sub ==========
 
-    // publica un mensaje en un canal Redis
-    public void publicarEnCanal(String canal, Object mensaje) {
-        redisTemplate.convertAndSend(canal, mensaje);
+    // publica un message en un canal Redis
+    public void publishEnCanal(String canal, Object message) {
+        redisTemplate.convertAndSend(canal, message);
     }
     
-    // publica un mensaje usando ChannelTopic
-    public void publicarEnTopic(ChannelTopic topic, Object mensaje) {
-        redisTemplate.convertAndSend(topic.getTopic(), mensaje);
+    // publica un message usando ChannelTopic
+    public void publishEnTopic(ChannelTopic topic, Object message) {
+        redisTemplate.convertAndSend(topic.getTopic(), message);
     }
     
-    // crea un evento con metadatos estándar (tipo, datos, timestamp)
-    public Map<String, Object> crearEvento(String eventType, Object data) {
+    // crea un evento con metadatos estándar (type, datos, timestamp)
+    public Map<String, Object> createEvento(String eventType, Object data) {
         Map<String, Object> event = new HashMap<>();
         event.put("type", eventType);
         event.put("data", data);
@@ -109,22 +109,22 @@ public class RedisService {
     }
     
     // publica un evento en un canal con metadatos estándar
-    public void publicarEvento(String canal, String eventType, Object data) {
-        Map<String, Object> event = crearEvento(eventType, data);
-        publicarEnCanal(canal, event);
+    public void publishEvento(String canal, String eventType, Object data) {
+        Map<String, Object> event = createEvento(eventType, data);
+        publishEnCanal(canal, event);
     }
     
     // almacena un evento en Redis con TTL y lo publica en un canal
-    public void almacenarYPublicarEvento(String keyPrefix, String canal, String eventType, Object data, long ttlSegundos) {
-        Map<String, Object> event = crearEvento(eventType, data);
+    public void almacenarYPublishEvento(String keyPrefix, String canal, String eventType, Object data, long ttlSegundos) {
+        Map<String, Object> event = createEvento(eventType, data);
         
         // almacenar en Redis para historial
         String key = keyPrefix + System.currentTimeMillis();
         establecerHash(key, event);
         establecerExpiracion(key, ttlSegundos, TimeUnit.SECONDS);
         
-        // publicar en canal
-        publicarEnCanal(canal, event);
+        // publish en canal
+        publishEnCanal(canal, event);
     }
 }
 

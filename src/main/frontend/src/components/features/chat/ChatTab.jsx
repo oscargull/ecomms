@@ -154,9 +154,9 @@ function ChatTab() {
     
     // mapea rol de usuario a formato de servicio de chat (CLIENTE -> buyer, VENDEDOR -> seller, Welcome -> welcome)
     const getChatUserRole = () => {
-        if (userRole === 'VENDEDOR') {
+        if (userRole === 'SELLER') {
             return 'seller';
-        } else if (userRole === 'CLIENTE') {
+        } else if (userRole === 'CUSTOMER') {
             return 'buyer';
         } else if (userRole === 'ADMIN') {
             return 'admin';
@@ -178,8 +178,8 @@ function ChatTab() {
         // Comentario: aquí podríamos enriquecer con entidades seleccionadas,
         // pero por ahora enviamos solo rol lógico y ruta actual.
         let roleForUi = 'welcome';
-        if (userRole === 'CLIENTE') roleForUi = 'cliente';
-        else if (userRole === 'VENDEDOR') roleForUi = 'vendedor';
+        if (userRole === 'CUSTOMER') roleForUi = 'cliente';
+        else if (userRole === 'SELLER') roleForUi = 'vendedor';
         else if (userRole === 'ADMIN') roleForUi = 'admin';
 
         const route =

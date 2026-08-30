@@ -10,8 +10,8 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
-// servicio para publicar notificaciones en el canal Redis
-// las notificaciones son consumidas por n8n u otros sistemas para enviar push notifications
+// service para publish notifications en el canal Redis
+// las notifications son consumidas por n8n u other sistemas para send push notifications
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -22,7 +22,7 @@ public class NotificationPublisher {
     private static final String NOTIFICATION_CHANNEL = "notifications";
 
     // publica una notificación en el canal Redis
-    public void publicarNotificacion(UUID userId, String title, String body, Map<String, String> data) {
+    public void publishNotification(UUID userId, String title, String body, Map<String, String> data) {
         NotificationMessage message = NotificationMessage.builder()
             .userId(userId.toString())
             .title(title)
@@ -32,15 +32,15 @@ public class NotificationPublisher {
             .build();
 
         try {
-            redisService.publicarEnCanal(NOTIFICATION_CHANNEL, message);
-            log.info("✅ Publicada notificación en Redis para usuario: {}", userId);
+            redisService.publishEnCanal(NOTIFICATION_CHANNEL, message);
+            log.info("✅ Publicada notificación en Redis para user: {}", userId);
         } catch (Exception e) {
-            log.error("❌ Error al publicar notificación en Redis", e);
+            log.error("❌ Failed to publish notificación en Redis", e);
         }
     }
 
     // publica una notificación en el canal Redis (sobrecarga con String userId)
-    public void publicarNotificacion(String userId, String title, String body, Map<String, String> data) {
+    public void publishNotification(String userId, String title, String body, Map<String, String> data) {
         NotificationMessage message = NotificationMessage.builder()
             .userId(userId)
             .title(title)
@@ -50,15 +50,15 @@ public class NotificationPublisher {
             .build();
 
         try {
-            redisService.publicarEnCanal(NOTIFICATION_CHANNEL, message);
-            log.info("✅ Publicada notificación en Redis para usuario: {}", userId);
+            redisService.publishEnCanal(NOTIFICATION_CHANNEL, message);
+            log.info("✅ Publicada notificación en Redis para user: {}", userId);
         } catch (Exception e) {
-            log.error("❌ Error al publicar notificación en Redis", e);
+            log.error("❌ Failed to publish notificación en Redis", e);
         }
     }
 
     // publica una notificación en el canal Redis con FCM token incluido
-    public void publicarNotificacion(String userId, String fcmToken, String title, String body, Map<String, String> data) {
+    public void publishNotification(String userId, String fcmToken, String title, String body, Map<String, String> data) {
         NotificationMessage message = NotificationMessage.builder()
             .userId(userId)
             .fcmToken(fcmToken)
@@ -69,10 +69,10 @@ public class NotificationPublisher {
             .build();
 
         try {
-            redisService.publicarEnCanal(NOTIFICATION_CHANNEL, message);
-            log.info("✅ Publicada notificación en Redis para usuario: {} con FCM token", userId);
+            redisService.publishEnCanal(NOTIFICATION_CHANNEL, message);
+            log.info("✅ Publicada notificación en Redis para user: {} con FCM token", userId);
         } catch (Exception e) {
-            log.error("❌ Error al publicar notificación en Redis", e);
+            log.error("❌ Failed to publish notificación en Redis", e);
         }
     }
 }

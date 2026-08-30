@@ -1,4 +1,4 @@
-package com.amazin.app.producto.util;
+package com.amazin.app.product.util;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
@@ -7,7 +7,7 @@ import org.postgresql.util.PGobject;
 import java.sql.Array;
 import java.sql.SQLException;
 
-// JPA AttributeConverter que mapea embeddings double[] al tipo pgvector de PostgreSQL
+// JPA AttributeConverter que mapea embeddings double[] al type pgvector de PostgreSQL
 @Converter(autoApply = false)
 public class PgVectorConverter implements AttributeConverter<double[], Object> {
 

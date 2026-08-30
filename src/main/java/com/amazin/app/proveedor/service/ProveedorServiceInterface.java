@@ -1,26 +1,26 @@
-package com.amazin.app.proveedor.service;
+package com.amazin.app.supplier.service;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
+import com.amazin.app.supplier.model.SupplierEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface ProveedorServiceInterface {
+public interface SupplierServiceInterface {
     
-    ProveedorEntity crearProveedor(ProveedorEntity proveedor);
+    SupplierEntity createSupplier(SupplierEntity supplier);
     
-    ProveedorEntity actualizarProveedor(Long id, ProveedorEntity proveedorActualizado);
+    SupplierEntity updateSupplier(Long id, SupplierEntity supplierUpdated);
     
-    void eliminarProveedor(Long id);
+    void deleteSupplier(Long id);
     
-    List<ProveedorEntity> listarProveedores();
+    List<SupplierEntity> listSuppliers();
     
-    List<ProveedorEntity> listarProveedoresActivos();
+    List<SupplierEntity> listSuppliersActives();
     
-    List<ProveedorEntity> listarPorCiudad(String ciudad);
+    List<SupplierEntity> listByCity(String city);
     
-    Optional<ProveedorEntity> obtenerPorId(Long id);
+    Optional<SupplierEntity> getById(Long id);
     
-    Optional<ProveedorEntity> obtenerPorNombre(String nombre);
+    Optional<SupplierEntity> getByName(String name);
 }
 

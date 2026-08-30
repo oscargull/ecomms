@@ -26,7 +26,7 @@ export default function Inventario() {
     );
   }
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     navigate('/');
     return null;
   }
@@ -52,7 +52,7 @@ export default function Inventario() {
 
   const loadInventario = async () => {
     try {
-      const data = await negocioService.getInventoryByNegocio(myBusiness.negocio_id);
+      const data = await negocioService.getInventoryByNegocio(myBusiness.business_id);
       console.log(data);
       setInventario(data || []);
     } catch (error) {
@@ -189,23 +189,23 @@ export default function Inventario() {
                           </tr>
                         ) : (
                           products.map((product) => (
-                            <tr key={product.productoId || product.codigo}>
+                            <tr key={product.product_id || product.code}>
                               <td>
                                 <input type="checkbox" className="form-check-input" />
                               </td>
                               <td>
                                 <img
-                                  src={product.urlImagen || 'https://via.placeholder.com/80x80?text=Producto'}
-                                  alt={product.titulo}
+                                  src={product.imageUrl || 'https://via.placeholder.com/80x80?text=Producto'}
+                                  alt={product.title}
                                   className="rounded"
                                   style={{ width: '60px', height: '60px', objectFit: 'cover' }}
                                 />
                               </td>
-                              <td className="fw-semibold">{product.titulo}</td>
-                              <td>{product.codigo || '—'}</td>
-                              <td>{product.categoria || '—'}</td>
-                              <td>{formatCurrency(product.precio)}</td>
-                              <td>{product.marca || '—'}</td>
+                              <td className="fw-semibold">{product.title}</td>
+                              <td>{product.code || '—'}</td>
+                              <td>{product.category || '—'}</td>
+                              <td>{formatCurrency(product.price)}</td>
+                              <td>{product.brand || '—'}</td>
                               {/*<td>{product.cantidad || '—'}</td>*/}
                               <td>
                                 <div className="btn-group btn-group-sm">
@@ -241,36 +241,36 @@ export default function Inventario() {
                     ) : (
                       <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
                         {products.map((product) => (
-                          <div className="col" key={product.productoId || product.codigo}>
+                          <div className="col" key={product.product_id || product.code}>
                             <div className="card h-100 shadow-sm border-0">
                               <div className="card-img-top position-relative" style={{ height: '180px', overflow: 'hidden' }}>
                                 <img
-                                  src={product.urlImagen || 'https://via.placeholder.com/300x180?text=Producto'}
-                                  alt={product.titulo}
+                                  src={product.imageUrl || 'https://via.placeholder.com/300x180?text=Producto'}
+                                  alt={product.title}
                                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                 />
-                                {product.categoria && (
+                                {product.category && (
                                   <span className="badge bg-primary position-absolute top-0 end-0 m-3">
-                                    {product.categoria}
+                                    {product.category}
                                   </span>
                                 )}
                               </div>
                               <div className="card-body d-flex flex-column">
                                 <div className="d-flex justify-content-between align-items-start mb-2">
                                   <div>
-                                    <h5 className="card-title mb-1">{product.titulo}</h5>
-                                    <small className="text-muted">SKU: {product.codigo || '—'}</small>
+                                    <h5 className="card-title mb-1">{product.title}</h5>
+                                    <small className="text-muted">SKU: {product.code || '—'}</small>
                                   </div>
-                                  <span className="fw-bold text-primary">{formatCurrency(product.precio)}</span>
+                                  <span className="fw-bold text-primary">{formatCurrency(product.price)}</span>
                                 </div>
                                 <p className="text-muted flex-grow-1" style={{ minHeight: '48px' }}>
-                                  {product.descripcion?.slice(0, 120) || 'Sin descripción disponible'}
-                                  {product.descripcion && product.descripcion.length > 120 ? '…' : ''}
+                                  {product.description?.slice(0, 120) || 'Sin descripción disponible'}
+                                  {product.description && product.description.length > 120 ? '…' : ''}
                                 </p>
                                 <div className="d-flex justify-content-between align-items-center mt-3">
                                   <div>
                                     <span className="badge bg-light text-dark me-2">
-                                      {product.marca || 'Marca desconocida'}
+                                      {product.brand || 'Marca desconocida'}
                                     </span>
                                     {/*<span className="badge bg-light text-dark">
                                       Stock: {product.cantidad || '—'}

@@ -1,18 +1,18 @@
-package com.amazin.app.transaccion.pedido.repository;
+package com.amazin.app.transaction.order.repository;
 
-import com.amazin.app.transaccion.pedido.model.PedidoEntity;
+import com.amazin.app.transaction.order.model.OrderEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface PedidoRepository extends JpaRepository<PedidoEntity, Long> {
+public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     
-    List<PedidoEntity> findByEstado(PedidoEntity.EstadoPedido estado);
+    List<OrderEntity> findByStatus(OrderEntity.OrderStatus status);
     
-    List<PedidoEntity> findByNegocio_NegocioId(Long negocioId);
+    List<OrderEntity> findByBusiness_BusinessId(Long businessId);
     
-    List<PedidoEntity> findByProveedor_ProveedorId(Long proveedorId);
+    List<OrderEntity> findBySupplier_SupplierId(Long supplierId);
 }
 

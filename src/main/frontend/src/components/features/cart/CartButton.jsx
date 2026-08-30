@@ -94,8 +94,7 @@ export default function CartButton() {
                   {carritoItems.map((item, index) => {
                     const itemKey =
                       item.id ||
-                      item.productoId ||
-                      item.codigo ||
+                      item.product_id ||
                       item.code ||
                       item.barcode ||
                       item.__cartId ||
@@ -105,10 +104,10 @@ export default function CartButton() {
                         key={itemKey}
                         className="d-flex align-items-center gap-3 p-2 border rounded"
                       >
-                      {(item.image || item.image_small_url || item.urlImagen) && (
+                      {(item.imageUrl || item.image || item.image_small_url) && (
                         <img
-                          src={item.image || item.image_small_url || item.urlImagen}
-                          alt={item.title || item.product_name || item.titulo || 'Producto'}
+                          src={item.imageUrl || item.image || item.image_small_url}
+                          alt={item.title || item.product_name || 'Producto'}
                           style={{
                             width: '60px',
                             height: '60px',
@@ -119,7 +118,7 @@ export default function CartButton() {
                       )}
                       <div className="flex-grow-1">
                         <h6 className="mb-1" style={{ fontSize: '0.9rem' }}>
-                          {item.title || item.product_name || item.titulo || 'Producto'}
+                          {item.title || item.product_name || 'Producto'}
                         </h6>
                         {(item.price || item.precio) !== undefined && (
                           <p className="text-muted mb-0" style={{ fontSize: '0.8rem' }}>

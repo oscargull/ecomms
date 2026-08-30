@@ -37,31 +37,31 @@ public class FirebaseConfig {
                     log.info("Cargando Firebase service account desde classpath: {}", serviceAccountPath);
                 }
             } catch (Exception e) {
-                log.debug("No se encontró en classpath, intentando ruta absoluta...");
+                log.debug("No se encontró en classpath, intentando route absoluta...");
             }
             
-            // Si no está en classpath, intentar ruta absoluta (para desarrollo)
+            // Si no está en classpath, intentar route absoluta (para desarrollo)
             if (serviceAccount == null) {
                 try {
                     serviceAccount = new FileInputStream(serviceAccountPath);
-                    log.info("Cargando Firebase service account desde ruta absoluta: {}", serviceAccountPath);
+                    log.info("Cargando Firebase service account desde route absoluta: {}", serviceAccountPath);
                 } catch (Exception e) {
-                    log.warn("No se encontró en ruta absoluta, intentando ruta por defecto...");
+                    log.warn("No se encontró en route absoluta, intentando route por defecto...");
                 }
             }
             
-            // Último intento: ruta por defecto relativa al proyecto
+            // Último intento: route por defecto relativa al proyecto
             if (serviceAccount == null) {
                 String defaultPath = "src/main/resources/firebase-service-account.json";
                 try {
                     serviceAccount = new FileInputStream(defaultPath);
-                    log.info("Cargando Firebase service account desde ruta por defecto: {}", defaultPath);
+                    log.info("Cargando Firebase service account desde route por defecto: {}", defaultPath);
                 } catch (Exception e) {
-                    log.error("❌ No se pudo encontrar el archivo de credenciales de Firebase");
+                    log.error("❌ No se pudo find el archivo de credenciales de Firebase");
                     log.error("   Buscado en:");
                     log.error("   - classpath: {}", serviceAccountPath);
-                    log.error("   - ruta absoluta: {}", serviceAccountPath);
-                    log.error("   - ruta por defecto: {}", defaultPath);
+                    log.error("   - route absoluta: {}", serviceAccountPath);
+                    log.error("   - route por defecto: {}", defaultPath);
                     log.error("   Por favor, descarga el archivo desde Firebase Console y colócalo en src/main/resources/");
                     return;
                 }
@@ -73,9 +73,9 @@ public class FirebaseConfig {
 
             if (FirebaseApp.getApps().isEmpty()) {
                 FirebaseApp.initializeApp(options);
-                log.info("✅ Firebase Admin SDK inicializado exitosamente");
+                log.info("✅ Firebase Admin SDK initialized successfully");
             } else {
-                log.info("ℹ️ Firebase ya estaba inicializado");
+                log.info("ℹ️ Firebase ya estaba initialized");
             }
             
             serviceAccount.close();

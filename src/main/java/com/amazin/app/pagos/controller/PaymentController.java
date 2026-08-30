@@ -1,8 +1,8 @@
-package com.amazin.app.pagos.controller;
+package com.amazin.app.payments.controller;
 
-import com.amazin.app.pagos.dto.PaymentRequest;
-import com.amazin.app.pagos.dto.PaymentResponse;
-import com.amazin.app.pagos.service.PaymentService;
+import com.amazin.app.payments.dto.PaymentRequest;
+import com.amazin.app.payments.dto.PaymentResponse;
+import com.amazin.app.payments.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,14 +11,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * TODO: Implementar controlador de pagos completo
- * Este controlador debe exponer endpoints para:
- * - Crear pagos
- * - Verificar pagos
- * - Consultar estado de pagos
+ * TODO: Implementar controller de payments completo
+ * Este controller debe exponer endpoints para:
+ * - Create payments
+ * - Verify payments
+ * - Get status de payments
  */
 @RestController
-@RequestMapping("/api/pagos")
+@RequestMapping("/api/payments")
 @CrossOrigin(origins = "*")
 @RequiredArgsConstructor
 @Slf4j
@@ -31,10 +31,10 @@ public class PaymentController {
 
     /**
      * TODO: Implementar creación de pago
-     * - Validar request
-     * - Crear pago en base de datos
-     * - Generar mensaje para firma
-     * - Retornar respuesta con datos necesarios para MetaMask
+     * - Validate request
+     * - Create pago en database
+     * - Generate message para firma
+     * - Retornar response con datos necesarios para MetaMask
      */
     @PostMapping("/create")
     public ResponseEntity<PaymentResponse> createPayment(@RequestBody PaymentRequest request) {
@@ -46,10 +46,10 @@ public class PaymentController {
 
     /**
      * TODO: Implementar verificación de pago
-     * - Validar firma de transacción
-     * - Verificar hash de transacción
-     * - Actualizar estado del pago
-     * - Integrar con lógica de negocio (generar compra, etc.)
+     * - Validate firma de transacción
+     * - Verify hash de transacción
+     * - Update status del pago
+     * - Integrar con lógica de business (generate purchase, etc.)
      */
 
 
@@ -62,7 +62,7 @@ public class PaymentController {
     }*/
 
     /**
-     * TODO: Implementar consulta de estado de pago
-     * - Buscar pago por ID
+     * TODO: Implementar query de status de pago
+     * - Search pago por ID
     */
 }

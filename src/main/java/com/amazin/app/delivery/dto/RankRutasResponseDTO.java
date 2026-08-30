@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * DTO para response de ranking de rutas
- * Usa @JsonAlias para leer snake_case del servicio Python
+ * DTO para response de ranking de routes
+ * Usa @JsonAlias para leer snake_case del service Python
  * pero serializa en camelCase para el frontend
  */
 @Data
@@ -19,11 +19,11 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RankRutasResponseDTO {
-    @JsonAlias("ranked_routes")  // Permite leer snake_case del servicio Python
-    private List<RankedRutaDTO> rankedRutas;  // Serializa como camelCase al frontend
+public class RankRoutesResponseDTO {
+    @JsonAlias("ranked_routes")  // Permite leer snake_case del service Python
+    private List<RankedRouteDTO> rankedRoutes;  // Serializa como camelCase al frontend
     
-    @JsonAlias("total_alternatives")  // Permite leer snake_case del servicio Python
+    @JsonAlias("total_alternatives")  // Permite leer snake_case del service Python
     private int totalAlternatives;  // Serializa como camelCase al frontend
     
     private String timestamp;

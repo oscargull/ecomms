@@ -1,7 +1,7 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.product.model.ProductEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,47 +10,47 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "compra_items")
+@Table(name = "purchase_items")
 @Getter @Setter
 @NoArgsConstructor
-public class CompraItemEntity {
+public class PurchaseItemEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "compra_item_id")
-    private Long compraItemId;
+    @Column(name = "purchase_item_id")
+    private Long purchaseItemId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "compra_id", nullable = false)
-    private CompraEntity compra;
+    @JoinColumn(name = "purchase_id", nullable = false)
+    private PurchaseEntity purchase;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "producto_id", nullable = false)
-    private ProductoEntity producto;
+    @JoinColumn(name = "product_id", nullable = false)
+    private ProductEntity product;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "negocio_id", nullable = false)
-    private NegocioEntity negocio;
+    @JoinColumn(name = "business_id", nullable = false)
+    private BusinessEntity business;
 
-    @Column(name = "cantidad", nullable = false)
-    private Integer cantidad = 1;
+    @Column(name = "quantity", nullable = false)
+    private Integer quantity = 1;
 
-    @Column(name = "precio_unitario", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precioUnitario;
+    @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal unitPrice;
 
-    @Column(name = "precio_subtotal", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precioSubtotal;
+    @Column(name = "subtotal", nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
 
-    @Column(name = "aprobado")
-    private Boolean aprobado = Boolean.FALSE;
+    @Column(name = "approved")
+    private Boolean approved = Boolean.FALSE;
 
-    public CompraItemEntity(CompraEntity compra, ProductoEntity producto, NegocioEntity negocio, Integer cantidad, BigDecimal precioUnitario) {
-        this.compra = compra;
-        this.producto = producto;
-        this.negocio = negocio;
-        this.cantidad = cantidad;
-        this.precioUnitario = precioUnitario;
-        this.precioSubtotal = precioUnitario.multiply(BigDecimal.valueOf(cantidad));
-        this.aprobado = Boolean.FALSE;
+    public PurchaseItemEntity(PurchaseEntity purchase, ProductEntity product, BusinessEntity business, Integer quantity, BigDecimal unitPrice) {
+        this.purchase = purchase;
+        this.product = product;
+        this.business = business;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+        this.subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
+        this.approved = Boolean.FALSE;
     }
 }
 

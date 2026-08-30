@@ -1,6 +1,6 @@
-package com.amazin.app.cliente.model;
+package com.amazin.app.customer.model;
 
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.product.model.ProductEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -17,28 +17,28 @@ import org.hibernate.annotations.CreationTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "cliente_favoritos")
+@Table(name = "customer_favorites")
 @Getter
 @Setter
 @NoArgsConstructor
-public class ClienteFavoritoEntity {
+public class CustomerFavoriteEntity {
 
     @EmbeddedId
-    private ClienteFavoritoId id;
+    private CustomerFavoriteId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("clienteId")
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private ClienteEntity cliente;
+    @MapsId("customerId")
+    @JoinColumn(name = "customer_id", nullable = false)
+    private CustomerEntity customer;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @MapsId("productoId")
-    @JoinColumn(name = "producto_id", nullable = false)
-    private ProductoEntity producto;
+    @MapsId("productId")
+    @JoinColumn(name = "product_id", nullable = false)
+    private ProductEntity product;
 
     @CreationTimestamp
-    @Column(name = "fecha_agregado", updatable = false)
-    private LocalDateTime fechaAgregado;
+    @Column(name = "added_date", updatable = false)
+    private LocalDateTime addedDate;
 }
 
 

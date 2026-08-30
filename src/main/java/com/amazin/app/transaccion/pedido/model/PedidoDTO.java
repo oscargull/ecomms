@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -12,40 +12,40 @@ import java.time.LocalDate;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class PedidoDTO {
-    @JsonProperty("pedido_id")
-    private Long pedidoId;
+public class OrderDTO {
+    @JsonProperty("order_id")
+    private Long orderId;
 
-    @JsonProperty("negocio_id")
-    private Long negocioId;
+    @JsonProperty("business_id")
+    private Long businessId;
 
-    @JsonProperty("proveedor_id")
-    private Long proveedorId;
+    @JsonProperty("supplier_id")
+    private Long supplierId;
 
-    private PedidoEntity.EstadoPedido estado;
+    private OrderEntity.OrderStatus status;
 
-    @JsonProperty("fecha_pedido")
-    private LocalDate fechaPedido;
+    @JsonProperty("order_date")
+    private LocalDate orderDate;
 
-    @JsonProperty("fecha_entrega_esperada")
-    private LocalDate fechaEntregaEsperada;
+    @JsonProperty("expected_delivery_date")
+    private LocalDate expectedDeliveryDate;
 
-    @JsonProperty("fecha_entrega_real")
-    private LocalDate fechaEntregaReal;
+    @JsonProperty("actual_delivery_date")
+    private LocalDate actualDeliveryDate;
 
-    private String descripcion;
+    private String description;
 
-    @JsonProperty("precio_total")
-    private BigDecimal precioTotal;
+    @JsonProperty("total_price")
+    private BigDecimal totalPrice;
 
-    // campos de simulación de entrega
-    @JsonProperty("tiempo_entrega_estimado")
-    private Integer tiempoEntregaEstimado;
+    // campos de simulación de delivery
+    @JsonProperty("estimated_delivery_time")
+    private Integer estimatedDeliveryTime;
 
-    @JsonProperty("tiempo_entrega_real")
-    private Integer tiempoEntregaReal;
+    @JsonProperty("actual_delivery_time")
+    private Integer actualDeliveryTime;
 
-    @JsonProperty("estado_entrega")
-    private PedidoEntity.EstadoEntrega estadoEntrega;
+    @JsonProperty("delivery_status")
+    private OrderEntity.DeliveryStatus deliveryStatus;
 }
 

@@ -1,43 +1,43 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class CompraMapper {
+public class PurchaseMapper {
 
-    public CompraDTO toDTO(CompraEntity entity) {
+    public PurchaseDTO toDTO(PurchaseEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        CompraDTO dto = new CompraDTO();
-        dto.setCompraId(entity.getCompraId());
-        dto.setClienteId(entity.getCliente() != null ? entity.getCliente().getClienteId() : null);
-        dto.setEstado(entity.getEstado());
-        dto.setFechaCompra(entity.getFechaCompra());
-        dto.setFechaEntregaEsperada(entity.getFechaEntregaEsperada());
-        dto.setFechaEntregaReal(entity.getFechaEntregaReal());
-        dto.setPrecioTotal(entity.getPrecioTotal());
-        dto.setDescripcion(entity.getDescripcion());
-        dto.setDireccionEntrega(entity.getDireccionEntrega());
+        PurchaseDTO dto = new PurchaseDTO();
+        dto.setPurchaseId(entity.getPurchaseId());
+        dto.setCustomerId(entity.getCustomer() != null ? entity.getCustomer().getCustomerId() : null);
+        dto.setStatus(entity.getStatus());
+        dto.setPurchaseDate(entity.getPurchaseDate());
+        dto.setExpectedDeliveryDate(entity.getExpectedDeliveryDate());
+        dto.setActualDeliveryDate(entity.getActualDeliveryDate());
+        dto.setTotalPrice(entity.getTotalPrice());
+        dto.setDescription(entity.getDescription());
+        dto.setDeliveryAddress(entity.getDeliveryAddress());
 
         return dto;
     }
 
-    public CompraEntity toEntity(CompraDTO dto) {
+    public PurchaseEntity toEntity(PurchaseDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        CompraEntity entity = new CompraEntity();
-        entity.setCompraId(dto.getCompraId());
-        entity.setEstado(dto.getEstado());
-        entity.setFechaCompra(dto.getFechaCompra());
-        entity.setFechaEntregaEsperada(dto.getFechaEntregaEsperada());
-        entity.setFechaEntregaReal(dto.getFechaEntregaReal());
-        entity.setPrecioTotal(dto.getPrecioTotal());
-        entity.setDescripcion(dto.getDescripcion());
-        entity.setDireccionEntrega(dto.getDireccionEntrega());
+        PurchaseEntity entity = new PurchaseEntity();
+        entity.setPurchaseId(dto.getPurchaseId());
+        entity.setStatus(dto.getStatus());
+        entity.setPurchaseDate(dto.getPurchaseDate());
+        entity.setExpectedDeliveryDate(dto.getExpectedDeliveryDate());
+        entity.setActualDeliveryDate(dto.getActualDeliveryDate());
+        entity.setTotalPrice(dto.getTotalPrice());
+        entity.setDescription(dto.getDescription());
+        entity.setDeliveryAddress(dto.getDeliveryAddress());
 
         return entity;
     }

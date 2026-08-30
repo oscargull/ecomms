@@ -12,8 +12,7 @@ const resolveProductId = (product) => {
   }
   return (
     product.id ??
-    product.productoId ??
-    product.codigo ??
+    product.product_id ??
     product.code ??
     product.barcode ??
     null
@@ -76,7 +75,7 @@ export function ClienteProvider({ children }) {
 
   // obtiene cliente del usuario desde endpoint /my-cliente
   const loadMyCliente = useCallback(async () => {
-    if (!auth.isAuthenticated || auth.userRole !== 'CLIENTE') {
+    if (!auth.isAuthenticated || auth.userRole !== 'CUSTOMER') {
       setMyCliente(null);
       setLoading(false);
       return;
@@ -86,7 +85,7 @@ export function ClienteProvider({ children }) {
       setLoading(true);
       const response = await clienteService.getMyCliente();
       const cliente = response?.data || response;
-      if (cliente && (cliente.cliente_id || cliente.clienteId)) {
+      if (cliente && (cliente.customer_id || cliente.customerId)) {
         setMyCliente(cliente);
       } else {
         setMyCliente(null);
@@ -106,7 +105,7 @@ export function ClienteProvider({ children }) {
 
   // carga cliente cuando el usuario está autenticado como CLIENTE
   useEffect(() => {
-    if (auth.isAuthenticated && auth.userRole === 'CLIENTE' && !auth.loading) {
+    if (auth.isAuthenticated && auth.userRole === 'CUSTOMER' && !auth.loading) {
       loadMyCliente();
     } else if (!auth.isAuthenticated) {
       // limpia cliente cuando el usuario cierra sesión
@@ -215,7 +214,7 @@ export function ClienteProvider({ children }) {
     loading,
     loadMyCliente,
     hasCliente: !!myCliente,
-    clienteId: myCliente?.cliente_id ?? myCliente?.clienteId ?? null,
+    clienteId: myCliente?.customer_id ?? myCliente?.customerId ?? null,
     
     // carrito
     carritoItems,

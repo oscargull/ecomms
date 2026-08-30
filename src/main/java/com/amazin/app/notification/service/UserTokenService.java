@@ -13,8 +13,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Servicio para gestionar tokens FCM de usuarios
- * Funciona tanto para clientes como para tiendas (vendedores)
+ * Service para gestionar tokens FCM de users
+ * Funciona tanto para customers como para stores (selleres)
  */
 @Service
 @RequiredArgsConstructor
@@ -23,39 +23,39 @@ public class UserTokenService {
 
     private final UserTokenRepository userTokenRepository;
 
-    // registra o actualiza un token FCM para un usuario
+    // registra o actualiza un token FCM para un user
     // si el token ya existe, se actualiza con la nueva información
     @Transactional
-    public UserToken registrarToken(Integer userId, String fcmToken) {
-        log.info("Registrando token para usuario: {}", userId);
+    public UserToken registerToken(Integer userId, String fcmToken) {
+        log.info("Registrando token para user: {}", userId);
 
-        // buscar si el token ya existe
+        // search si el token ya existe
         Optional<UserToken> existing = userTokenRepository.findByFcmToken(fcmToken);
 
         if (existing.isPresent()) {
-            // actualizar token existente
+            // update token existing
             UserToken token = existing.get();
             token.setUserId(userId);
             token.setLastUsedAt(LocalDateTime.now());
             token.setIsActive(true);
 
             UserToken saved = userTokenRepository.save(token);
-            log.info("Token actualizado: id={}", saved.getId());
+            log.info("Token updated: id={}", saved.getId());
             return saved;
         } else {
-            // crear nuevo token
+            // create new token
             UserToken token = new UserToken();
             token.setUserId(userId);
             token.setFcmToken(fcmToken);
 
             UserToken saved = userTokenRepository.save(token);
-            log.info("Token creado para usuario: {}", userId);
+            log.info("Token created para user: {}", userId);
             return saved;
         }
     }
 
-    // obtiene el token activo de un usuario (solo uno por usuario)
-    public String obtenerTokenActivoUsuario(Integer userId) {
+    // gets el token active de un user (solo uno por user)
+    public String getTokenActiveUser(Integer userId) {
         return userTokenRepository.findActiveUserTokens(userId)
                 .stream()
                 .findFirst()
@@ -63,8 +63,8 @@ public class UserTokenService {
                 .orElse(null);
     }
 
-    // obtiene todos los tokens activos de un usuario (método legacy, mantener para compatibilidad)
-    public List<String> obtenerTokensActivosUsuario(Integer userId) {
+    // gets all los tokens actives de un user (método legacy, mantener para compatibilidad)
+    public List<String> getTokensActivesUser(Integer userId) {
         return userTokenRepository.findActiveUserTokens(userId)
                 .stream()
                 .map(UserToken::getFcmToken)
@@ -75,7 +75,7 @@ public class UserTokenService {
      * Desactiva un token específico
      */
     @Transactional
-    public void desactivarToken(String fcmToken) {
+    public void deactivateToken(String fcmToken) {
         log.info("Desactivando token: {}", fcmToken);
 
         userTokenRepository.findByFcmToken(fcmToken).ifPresent(token -> {
@@ -85,11 +85,11 @@ public class UserTokenService {
     }
 
     /**
-     * Desactiva todos los tokens de un usuario (logout)
+     * Desactiva all los tokens de un user (logout)
      */
     @Transactional
-    public void desactivarTodosLosTokensUsuario(Integer userId) {
-        log.info("Desactivando todos los tokens del usuario: {}", userId);
+    public void deactivateTodosLosTokensUser(Integer userId) {
+        log.info("Desactivando all los tokens del user: {}", userId);
 
         List<UserToken> tokens = userTokenRepository.findByUserIdAndIsActive(userId, true);
         tokens.forEach(token -> token.setIsActive(false));
@@ -100,7 +100,7 @@ public class UserTokenService {
      * Actualiza el timestamp de último uso de un token
      */
     @Transactional
-    public void actualizarUltimoUso(String fcmToken) {
+    public void updateUltimoUso(String fcmToken) {
         userTokenRepository.findByFcmToken(fcmToken).ifPresent(token -> {
             token.setLastUsedAt(LocalDateTime.now());
             userTokenRepository.save(token);
@@ -108,16 +108,16 @@ public class UserTokenService {
     }
 
     /**
-     * Obtiene el número total de tokens activos de un usuario
+     * Obtiene el número total de tokens actives de un user
      */
-    public int obtenerCantidadTokensActivos(Integer userId) {
+    public int getQuantityTokensActives(Integer userId) {
         return userTokenRepository.findActiveUserTokens(userId).size();
     }
 
     /**
-     * Verifica si un usuario tiene tokens activos
+     * Verifica si un user tiene tokens actives
      */
-    public boolean tieneTokensActivos(Integer userId) {
+    public boolean hasActiveTokens(Integer userId) {
         return !userTokenRepository.findActiveUserTokens(userId).isEmpty();
     }
 }

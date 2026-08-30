@@ -2,12 +2,12 @@ import { apiClient } from './baseApi';
 
 export const deliveryService = {
   // Endpoints existentes
-  startDelivery: (pedidoId) => apiClient.post(`/pedidos/delivery/${pedidoId}/start`),
-  getDeliveryStatus: (pedidoId) => apiClient.get(`/pedidos/delivery/${pedidoId}/status`),
-  planCompraRoute: (compraId) => apiClient.post(`/delivery/compras/${compraId}/plan`),
-  getCompraRoute: (compraId) => apiClient.get(`/delivery/compras/${compraId}/route`),
-  simulateCompraRoute: (compraId) => apiClient.post(`/delivery/compras/${compraId}/simulate`),
-  getActiveDeliveries: () => apiClient.get('/delivery/active'),
+  startDelivery: (pedidoId) => apiClient.post(`/orders/delivery/${pedidoId}/start`),
+  getDeliveryStatus: (pedidoId) => apiClient.get(`/orders/delivery/${pedidoId}/status`),
+  planCompraRoute: (compraId) => apiClient.post(`/delivery/purchases/${compraId}/plan`),
+  getCompraRoute: (compraId) => apiClient.get(`/delivery/purchases/${compraId}/route`),
+  simulateCompraRoute: (compraId) => apiClient.post(`/delivery/purchases/${compraId}/simulate`),
+  getActiveDeliveries: () => apiClient.get('/delivery/redis/active'),
 
   // Endpoints Redis simplificados
   getActiveDeliveriesRedis: () => apiClient.get('/delivery/redis/active'),
@@ -15,7 +15,7 @@ export const deliveryService = {
   startDeliveryFromCompra: (compraId, driverId, deliveryId) => {
     const params = new URLSearchParams();
     if (deliveryId) params.append('deliveryId', deliveryId);
-    return apiClient.post(`/delivery/redis/start-from-compra/${compraId}?${params.toString()}`);
+    return apiClient.post(`/delivery/redis/start-from-purchase/${compraId}?${params.toString()}`);
   },
   updateDeliveryStatus: (deliveryId, status) => 
     apiClient.put(`/delivery/redis/${deliveryId}/status?status=${status}`),
@@ -25,6 +25,5 @@ export const deliveryService = {
   
   // Endpoint para obtener rutas rankeadas por eficiencia
   getRankedRoutes: (compraId, topK = 3) => 
-    apiClient.get(`/delivery/compras/${compraId}/ranked-routes?topK=${topK}`),
+    apiClient.get(`/delivery/purchases/${compraId}/ranked-routes?topK=${topK}`),
 };
-

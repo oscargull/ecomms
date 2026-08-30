@@ -21,7 +21,7 @@ export default function TiendaDetalle() {
     if (authLoading) {
       return; // Don't redirect while auth is still loading
     }
-    if (!isAuthenticated || userRole !== 'CLIENTE') {
+    if (!isAuthenticated || userRole !== 'CUSTOMER') {
       navigate('/');
       return;
     }
@@ -46,16 +46,15 @@ export default function TiendaDetalle() {
     loadNegocio();
   }, [negocioId]);
 
-  if (!isAuthenticated || userRole !== 'CLIENTE') {
+  if (!isAuthenticated || userRole !== 'CUSTOMER') {
     return null;
   }
 
-  const headerNombre = negocio?.nombre || 'Tienda';
+  const headerNombre = negocio?.name || 'Tienda';
   const headerDireccion =
-    negocio?.direccion ||
-    negocio?.localizacion?.direccionCompleta ||
-    negocio?.localizacion?.direccion ||
-    negocio?.ciudad ||
+    negocio?.address ||
+    negocio?.location?.fullAddress ||
+    negocio?.city ||
     'Sin dirección';
 
   return (
@@ -116,9 +115,9 @@ export default function TiendaDetalle() {
                   <div className="card-body">
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="d-flex align-items-center">
-                        {negocio.imagen_url || negocio.imagenUrl ? (
+                        {negocio.image_url ? (
                           <img
-                            src={negocio.imagen_url || negocio.imagenUrl}
+                            src={negocio.image_url}
                             alt={headerNombre}
                             className="rounded me-3"
                             style={{ width: '60px', height: '60px', objectFit: 'cover' }}
@@ -134,10 +133,10 @@ export default function TiendaDetalle() {
                         <div>
                           <h4 className="mb-0 fw-bold">{headerNombre}</h4>
                           <small className="text-muted">{headerDireccion}</small>
-                          {negocio.horario && (
+                          {negocio.openingHours && (
                             <div className="mt-1 text-muted small">
                               <i className="bi bi-clock me-1"></i>
-                              {negocio.horario}
+                              {negocio.openingHours}
                             </div>
                           )}
                         </div>
@@ -156,9 +155,9 @@ export default function TiendaDetalle() {
                             ) : null}
                           </div>
                         )}
-                        {negocio.precio_nivel && (
+                        {negocio.price_level && (
                           <small className="text-muted">
-                            Nivel de precio: {negocio.precio_nivel}
+                            Nivel de precio: {negocio.price_level}
                           </small>
                         )}
                       </div>

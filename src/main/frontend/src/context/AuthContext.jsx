@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
           // Find CLIENTE, VENDEDOR, or ADMIN role
           const role = userData.roles.find(r => {
             const roleName = r.name || r;
-            return roleName === 'CLIENTE' || roleName === 'VENDEDOR' || roleName === 'ADMIN';
+            return roleName === 'CUSTOMER' || roleName === 'SELLER' || roleName === 'ADMIN';
           });
           if (role) {
             const roleName = role.name || role;
@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
       if (userData.roles && userData.roles.length > 0) {
         const role = userData.roles.find(r => {
           const roleName = r.name || r;
-          return roleName === 'CLIENTE' || roleName === 'VENDEDOR' || roleName === 'ADMIN';
+          return roleName === 'CUSTOMER' || roleName === 'SELLER' || roleName === 'ADMIN';
         });
         if (role) {
           const roleName = role.name || role;

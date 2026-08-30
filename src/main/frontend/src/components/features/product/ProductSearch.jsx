@@ -32,10 +32,10 @@ const ProductSearch = ({ onProductSelect, selectedProducts = [] }) => {
       // busca en API de OpenFoodFacts vía backend
       const allProducts = await productService.fetchAllProducts(query);
       const filtered = allProducts.filter(product => {
-        const title = (product.product_name || product.titulo || product.title || '').toLowerCase();
-        const description = (product.ingredients_text || product.descripcion || product.description || '').toLowerCase();
-        const category = (product.categoria || product.category || '').toLowerCase();
-        const brand = (product.brands || product.marca || '').toLowerCase();
+        const title = (product.title || product.product_name || '').toLowerCase();
+        const description = (product.description || product.ingredients_text || '').toLowerCase();
+        const category = (product.category || '').toLowerCase();
+        const brand = (product.brand || product.brands || '').toLowerCase();
         const searchLower = query.toLowerCase();
         return title.includes(searchLower) || 
                description.includes(searchLower) || 
@@ -52,9 +52,9 @@ const ProductSearch = ({ onProductSelect, selectedProducts = [] }) => {
   };
 
   const isProductSelected = (product) => {
-    const productId = product.code || product.codigo || product.id || product.productoId;
+    const productId = product.code || product.product_id || product.id;
     return selectedProducts.some(p => {
-      const pId = p.code || p.codigo || p.id || p.productoId;
+      const pId = p.code || p.product_id || p.id;
       return pId === productId;
     });
   };
@@ -64,20 +64,20 @@ const ProductSearch = ({ onProductSelect, selectedProducts = [] }) => {
   };
 
   const mapToDTO = (p) => ({
-    codigo: p.code || p.codigo || `OFF-${Date.now()}`,
-    titulo: p.product_name || p.titulo || p.title,
-    precio: p.precio || p.price || 0,
-    descripcion: p.ingredients_text || p.descripcion || p.description,
-    categoria: p.categoria || p.category || (p.categories ? (Array.isArray(p.categories) ? p.categories[0] : p.categories.split(',')[0]) : null),
-    urlImagen: p.image_url || p.image_small_url || p.urlImagen || p.url_imagen || p.image,
-    marca: p.brands || p.marca,
+    code: p.code || `OFF-${Date.now()}`,
+    title: p.title || p.product_name || '',
+    price: p.price || 0,
+    description: p.description || p.ingredients_text || '',
+    category: p.category || '',
+    imageUrl: p.imageUrl || p.image_url || p.image_small_url || p.image || '',
+    brand: p.brand || p.brands || '',
     //cantidad: p.quantity || p.cantidad,
     //nutriScore: p.nutriscore_grade || p.nutriScore,
     //ecoscore: p.ecoscore_grade || p.ecoscore
   });
 
   const saveProduct = async (product) => {
-    const productId = product.code || product.codigo || product.id;
+    const productId = product.code || product.product_id || product.id;
     if (!productId || savingCodes.has(productId) || savedCodes.has(productId)) return;
     const nextSaving = new Set(savingCodes);
     nextSaving.add(productId);
@@ -123,12 +123,12 @@ const ProductSearch = ({ onProductSelect, selectedProducts = [] }) => {
           <div className="results">
             {products.map((product) => {
               const selected = isProductSelected(product);
-              const productId = product.code || product.codigo || product.id;
-              const productTitle = product.product_name || product.titulo || product.title;
-              const productImage = product.image_url || product.image_small_url || product.urlImagen || product.image;
-              const productPrice = product.precio || product.price;
-              const productCategory = product.categoria || product.category;
-              const productBrand = product.brands || product.marca;
+              const productId = product.code || product.product_id || product.id;
+              const productTitle = product.title || product.product_name || '';
+              const productImage = product.imageUrl || product.image_url || product.image_small_url || product.image;
+              const productPrice = product.price || 0;
+              const productCategory = product.category || '';
+              const productBrand = product.brand || product.brands || '';
               return (
                 <div
                   key={productId}

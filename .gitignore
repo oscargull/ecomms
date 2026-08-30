@@ -42,6 +42,15 @@ src/main/react/.cache
 .cache/
 .vite/
 
+# Angular build output (SSR + client bundles generated into Spring static resources)
+src/main/resources/static/browser/
+src/main/resources/static/server/
+src/main/resources/static/3rdpartylicenses.txt
+src/main/resources/static/prerendered-routes.json
+
+# Angular build cache
+**/.angular/
+
 src/main/react/*.local
 
 # IntelliJ IDEA 

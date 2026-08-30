@@ -1,4 +1,4 @@
-package com.amazin.app.producto.model;
+package com.amazin.app.product.model;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,23 +8,23 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * Resultado de búsqueda semántica de productos.
- * Contiene el producto y su similitud con la consulta.
+ * Result de search semántica de products.
+ * Contiene el product y su similarity con la query.
  */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProductoResultado {
-    private Long productoId;
-    private String titulo;
-    private String descripcion;
-    private String categoria;
-    private BigDecimal precio;
-    private String urlImagen;
-    private String marca;
-    private String codigo;
-    private Double similitud; // umbral de similitud (0.0 - 1.0)
+public class ProductResult {
+    private Long productId;
+    private String title;
+    private String description;
+    private String category;
+    private BigDecimal price;
+    private String imageUrl;
+    private String brand;
+    private String code;
+    private Double similarity; // threshold de similarity (0.0 - 1.0)
 }
 
 

@@ -1,65 +1,65 @@
-package com.amazin.app.localizacion.service;
+package com.amazin.app.location.service;
 
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
-import com.amazin.app.localizacion.dto.LocalizacionMapper;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.localizacion.repository.LocalizacionRepository;
+import com.amazin.app.location.dto.LocationDTO;
+import com.amazin.app.location.dto.LocationMapper;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.location.repository.LocationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class LocalizacionService {
+public class LocationService {
 
-    private final LocalizacionRepository localizacionRepository;
-    private final LocalizacionMapper localizacionMapper;
+    private final LocationRepository locationRepository;
+    private final LocationMapper locationMapper;
 
-    public LocalizacionService(LocalizacionRepository localizacionRepository,
-                               LocalizacionMapper localizacionMapper) {
-        this.localizacionRepository = localizacionRepository;
-        this.localizacionMapper = localizacionMapper;
+    public LocationService(LocationRepository locationRepository,
+                               LocationMapper locationMapper) {
+        this.locationRepository = locationRepository;
+        this.locationMapper = locationMapper;
     }
 
-    public LocalizacionEntity crearLocalizacion(LocalizacionDTO dto) {
-        LocalizacionEntity entity = localizacionMapper.toEntity(dto);
-        return localizacionRepository.save(entity);
+    public LocationEntity createLocation(LocationDTO dto) {
+        LocationEntity entity = locationMapper.toEntity(dto);
+        return locationRepository.save(entity);
     }
 
-    public LocalizacionEntity actualizarLocalizacion(LocalizacionEntity existente, LocalizacionDTO dto) {
-        if (existente == null) {
-            existente = new LocalizacionEntity();
+    public LocationEntity updateLocation(LocationEntity existing, LocationDTO dto) {
+        if (existing == null) {
+            existing = new LocationEntity();
         }
-        localizacionMapper.copy(dto, existente);
-        return localizacionRepository.save(existente);
+        locationMapper.copy(dto, existing);
+        return locationRepository.save(existing);
     }
 
-    public LocalizacionEntity asignarDesdeDTO(LocalizacionDTO dto, LocalizacionEntity existente) {
+    public LocationEntity assignFromDTO(LocationDTO dto, LocationEntity existing) {
         if (dto == null) {
-            return existente;
+            return existing;
         }
-        if (existente == null) {
-            existente = new LocalizacionEntity();
+        if (existing == null) {
+            existing = new LocationEntity();
         }
-        localizacionMapper.copy(dto, existente);
-        return existente;
+        locationMapper.copy(dto, existing);
+        return existing;
     }
 
-    public LocalizacionEntity merge(LocalizacionEntity destino, LocalizacionEntity origen) {
+    public LocationEntity merge(LocationEntity destino, LocationEntity origen) {
         if (origen == null) {
             return destino;
         }
         if (destino == null) {
-            destino = new LocalizacionEntity();
+            destino = new LocationEntity();
         }
-        destino.setLatitud(origen.getLatitud());
-        destino.setLongitud(origen.getLongitud());
-        destino.setDireccionCompleta(origen.getDireccionCompleta());
-        destino.setCiudad(origen.getCiudad());
-        destino.setEstado(origen.getEstado());
-        destino.setCodigoPostal(origen.getCodigoPostal());
-        destino.setPais(origen.getPais());
-        destino.setBarrio(origen.getBarrio());
-        destino.setReferencia(origen.getReferencia());
+        destino.setLatitude(origen.getLatitude());
+        destino.setLongitude(origen.getLongitude());
+        destino.setFullAddress(origen.getFullAddress());
+        destino.setCity(origen.getCity());
+        destino.setStatus(origen.getStatus());
+        destino.setPostalCode(origen.getPostalCode());
+        destino.setCountry(origen.getCountry());
+        destino.setNeighborhood(origen.getNeighborhood());
+        destino.setReference(origen.getReference());
         return destino;
     }
 }

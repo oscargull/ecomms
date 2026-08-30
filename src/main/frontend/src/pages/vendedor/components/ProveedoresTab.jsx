@@ -21,7 +21,7 @@ export default function ProveedoresTab({ business, onNewOrder }) {
   const loadProveedores = async () => {
     try {
       setLoading(true);
-      const data = await proveedorService.getProveedoresByNegocio(business.negocio_id);
+      const data = await proveedorService.getProveedoresByNegocio(business.business_id);
       setProveedores(data || []);
     } catch (error) {
       console.error('Error loading proveedores:', error);
@@ -63,7 +63,7 @@ export default function ProveedoresTab({ business, onNewOrder }) {
         <div>
           {proveedores.map(proveedor => (
             <ProveedorCard
-              key={proveedor.proveedorId || proveedor.proveedor_id}
+              key={proveedor.supplier_id}
               proveedor={proveedor}
               onNewOrder={(prov) => {
                 onNewOrder?.(prov);

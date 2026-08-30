@@ -1,8 +1,8 @@
-package com.amazin.app.transaccion.pedido.controller;
+package com.amazin.app.transaction.order.controller;
 
-import com.amazin.app.transaccion.pedido.model.PedidoEntity;
-import com.amazin.app.transaccion.pedido.repository.PedidoRepository;
-import com.amazin.app.transaccion.pedido.service.PedidoService;
+import com.amazin.app.transaction.order.model.OrderEntity;
+import com.amazin.app.transaction.order.repository.OrderRepository;
+import com.amazin.app.transaction.order.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,74 +11,74 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
-@RestController("pedidoDeliveryController")
-@RequestMapping("/api/pedidos/delivery")
+@RestController("orderDeliveryController")
+@RequestMapping("/api/orders/delivery")
 @CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
-public class PedidoDeliveryController {
+public class OrderDeliveryController {
     
     @Autowired
-    private PedidoService pedidoService;
+    private OrderService orderService;
     
     @Autowired
-    private PedidoRepository pedidoRepository;
+    private OrderRepository orderRepository;
     
-    @PostMapping("/{pedidoId}/start")
-    public ResponseEntity<?> iniciarEntrega(@PathVariable Long pedidoId) {
+    @PostMapping("/{orderId}/start")
+    public ResponseEntity<?> startDelivery(@PathVariable Long orderId) {
         try {
-            PedidoEntity pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
+            OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
             
-            // verificar si la entrega ya está en progreso o completada
-            if (pedido.getEstadoEntrega() == PedidoEntity.EstadoEntrega.IN_PROGRESS) {
+            // verify si la delivery ya está en progreso o completada
+            if (order.getDeliveryStatus() == OrderEntity.DeliveryStatus.IN_PROGRESS) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of(
                         "success", false,
-                        "message", "Entrega ya en progreso"
+                        "message", "Delivery ya en progreso"
                     ));
             }
             
-            if (pedido.getEstadoEntrega() == PedidoEntity.EstadoEntrega.DELIVERED) {
+            if (order.getDeliveryStatus() == OrderEntity.DeliveryStatus.DELIVERED) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of(
                         "success", false,
-                        "message", "Entrega ya completada"
+                        "message", "Delivery ya completada"
                     ));
             }
             
-            // iniciar simulación de entrega asíncrona
-            pedidoService.simularEntrega(pedidoId);
+            // start simulación de delivery asíncrona
+            orderService.simulateDelivery(orderId);
             
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Simulación de entrega iniciada",
-                "pedidoId", pedidoId,
-                "estimatedTime", pedido.getTiempoEntregaEstimado() != null ? pedido.getTiempoEntregaEstimado() : 40
+                "message", "Simulación de delivery iniciada",
+                "orderId", orderId,
+                "estimatedTime", order.getEstimatedDeliveryTime() != null ? order.getEstimatedDeliveryTime() : 40
             ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(
                     "success", false,
-                    "error", "Error al iniciar entrega",
+                    "error", "Failed to start delivery",
                     "message", e.getMessage()
                 ));
         }
     }
     
-    @GetMapping("/{pedidoId}/status")
-    public ResponseEntity<?> obtenerEstadoEntrega(@PathVariable Long pedidoId) {
+    @GetMapping("/{orderId}/status")
+    public ResponseEntity<?> getDeliveryStatus(@PathVariable Long orderId) {
         try {
-            PedidoEntity pedido = pedidoRepository.findById(pedidoId)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
+            OrderEntity order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
             
             Map<String, Object> response = new HashMap<>();
             response.put("success", true);
-            response.put("pedidoId", pedidoId);
-            response.put("status", pedido.getEstadoEntrega() != null ? pedido.getEstadoEntrega().toString() : "PENDING");
-            response.put("estimatedTime", pedido.getTiempoEntregaEstimado());
-            response.put("actualTime", pedido.getTiempoEntregaReal());
+            response.put("orderId", orderId);
+            response.put("status", order.getDeliveryStatus() != null ? order.getDeliveryStatus().toString() : "PENDING");
+            response.put("estimatedTime", order.getEstimatedDeliveryTime());
+            response.put("actualTime", order.getActualDeliveryTime());
             
-            if (pedido.getProveedor() != null && pedido.getProveedor().getIndiceEfectividad() != null) {
-                response.put("efficiencyIndex", pedido.getProveedor().getIndiceEfectividad());
+            if (order.getSupplier() != null && order.getSupplier().getEffectivenessIndex() != null) {
+                response.put("efficiencyIndex", order.getSupplier().getEffectivenessIndex());
             }
             
             return ResponseEntity.ok(response);
@@ -86,7 +86,7 @@ public class PedidoDeliveryController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of(
                     "success", false,
-                    "error", "Pedido no encontrado",
+                    "error", "Order not found",
                     "message", e.getMessage()
                 ));
         }

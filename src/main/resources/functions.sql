@@ -1,20 +1,20 @@
--- Función RPC para búsqueda semántica de productos
+-- Función RPC para búsqueda semántica de products
 -- Acepta TEXT para evitar problemas con Hibernate y hace el cast internamente
-CREATE OR REPLACE FUNCTION buscar_productos(
+CREATE OR REPLACE FUNCTION search_products(
     query_embedding_text TEXT,
-    limite INT DEFAULT 5,
-    umbral_similitud FLOAT DEFAULT 0.7
+    limit INT DEFAULT 5,
+    threshold_similarity FLOAT DEFAULT 0.7
 )
 RETURNS TABLE (
-    producto_id BIGINT,
-    titulo VARCHAR,
-    descripcion TEXT,
-    categoria VARCHAR,
-    precio NUMERIC,
-    url_imagen VARCHAR,
-    marca VARCHAR,
-    codigo VARCHAR,
-    similitud FLOAT
+    product_id BIGINT,
+    title VARCHAR,
+    description TEXT,
+    category VARCHAR,
+    price NUMERIC,
+    image_url VARCHAR,
+    brand VARCHAR,
+    code VARCHAR,
+    similarity FLOAT
 ) AS $$
 DECLARE
     query_embedding vector(1536);
@@ -24,25 +24,25 @@ BEGIN
     
     RETURN QUERY
     SELECT
-        p.producto_id,
-        p.titulo,
-        p.descripcion,
-        p.categoria,
-        p.precio,
-        p.url_imagen,
-        p.marca,
-        p.codigo,
-        1 - (p.embedding <=> query_embedding) AS similitud
-    FROM productos p
-    WHERE p.activo = TRUE
+        p.product_id,
+        p.title,
+        p.description,
+        p.category,
+        p.price,
+        p.image_url,
+        p.brand,
+        p.code,
+        1 - (p.embedding <=> query_embedding) AS similarity
+    FROM products p
+    WHERE p.active = TRUE
       AND p.embedding IS NOT NULL
-      AND 1 - (p.embedding <=> query_embedding) > umbral_similitud
+      AND 1 - (p.embedding <=> query_embedding) > threshold_similarity
     ORDER BY p.embedding <=> query_embedding
-    LIMIT limite;
+    LIMIT limit;
 END;
 $$ LANGUAGE plpgsql;
 
 -- Índice para búsqueda semántica eficiente usando IVFFlat
-CREATE INDEX IF NOT EXISTS idx_productos_embedding
-ON productos 
+CREATE INDEX IF NOT EXISTS idx_products_embedding
+ON products 
 USING hnsw (embedding vector_cosine_ops);

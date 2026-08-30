@@ -1,4 +1,4 @@
-package com.amazin.app.cliente.model;
+package com.amazin.app.customer.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -14,13 +14,13 @@ import java.io.Serializable;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClienteFavoritoId implements Serializable {
+public class CustomerFavoriteId implements Serializable {
 
-    @Column(name = "cliente_id")
-    private Long clienteId;
+    @Column(name = "customer_id")
+    private Long customerId;
 
-    @Column(name = "producto_id")
-    private Long productoId;
+    @Column(name = "product_id")
+    private Long productId;
 }
 
 

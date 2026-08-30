@@ -1,8 +1,8 @@
-package com.amazin.app.usuario.controller;
+package com.amazin.app.user.controller;
 
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.model.UsuarioMapper;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.model.UserMapper;
+import com.amazin.app.user.repository.UserRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -14,18 +14,18 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-public class UsuarioController {
+public class UserController {
 
     private final UserRepository userRepository;
-    private final UsuarioMapper usuarioMapper;
+    private final UserMapper userMapper;
 
-    public UsuarioController(UserRepository userRepository, UsuarioMapper usuarioMapper) {
+    public UserController(UserRepository userRepository, UserMapper userMapper) {
         this.userRepository = userRepository;
-        this.usuarioMapper = usuarioMapper;
+        this.userMapper = userMapper;
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> obtenerMiUsuario() {
+    public ResponseEntity<?> getMyUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || auth.getName() == null) {
             return ResponseEntity.status(401).build();
@@ -33,8 +33,8 @@ public class UsuarioController {
 
         String username = auth.getName();
         return userRepository.findByUsername(username)
-                .<ResponseEntity<?>>map(u -> ResponseEntity.ok(usuarioMapper.toDTO(u)))
-                .orElse(ResponseEntity.status(404).body("Usuario no encontrado"));
+                .<ResponseEntity<?>>map(u -> ResponseEntity.ok(userMapper.toDTO(u)))
+                .orElse(ResponseEntity.status(404).body("User no found"));
     }
 
 }

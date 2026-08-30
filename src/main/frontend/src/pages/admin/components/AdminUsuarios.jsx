@@ -54,13 +54,13 @@ export default function AdminUsuarios() {
             if (data?.data && Array.isArray(data.data)) {
                 // Respuesta paginada del backend
                 const normalized = data.data.map((u) => ({
-                    id: u.usuarioId ?? u.id ?? u.usuario_id ?? u.usuarioID,
+                    id: u.user_id ?? u.id,
                     username: u.username,
-                    nombre: u.nombre,
+                    nombre: u.name,
                     email: u.email,
                     roles: u.roles || [],
-                    activo: u.activo ?? true,
-                    isPremium: u.isPremium ?? false
+                    activo: u.active ?? true,
+                    isPremium: u.is_premium ?? false
                 }));
                 setUsers(normalized);
                 setTotalPages(data.totalPages || 1);
@@ -68,13 +68,13 @@ export default function AdminUsuarios() {
             } else if (Array.isArray(data)) {
                 // Fallback: respuesta sin paginación (compatibilidad hacia atrás)
                 const normalized = data.map((u) => ({
-                    id: u.usuarioId ?? u.id ?? u.usuario_id ?? u.usuarioID,
+                    id: u.user_id ?? u.id,
                     username: u.username,
-                    nombre: u.nombre,
+                    nombre: u.name,
                     email: u.email,
                     roles: u.roles || [],
-                    activo: u.activo ?? true,
-                    isPremium: u.isPremium ?? false
+                    activo: u.active ?? true,
+                    isPremium: u.is_premium ?? false
                 }));
                 setUsers(normalized);
                 setTotalPages(1);
@@ -112,12 +112,12 @@ export default function AdminUsuarios() {
     const handleSaveUser = async (formData) => {
         const payload = {
             username: formData.username,
-            nombre: formData.nombre,
+            name: formData.nombre,
             email: formData.email,
             password: formData.password,
             roles: formData.roles || [],
-            activo: formData.activo,
-            isPremium: formData.isPremium
+            active: formData.activo,
+            is_premium: formData.isPremium
         };
 
         if (formData.id) {

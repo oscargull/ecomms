@@ -16,9 +16,9 @@ public class ChatController {
     private ChatService chatService;
 
     @PostMapping
-    public ResponseEntity<ChatResponse> manejarChat(@RequestBody ChatRequest request) {
-        // solo reenvía al servicio de chatbot - deja que él determine la intención
-        ChatResponse response = chatService.procesarMensaje(
+    public ResponseEntity<ChatResponse> handleChat(@RequestBody ChatRequest request) {
+        // solo reenvía al service de chatbot - deja que él determine la intención
+        ChatResponse response = chatService.processMessage(
             request.getMessage(),
             request.getUserRole() != null ? request.getUserRole() : "buyer",
             request.getContext()
@@ -27,8 +27,8 @@ public class ChatController {
     }
 
     @GetMapping
-    public ResponseEntity<?> obtenerMensajes() {
-        // retorna array vacío por ahora - se puede implementar historial de mensajes después
+    public ResponseEntity<?> getMessages() {
+        // retorna array vacío por ahora - se puede implementar historial de messages después
         return ResponseEntity.ok(new java.util.ArrayList<>());
     }
 }

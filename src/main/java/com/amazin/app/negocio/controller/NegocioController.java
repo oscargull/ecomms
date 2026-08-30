@@ -1,23 +1,23 @@
-package com.amazin.app.negocio.controller;
+package com.amazin.app.business.controller;
 
-import com.amazin.app.localizacion.service.GeoService;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.dto.NegocioDTO;
-import com.amazin.app.negocio.model.NegocioMapper;
-import com.amazin.app.negocio.dto.NegocioPendienteDTO;
-import com.amazin.app.negocio.service.AdminNegocioService;
-import com.amazin.app.negocio.service.NegocioInventarioService;
-import com.amazin.app.negocio.service.NegocioProveedoresService;
-import com.amazin.app.negocio.service.NegocioService;
-import com.amazin.app.negocio.service.NegocioClientesService;
-import com.amazin.app.negocio.service.NegocioEstadisticasService;
-import com.amazin.app.negocio.dto.NegocioClienteDTO;
-import com.amazin.app.negocio.dto.NegocioStatsDTO;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.model.ProductoMapper;
-import com.amazin.app.producto.model.ProductoDTO;
-import com.amazin.app.producto.service.ProductoService;
-import com.amazin.app.producto.service.OpenFoodFactsService;
+import com.amazin.app.location.service.GeoService;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.dto.BusinessDTO;
+import com.amazin.app.business.model.BusinessMapper;
+import com.amazin.app.business.dto.PendingBusinessDTO;
+import com.amazin.app.business.service.AdminBusinessService;
+import com.amazin.app.business.service.BusinessInventoryService;
+import com.amazin.app.business.service.BusinessSuppliersService;
+import com.amazin.app.business.service.BusinessService;
+import com.amazin.app.business.service.BusinessCustomersService;
+import com.amazin.app.business.service.BusinessStatisticsService;
+import com.amazin.app.business.dto.BusinessCustomerDTO;
+import com.amazin.app.business.dto.BusinessStatsDTO;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.model.ProductMapper;
+import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.service.ProductService;
+import com.amazin.app.product.service.OpenFoodFactsService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,102 +37,102 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/api/negocios")
+@RequestMapping("/api/businesses")
 @RequiredArgsConstructor
-public class NegocioController {
+public class BusinessController {
     
-    private final NegocioService negocioService;
-    private final NegocioMapper negocioMapper;
-    private final ProductoMapper productoMapper;
-    private final NegocioProveedoresService negocioProveedoresService;
-    private final NegocioInventarioService negocioInventarioService;
+    private final BusinessService businessService;
+    private final BusinessMapper businessMapper;
+    private final ProductMapper productMapper;
+    private final BusinessSuppliersService businessSuppliersService;
+    private final BusinessInventoryService businessInventoryService;
     private final GeoService geoService;
-    private final NegocioClientesService negocioClientesService;
-    private final NegocioEstadisticasService negocioEstadisticasService;
-    private final ProductoService productoService;
+    private final BusinessCustomersService businessCustomersService;
+    private final BusinessStatisticsService businessStatisticsService;
+    private final ProductService productService;
     private final OpenFoodFactsService openFoodFactsService;
-    private final AdminNegocioService adminNegocioService;
+    private final AdminBusinessService adminBusinessService;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<NegocioDTO> listarNegocios(){
-        return negocioService.listarNegocios().stream()
-                .map(negocioMapper::toDTO)
+    public List<BusinessDTO> listBusinesses(){
+        return businessService.listBusinesses().stream()
+                .map(businessMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
-    @GetMapping("/pendientes")
-    public ResponseEntity<List<NegocioPendienteDTO>> listarNegociosPendientes() {
-        return ResponseEntity.ok(adminNegocioService.listarPendientes());
+    @GetMapping("/pending")
+    public ResponseEntity<List<PendingBusinessDTO>> listBusinessesPending() {
+        return ResponseEntity.ok(adminBusinessService.listPending());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerNegocio(@PathVariable Long id) {
-        Optional<NegocioEntity> negocio = negocioService.obtenerPorId(id);
-        if (negocio.isPresent()) {
-            // convertir a DTO para evitar problemas de referencias circulares
-            NegocioDTO dto = negocioMapper.toDTO(negocio.get());
+    public ResponseEntity<?> getBusiness(@PathVariable Long id) {
+        Optional<BusinessEntity> business = businessService.getById(id);
+        if (business.isPresent()) {
+            // convertir a DTO para evitar problemas de references circulares
+            BusinessDTO dto = businessMapper.toDTO(business.get());
             return ResponseEntity.ok(dto);
         } else {
             return ResponseEntity.notFound().build();
         }
     }
 
-    @GetMapping(value = "/cercanos", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<NegocioDTO>> obtenerNegociosCercanos(@RequestParam Double latitud,
-                                                                @RequestParam Double longitud,
+    @GetMapping(value = "/nearby", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<BusinessDTO>> getBusinessesNearby(@RequestParam Double latitude,
+                                                                @RequestParam Double longitude,
                                                                 @RequestParam(defaultValue = "5") Double radioKm) {
-        return ResponseEntity.ok(geoService.encontrarNegociosCercanos(latitud, longitud, radioKm));
+        return ResponseEntity.ok(geoService.findBusinessesNearby(latitude, longitude, radioKm));
     }
 
-    @GetMapping(value = "/cercanos/cliente/{clienteId}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<NegocioDTO>> obtenerNegociosCercaDeCliente(@PathVariable Long clienteId,
+    @GetMapping(value = "/nearby/customer/{customerId}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<BusinessDTO>> getBusinessesNearCustomer(@PathVariable Long customerId,
                                                                       @RequestParam(defaultValue = "5") Double radioKm) {
-        log.info("GET /negocios/cercanos/cliente/{} - Buscando negocios cercanos para cliente {} con radio {} km", 
-                 clienteId, clienteId, radioKm);
+        log.info("GET /businesses/nearby/customer/{} - Buscando businesses nearbys para customer {} con radio {} km", 
+                 customerId, customerId, radioKm);
         try {
-            List<NegocioDTO> negocios = geoService.encontrarNegociosCercaDeCliente(clienteId, radioKm);
-            log.info("GET /negocios/cercanos/cliente/{} - Encontrados {} negocios cercanos", 
-                     clienteId, negocios != null ? negocios.size() : 0);
+            List<BusinessDTO> businesses = geoService.findBusinessesNearCustomer(customerId, radioKm);
+            log.info("GET /businesses/nearby/customer/{} - Founds {} businesses nearbys", 
+                     customerId, businesses != null ? businesses.size() : 0);
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(negocios);
+                    .body(businesses);
         } catch (Exception e) {
-            log.error("GET /negocios/cercanos/cliente/{} - Error al buscar negocios cercanos: {}", 
-                      clienteId, e.getMessage(), e);
+            log.error("GET /businesses/nearby/customer/{} - Failed to search businesses nearbys: {}", 
+                      customerId, e.getMessage(), e);
             throw e;
         }
     }
 
-    @GetMapping("/{id}/inventario")
-    public ResponseEntity<?> obtenerInventarioPorNegocio(@PathVariable Long id) {
-        List<ProductoEntity> inventario = negocioInventarioService.obtenerInventarioPorNegocio(id);
-        List<ProductoDTO> inventarioDTO = inventario.stream()
-                .map(productoMapper::toDTO)
+    @GetMapping("/{id}/inventory")
+    public ResponseEntity<?> getInventoryByBusiness(@PathVariable Long id) {
+        List<ProductEntity> inventory = businessInventoryService.getInventoryByBusiness(id);
+        List<ProductDTO> inventoryDTO = inventory.stream()
+                .map(productMapper::toDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(inventarioDTO);
+        return ResponseEntity.ok(inventoryDTO);
     }
 
     /**
-     * Devuelve un resumen de clientes que han comprado en este negocio
-     * (histórico), con número de pedidos, total gastado y flag VIP.
+     * Devuelve un summary de customers que han purchasedo en este business
+     * (histórico), con número de orders, total gastado y flag VIP.
      */
-    @GetMapping("/{id}/clientes")
-    public ResponseEntity<List<NegocioClienteDTO>> obtenerClientesPorNegocio(@PathVariable Long id) {
-        List<NegocioClienteDTO> clientes = negocioClientesService.obtenerClientesPorNegocio(id);
-        return ResponseEntity.ok(clientes);
+    @GetMapping("/{id}/customers")
+    public ResponseEntity<List<BusinessCustomerDTO>> getCustomersByBusiness(@PathVariable Long id) {
+        List<BusinessCustomerDTO> customers = businessCustomersService.getCustomersByBusiness(id);
+        return ResponseEntity.ok(customers);
     }
 
     /**
-     * Marca o desmarca un cliente como VIP para este negocio.
+     * Brand o desbrand un customer como VIP para este business.
      */
-    @PostMapping("/{negocioId}/clientes/{clienteId}/vip")
-    public ResponseEntity<?> setClienteVip(@PathVariable Long negocioId,
-                                           @PathVariable Long clienteId,
+    @PostMapping("/{businessId}/customers/{customerId}/vip")
+    public ResponseEntity<?> setCustomerVip(@PathVariable Long businessId,
+                                           @PathVariable Long customerId,
                                            @RequestBody Map<String, Object> payload) {
         try {
             Object vipValue = payload.get("vip");
             boolean vip = vipValue != null && Boolean.parseBoolean(vipValue.toString());
-            negocioClientesService.establecerVip(negocioId, clienteId, vip);
+            businessCustomersService.establecerVip(businessId, customerId, vip);
             return ResponseEntity.ok(Map.of(
                     "success", true,
                     "vip", vip
@@ -142,211 +142,211 @@ public class NegocioController {
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Error al actualizar el estado VIP del cliente"));
+                    .body(Map.of("error", "Failed to update el status VIP del customer"));
         }
     }
 
     /**
-     * Devuelve métricas básicas de ventas/pedidos/top productos del negocio.
+     * Devuelve métricas básicas de sales/orders/top products del business.
      */
-    @GetMapping("/{id}/estadisticas")
-    public ResponseEntity<NegocioStatsDTO> obtenerEstadisticasNegocio(@PathVariable Long id) {
-        NegocioStatsDTO stats = negocioEstadisticasService.obtenerEstadisticas(id);
+    @GetMapping("/{id}/statistics")
+    public ResponseEntity<BusinessStatsDTO> getBusinessStatistics(@PathVariable Long id) {
+        BusinessStatsDTO stats = businessStatisticsService.getStatistics(id);
         return ResponseEntity.ok(stats);
     }
 
-    @GetMapping("/{id}/inventario/en-venta")
-    public ResponseEntity<?> obtenerInventarioEnVentaPorNegocio(@PathVariable Long id) {
-        List<ProductoEntity> productos = negocioInventarioService.obtenerInventarioEnVentaPorNegocio(id);
-        List<ProductoDTO> productosDTO = productos.stream()
-                .map(productoMapper::toDTO)
+    @GetMapping("/{id}/inventory/on-sale")
+    public ResponseEntity<?> getInventoryOnSaleByBusiness(@PathVariable Long id) {
+        List<ProductEntity> products = businessInventoryService.getInventoryOnSaleByBusiness(id);
+        List<ProductDTO> productsDTO = products.stream()
+                .map(productMapper::toDTO)
                 .collect(Collectors.toList());
-        return ResponseEntity.ok(productosDTO);
+        return ResponseEntity.ok(productsDTO);
     }
 
-    @PostMapping("/{negocioId}/inventario/en-venta")
-    public ResponseEntity<?> setProductosEnVenta(@PathVariable Long negocioId, @RequestBody Map<String, Object> request) {
+    @PostMapping("/{businessId}/inventory/on-sale")
+    public ResponseEntity<?> setProductsOnSale(@PathVariable Long businessId, @RequestBody Map<String, Object> request) {
         try {
             @SuppressWarnings("unchecked")
-            List<Map<String, Object>> productos = (List<Map<String, Object>>) request.get("productos");
-            if (productos == null || productos.isEmpty()) {
+            List<Map<String, Object>> products = (List<Map<String, Object>>) request.get("products");
+            if (products == null || products.isEmpty()) {
                 return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Lista de productos requerida"));
+                    .body(Map.of("error", "Lista de products requerida"));
             }
 
-            for (Map<String, Object> productoData : productos) {
-                Long productoId = Long.parseLong(productoData.get("productoId").toString());
-                java.math.BigDecimal precioVenta = null;
-                if (productoData.get("precioVenta") != null) {
-                    precioVenta = new java.math.BigDecimal(productoData.get("precioVenta").toString());
+            for (Map<String, Object> productData : products) {
+                Long productId = Long.parseLong(productData.get("productId").toString());
+                java.math.BigDecimal salePrice = null;
+                if (productData.get("salePrice") != null) {
+                    salePrice = new java.math.BigDecimal(productData.get("salePrice").toString());
                 }
-                negocioInventarioService.setProductoEnVenta(negocioId, productoId, true, precioVenta);
+                businessInventoryService.setProductOnSale(businessId, productId, true, salePrice);
             }
 
-            return ResponseEntity.ok(Map.of("success", true, "message", "Productos añadidos a la venta exitosamente"));
+            return ResponseEntity.ok(Map.of("success", true, "message", "Products addeds to the sale successfully"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al actualizar productos en venta: " + e.getMessage()));
+                .body(Map.of("error", "Failed to update products en sale: " + e.getMessage()));
         }
     }
 
-    @DeleteMapping("/{negocioId}/inventario/en-venta/{productoId}")
-    public ResponseEntity<?> eliminarProductoDeVenta(@PathVariable Long negocioId, @PathVariable Long productoId) {
+    @DeleteMapping("/{businessId}/inventory/on-sale/{productId}")
+    public ResponseEntity<?> deleteProductFromSale(@PathVariable Long businessId, @PathVariable Long productId) {
         try {
-            negocioInventarioService.setProductoEnVenta(negocioId, productoId, false, null);
-            return ResponseEntity.ok(Map.of("success", true, "message", "Producto eliminado de la venta exitosamente"));
+            businessInventoryService.setProductOnSale(businessId, productId, false, null);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Product deleted de la sale successfully"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al eliminar producto de la venta: " + e.getMessage()));
+                .body(Map.of("error", "Failed to delete product de la sale: " + e.getMessage()));
         }
     }
 
-    @PostMapping("/{negocioId}/inventario/oferta/{productoId}")
-    public ResponseEntity<?> setProductoEnOferta(@PathVariable Long negocioId,
-                                                 @PathVariable Long productoId,
+    @PostMapping("/{businessId}/inventory/offer/{productId}")
+    public ResponseEntity<?> setProductOnOffer(@PathVariable Long businessId,
+                                                 @PathVariable Long productId,
                                                  @RequestBody Map<String, Object> request) {
         try {
-            boolean enOferta = request.get("enOferta") != null && Boolean.parseBoolean(request.get("enOferta").toString());
-            java.math.BigDecimal precioRebajado = null;
-            if (request.get("precioRebajado") != null) {
-                precioRebajado = new java.math.BigDecimal(request.get("precioRebajado").toString());
+            boolean onOffer = request.get("onOffer") != null && Boolean.parseBoolean(request.get("onOffer").toString());
+            java.math.BigDecimal discountedPrice = null;
+            if (request.get("discountedPrice") != null) {
+                discountedPrice = new java.math.BigDecimal(request.get("discountedPrice").toString());
             }
-            negocioInventarioService.setProductoEnOferta(negocioId, productoId, enOferta, precioRebajado);
-            return ResponseEntity.ok(Map.of("success", true, "message", "Estado de oferta actualizado correctamente"));
+            businessInventoryService.setProductOnOffer(businessId, productId, onOffer, discountedPrice);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Status de offer updated correctamente"));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al actualizar oferta: " + e.getMessage()));
+                .body(Map.of("error", "Failed to update offer: " + e.getMessage()));
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarNegocioAPI(@PathVariable Long id) {
-        negocioService.eliminarNegocio(id);
+    public ResponseEntity<Void> deleteBusinessAPI(@PathVariable Long id) {
+        businessService.deleteBusiness(id);
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/{negocioId}/proveedores/{proveedorId}")
-    public ResponseEntity<?> agregarProveedorANegocio(@PathVariable Long negocioId,
-                                                   @PathVariable Long proveedorId) {
+    @PostMapping("/{businessId}/suppliers/{supplierId}")
+    public ResponseEntity<?> addSupplierToBusiness(@PathVariable Long businessId,
+                                                   @PathVariable Long supplierId) {
         try {
-            negocioProveedoresService.agregarProveedorANegocio(negocioId, proveedorId);
-            return ResponseEntity.ok(Map.of("success", true, "message", "Proveedor añadido al negocio exitosamente"));
+            businessSuppliersService.addSupplierToBusiness(businessId, supplierId);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Supplier added al business successfully"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al añadir proveedor al negocio: " + e.getMessage()));
+                .body(Map.of("error", "Failed to add supplier al business: " + e.getMessage()));
         }
     }
 
     /**
-     * registra un POI de OpenStreetMap como negocio.
-     * si el usuario está autenticado, lo vincula a ese usuario. de lo contrario, crea un negocio pendiente sin usuario.
-     * el usuario se creará y vinculará cuando el admin apruebe el negocio.
+     * registra un POI de OpenStreetMap como business.
+     * si el user está authenticated, lo vincula a ese user. de lo contrario, crea un business pending sin user.
+     * el user se createá y vinculará cuando el admin apruebe el business.
      */
-    @PostMapping("/register-negocio")
-    public ResponseEntity<?> registrarPOI(@RequestBody Map<String, Object> poiData) {
+    @PostMapping("/register-business")
+    public ResponseEntity<?> registerPOI(@RequestBody Map<String, Object> poiData) {
         try {
-            String username = obtenerUsername();
+            String username = getUsername();
 
-            NegocioEntity negocio = negocioService.crearNegocioDesdePOI(username, poiData);
-            // convertir a DTO para evitar problemas de referencias circulares
-            NegocioDTO dto = negocioMapper.toDTO(negocio);
+            BusinessEntity business = businessService.createBusinessFromPOI(username, poiData);
+            // convertir a DTO para evitar problemas de references circulares
+            BusinessDTO dto = businessMapper.toDTO(business);
             return ResponseEntity.status(HttpStatus.CREATED).body(dto);
         } catch (DataIntegrityViolationException e) {
-            // maneja violaciones de restricciones de base de datos (ej., restricción única en nombre)
-            String errorMessage = "Ya existe un negocio con ese nombre";
-            if (e.getMessage() != null && e.getMessage().contains("nombre")) {
-                errorMessage = "Ya existe un negocio con ese nombre";
+            // maneja violaciones de restricciones de database (ej., restricción única en name)
+            String errorMessage = "Ya existe un business con ese name";
+            if (e.getMessage() != null && e.getMessage().contains("name")) {
+                errorMessage = "Ya existe un business con ese name";
             }
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", errorMessage));
         } catch (RuntimeException e) {
-            // maneja nombre duplicado o errores de validación
+            // maneja name duplicate o errores de validation
             if (e.getMessage() != null && 
-                (e.getMessage().contains("Ya existe un negocio") || 
-                 e.getMessage().contains("nombre del negocio es requerido"))) {
+                (e.getMessage().contains("Ya existe un business") || 
+                 e.getMessage().contains("name del business es requerido"))) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
             }
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al registrar POI: " + e.getMessage()));
+                .body(Map.of("error", "Failed to register POI: " + e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al registrar POI: " + e.getMessage()));
+                .body(Map.of("error", "Failed to register POI: " + e.getMessage()));
         }
     }
 
     /**
-     * selecciona/asocia un negocio con el usuario actual
+     * selecciona/asocia un business con el user actual
      */
     @PostMapping("/select")
-    public ResponseEntity<?> seleccionarNegocio(@RequestBody Map<String, Object> request) {
+    public ResponseEntity<?> selectBusiness(@RequestBody Map<String, Object> request) {
         try {
-            String username = obtenerUsername();
+            String username = getUsername();
             if (username == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Usuario no autenticado"));
+                    .body(Map.of("error", "User no authenticated"));
             }
 
-            Long negocioId = Long.parseLong(request.get("negocio_id").toString());
-            negocioService.asociarNegocioConUsuario(username, negocioId);
-            return ResponseEntity.ok(Map.of("success", true, "message", "Negocio seleccionado exitosamente"));
+            Long businessId = Long.parseLong(request.get("business_id").toString());
+            businessService.associateBusinessWithUser(username, businessId);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Business selected successfully"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al seleccionar negocio: " + e.getMessage()));
+                .body(Map.of("error", "Failed to select business: " + e.getMessage()));
         }
     }
 
     /**
-     * obtiene el negocio del usuario actual (si tiene uno asignado)
+     * gets el business del user actual (si tiene uno asignado)
      */
-    @GetMapping("/my-negocio")
-    public ResponseEntity<?> obtenerMiNegocio() {
+    @GetMapping("/my-business")
+    public ResponseEntity<?> getMyBusiness() {
         try {
-            String username = obtenerUsername();
+            String username = getUsername();
             if (username == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Usuario no autenticado"));
+                    .body(Map.of("error", "User no authenticated"));
             }
 
-            Optional<NegocioEntity> negocio = negocioService.obtenerNegocioPorUsuario(username);
-            if (negocio.isPresent()) {
-                // convertir a DTO para evitar problemas de referencias circulares
-                NegocioDTO dto = negocioMapper.toDTO(negocio.get());
+            Optional<BusinessEntity> business = businessService.getBusinessByUser(username);
+            if (business.isPresent()) {
+                // convertir a DTO para evitar problemas de references circulares
+                BusinessDTO dto = businessMapper.toDTO(business.get());
                 return ResponseEntity.ok(dto);
             } else {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "No se encontró un negocio asignado a este usuario"));
+                    .body(Map.of("error", "No se encontró un business asignado a este user"));
             }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al obtener negocio: " + e.getMessage()));
+                .body(Map.of("error", "Failed to get business: " + e.getMessage()));
         }
     }
 
     /**
-     * Agrega un producto al inventario del negocio del usuario autenticado usando un código de barras.
-     * Obtiene el producto desde OpenFoodFacts si no existe en la base de datos.
+     * Agrega un product al inventory del business del user authenticated usando un código de barras.
+     * Obtiene el product desde OpenFoodFacts si does not exist in the database.
      */
-    @PostMapping("/my-negocio/inventario/scan")
-    public ResponseEntity<?> agregarProductoPorCodigoBarras(@RequestBody Map<String, Object> request) {
+    @PostMapping("/my-business/inventory/scan")
+    public ResponseEntity<?> addProductByBarcode(@RequestBody Map<String, Object> request) {
         try {
-            String username = obtenerUsername();
+            String username = getUsername();
             if (username == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Usuario no autenticado"));
+                    .body(Map.of("error", "User no authenticated"));
             }
 
-            // obtener el negocio del usuario autenticado
-            Optional<NegocioEntity> negocioOpt = negocioService.obtenerNegocioPorUsuario(username);
-            if (negocioOpt.isEmpty()) {
+            // get el business del user authenticated
+            Optional<BusinessEntity> businessOpt = businessService.getBusinessByUser(username);
+            if (businessOpt.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "No se encontró un negocio asignado a este usuario"));
+                    .body(Map.of("error", "No se encontró un business asignado a este user"));
             }
 
-            NegocioEntity negocio = negocioOpt.get();
+            BusinessEntity business = businessOpt.get();
             String barcode = request.get("barcode") != null ? request.get("barcode").toString() : null;
             
             if (barcode == null || barcode.trim().isEmpty()) {
@@ -354,77 +354,77 @@ public class NegocioController {
                     .body(Map.of("error", "El código de barras es requerido"));
             }
 
-            // Obtener el producto: primero de la BD local, luego de OpenFoodFacts
-            ProductoDTO productoDTO;
+            // Get el product: primero de la BD local, luego de OpenFoodFacts
+            ProductDTO productDTO;
             try {
-                // Intentamos obtener el producto por código de barras de la BD local
-                Optional<ProductoEntity> productoLocal = productoService.obtenerProductoPorCodigo(barcode);
-                if (productoLocal.isPresent()) {
-                    productoDTO = productoMapper.toDTO(productoLocal.get());
+                // Intentamos get el product por código de barras de la BD local
+                Optional<ProductEntity> productLocal = productService.getProductByCode(barcode);
+                if (productLocal.isPresent()) {
+                    productDTO = productMapper.toDTO(productLocal.get());
                 } else {
-                    // Si no existe localmente, buscamos en OpenFoodFacts
-                    productoDTO = openFoodFactsService.obtenerDeOpenFoodFacts(barcode);
+                    // Si does not exist localmente, buscamos en OpenFoodFacts
+                    productDTO = openFoodFactsService.getFromOpenFoodFacts(barcode);
                 }
             } catch (Exception e) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "Producto no encontrado (ni local ni OpenFoodFacts): " + e.getMessage()));
+                    .body(Map.of("error", "Product not found (ni local ni OpenFoodFacts): " + e.getMessage()));
             }
 
             // Convertir DTO a Entity
-            ProductoEntity productoEntity = productoMapper.toEntity(productoDTO);
+            ProductEntity productEntity = productMapper.toEntity(productDTO);
             
-            // Agregar el producto al inventario del negocio
-            negocioInventarioService.agregarProductoANegocio(negocio.getNegocioId(), productoEntity);
+            // Add el product al inventory del business
+            businessInventoryService.addProductToBusiness(business.getBusinessId(), productEntity);
 
             return ResponseEntity.ok(Map.of(
                 "success", true,
-                "message", "Producto agregado al inventario exitosamente",
-                "producto", productoDTO
+                "message", "Product added al inventory successfully",
+                "product", productDTO
             ));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            log.error("Error al agregar producto por código de barras: {}", e.getMessage(), e);
+            log.error("Failed to add product por código de barras: {}", e.getMessage(), e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al agregar producto: " + e.getMessage()));
+                .body(Map.of("error", "Failed to add product: " + e.getMessage()));
         }
     }
 
     /**
-     * Actualiza datos básicos de configuración del negocio del usuario autenticado,
-     * como horario o parámetros de entrega (radio y suplemento fuera de radio).
+     * Actualiza datos básicos de configuración del business del user authenticated,
+     * como openingHours o parámetros de delivery (radio y suplemento fuera de radio).
      */
-    @PutMapping("/my-negocio/config")
-    public ResponseEntity<?> actualizarConfiguracionMiNegocio(@RequestBody Map<String, Object> payload) {
+    @PutMapping("/my-business/config")
+    public ResponseEntity<?> updateMyBusinessConfiguration(@RequestBody Map<String, Object> payload) {
         try {
-            String username = obtenerUsername();
+            String username = getUsername();
             if (username == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Usuario no autenticado"));
+                    .body(Map.of("error", "User no authenticated"));
             }
 
-            Optional<NegocioEntity> negocioOpt = negocioService.obtenerNegocioPorUsuario(username);
-            if (negocioOpt.isEmpty()) {
+            Optional<BusinessEntity> businessOpt = businessService.getBusinessByUser(username);
+            if (businessOpt.isEmpty()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "No se encontró un negocio asignado a este usuario"));
+                    .body(Map.of("error", "No se encontró un business asignado a este user"));
             }
 
-            NegocioEntity negocio = negocioOpt.get();
+            BusinessEntity business = businessOpt.get();
 
             // Nota: parsing defensivo para evitar NumberFormatException con null/strings raras
-            if (payload.containsKey("horario")) {
-                Object horario = payload.get("horario");
-                negocio.setHorario(horario != null ? horario.toString() : null);
+            if (payload.containsKey("openingHours")) {
+                Object openingHours = payload.get("openingHours");
+                business.setOpeningHours(openingHours != null ? openingHours.toString() : null);
             }
 
             if (payload.containsKey("delivery_radius_km")) {
                 Object radius = payload.get("delivery_radius_km");
                 if (radius == null || radius.toString().trim().isEmpty()) {
-                    negocio.setDeliveryRadiusKm(null);
+                    business.setDeliveryRadiusKm(null);
                 } else {
                     try {
-                        negocio.setDeliveryRadiusKm(new java.math.BigDecimal(radius.toString()));
+                        business.setDeliveryRadiusKm(new java.math.BigDecimal(radius.toString()));
                     } catch (NumberFormatException ex) {
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(Map.of("error", "Valor inválido para delivery_radius_km"));
@@ -435,10 +435,10 @@ public class NegocioController {
             if (payload.containsKey("delivery_extra_cost_outside_radius")) {
                 Object extra = payload.get("delivery_extra_cost_outside_radius");
                 if (extra == null || extra.toString().trim().isEmpty()) {
-                    negocio.setDeliveryExtraCostOutsideRadius(java.math.BigDecimal.ZERO);
+                    business.setDeliveryExtraCostOutsideRadius(java.math.BigDecimal.ZERO);
                 } else {
                     try {
-                        negocio.setDeliveryExtraCostOutsideRadius(new java.math.BigDecimal(extra.toString()));
+                        business.setDeliveryExtraCostOutsideRadius(new java.math.BigDecimal(extra.toString()));
                     } catch (NumberFormatException ex) {
                         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(Map.of("error", "Valor inválido para delivery_extra_cost_outside_radius"));
@@ -446,17 +446,17 @@ public class NegocioController {
                 }
             }
 
-            NegocioEntity actualizado = negocioService.crearNegocio(negocio);
-            NegocioDTO dto = negocioMapper.toDTO(actualizado);
+            BusinessEntity updated = businessService.createBusiness(business);
+            BusinessDTO dto = businessMapper.toDTO(updated);
             return ResponseEntity.ok(dto);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", "Error al actualizar configuración de negocio: " + e.getMessage()));
+                .body(Map.of("error", "Failed to update configuración de business: " + e.getMessage()));
         }
     }
 
-    // método helper para obtener el username del usuario autenticado
-    private String obtenerUsername() {
+    // método helper para get el username del user authenticated
+    private String getUsername() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.getName() != null && !"anonymousUser".equals(auth.getName())) {
             return auth.getName();

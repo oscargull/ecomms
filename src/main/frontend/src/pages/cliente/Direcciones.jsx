@@ -14,8 +14,8 @@ export default function Direcciones() {
   const [requestingLocation, setRequestingLocation] = useState(false);
 
   // Get current location from cliente
-  const currentLocation = myCliente?.latitud && myCliente?.longitud 
-    ? { lat: myCliente.latitud, lng: myCliente.longitud }
+  const currentLocation = myCliente?.latitude && myCliente?.longitude 
+    ? { lat: myCliente.latitude, lng: myCliente.longitude }
     : null;
 
   // Reverse geocode using Nominatim to get full address and details
@@ -200,13 +200,13 @@ export default function Direcciones() {
 
   // Get address from cliente localizacion
   const getAddressString = () => {
-    if (!myCliente?.localizacion) return null;
-    const loc = myCliente.localizacion;
+    if (!myCliente?.location) return null;
+    const loc = myCliente.location;
     const parts = [
-      loc.direccionCompleta || loc.direccion,
-      loc.ciudad,
-      loc.codigoPostal,
-      loc.pais
+      loc.fullAddress,
+      loc.city,
+      loc.postalCode,
+      loc.country
     ].filter(Boolean);
     return parts.length > 0 ? parts.join(', ') : null;
   };

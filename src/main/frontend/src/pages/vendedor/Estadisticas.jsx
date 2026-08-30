@@ -23,7 +23,7 @@ export default function Estadisticas() {
     if (authLoading) {
       return; // Don't redirect while auth is still loading
     }
-    if (!isAuthenticated || userRole !== 'VENDEDOR') {
+    if (!isAuthenticated || userRole !== 'SELLER') {
       navigate('/');
     }
   }, [isAuthenticated, userRole, authLoading, navigate]);
@@ -35,7 +35,7 @@ export default function Estadisticas() {
       setError(null);
       try {
         const response = await negocioService.getEstadisticas(
-          myBusiness.negocio_id ?? myBusiness.negocioId
+          myBusiness.business_id ?? myBusiness.businessId
         );
         setStats(response?.data || response);
       } catch (err) {
@@ -48,12 +48,12 @@ export default function Estadisticas() {
     loadStats();
   }, [myBusiness]);
 
-  if (!isAuthenticated || userRole !== 'VENDEDOR') {
+  if (!isAuthenticated || userRole !== 'SELLER') {
     return null;
   }
 
-  const pedidosPorEstado = stats?.pedidosPorEstado || {};
-  const topProductos = stats?.topProductos || [];
+  const pedidosPorEstado = stats?.ordersByStatus || {};
+  const topProductos = stats?.topProducts || [];
 
   return (
     <DashboardLayout isAuthenticated={isAuthenticated} userRole={userRole} onLogout={logout}>
@@ -75,7 +75,7 @@ export default function Estadisticas() {
               <h2 className="h4 mb-0">Estadísticas</h2>
               {myBusiness && (
                 <small className="text-muted">
-                  Análisis de <strong>{myBusiness.nombre}</strong>
+                  Análisis de <strong>{myBusiness.name}</strong>
                 </small>
               )}
             </div>
@@ -106,7 +106,7 @@ export default function Estadisticas() {
                     <div className="card border-0 shadow-sm">
                       <div className="card-body">
                         <h6 className="text-muted text-uppercase small mb-2">Ventas totales</h6>
-                        <h3 className="mb-0 fw-bold">{formatCurrency(stats?.ventasTotales)}</h3>
+                        <h3 className="mb-0 fw-bold">{formatCurrency(stats?.totalSales)}</h3>
                         <small className="text-muted">Histórico</small>
                       </div>
                     </div>
@@ -115,7 +115,7 @@ export default function Estadisticas() {
                     <div className="card border-0 shadow-sm">
                       <div className="card-body">
                         <h6 className="text-muted text-uppercase small mb-2">Pedidos totales</h6>
-                        <h3 className="mb-0 fw-bold">{stats?.pedidosTotales ?? 0}</h3>
+                        <h3 className="mb-0 fw-bold">{stats?.totalOrders ?? 0}</h3>
                         <small className="text-muted">Compras asociadas</small>
                       </div>
                     </div>
@@ -125,7 +125,7 @@ export default function Estadisticas() {
                       <div className="card-body">
                         <h6 className="text-muted text-uppercase small mb-2">Ventas últimos 30 días</h6>
                         <h3 className="mb-0 fw-bold">
-                          {formatCurrency(stats?.ventasUltimos30Dias)}
+                          {formatCurrency(stats?.salesLast30Days)}
                         </h3>
                         <small className="text-muted">Tendencia reciente</small>
                       </div>
@@ -135,7 +135,7 @@ export default function Estadisticas() {
                     <div className="card border-0 shadow-sm">
                       <div className="card-body">
                         <h6 className="text-muted text-uppercase small mb-2">Pedidos entregados</h6>
-                        <h3 className="mb-0 fw-bold">{pedidosPorEstado.ENTREGADA ?? 0}</h3>
+                        <h3 className="mb-0 fw-bold">{pedidosPorEstado.DELIVERED ?? 0}</h3>
                         <small className="text-muted">Estados completados</small>
                       </div>
                     </div>
@@ -182,17 +182,17 @@ export default function Estadisticas() {
                           <ul className="list-group list-group-flush">
                             {topProductos.map((producto) => (
                               <li
-                                key={producto.productoId}
+                                key={producto.productId}
                                 className="list-group-item d-flex justify-content-between px-0"
                               >
                                 <div>
-                                  <div className="fw-semibold">{producto.titulo || 'Producto'}</div>
+                                  <div className="fw-semibold">{producto.title || 'Producto'}</div>
                                   <small className="text-muted">
-                                    {producto.cantidadVendida} ud.
+                                    {producto.soldQuantity} ud.
                                   </small>
                                 </div>
                                 <span className="fw-semibold text-primary">
-                                  {formatCurrency(producto.ingresoTotal)}
+                                  {formatCurrency(producto.totalRevenue)}
                                 </span>
                               </li>
                             ))}

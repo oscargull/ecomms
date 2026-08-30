@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String,String>> manejarExcepcionesValidacion(
+    public ResponseEntity<Map<String,String>> handleExceptionesValidacion(
                                     MethodArgumentNotValidException ex)
     {
         Map<String,String> errores = new HashMap<>();

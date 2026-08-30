@@ -265,8 +265,8 @@ const MapPicker = ({
           console.log('[MapPicker] Raw negocios data:', negociosData);
           // Filtrar negocios con coordenadas válidas
           const negociosWithLocation = negociosData.filter(negocio => {
-            const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-            const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
+            const lat = negocio?.latitude ?? negocio?.location?.latitude;
+            const lng = negocio?.longitude ?? negocio?.location?.longitude;
             return lat != null && lng != null && !isNaN(lat) && !isNaN(lng);
           });
           console.log('[MapPicker] Negocios with valid location:', negociosWithLocation.length, negociosWithLocation);
@@ -282,8 +282,8 @@ const MapPicker = ({
   // Manejar clic en un negocio
   const handleNegocioClick = (negocio) => {
     console.log('[MapPicker] handleNegocioClick called with negocio:', negocio);
-    const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-    const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
+    const lat = negocio?.latitude ?? negocio?.location?.latitude;
+    const lng = negocio?.longitude ?? negocio?.location?.longitude;
     
     console.log('[MapPicker] Extracted coordinates:', { lat, lng });
     
@@ -303,12 +303,12 @@ const MapPicker = ({
     const selectedLocationData = {
       lat: Number(lat),
       lng: Number(lng),
-      name: negocio.nombre || 'Negocio',
-      address: negocio.direccion || negocio.localizacion?.direccionCompleta || negocio.localizacion?.direccion || '',
-      direccionCompleta: negocio.direccion || negocio.localizacion?.direccionCompleta || negocio.localizacion?.direccion || '',
-      ciudad: negocio.ciudad || negocio.localizacion?.ciudad || null,
-      codigoPostal: negocio.codigoPostal || negocio.localizacion?.codigoPostal || null,
-      pais: negocio.pais || negocio.localizacion?.pais || 'España'
+      name: negocio.name || 'Negocio',
+      address: negocio.address || negocio.location?.fullAddress || '',
+      direccionCompleta: negocio.address || negocio.location?.fullAddress || '',
+      ciudad: negocio.city || negocio.location?.city || null,
+      codigoPostal: negocio.postal_code || negocio.location?.postalCode || null,
+      pais: negocio.country || negocio.location?.country || 'España'
     };
     
     console.log('[MapPicker] Setting selectedLocation with data:', selectedLocationData);
@@ -416,11 +416,11 @@ const MapPicker = ({
               
               {/* Mostrar marcadores de negocios existentes */}
               {negocios.map(negocio => {
-                const negocioId = negocio?.negocio_id ?? negocio?.negocioId;
-                const lat = negocio?.latitud ?? negocio?.localizacion?.latitud;
-                const lng = negocio?.longitud ?? negocio?.localizacion?.longitud;
-                const nombre = negocio?.nombre || 'Negocio sin nombre';
-                const tipo = negocio?.tipo;
+                const negocioId = negocio?.business_id ?? negocio?.businessId;
+                const lat = negocio?.latitude ?? negocio?.location?.latitude;
+                const lng = negocio?.longitude ?? negocio?.location?.longitude;
+                const nombre = negocio?.name || 'Negocio sin nombre';
+                const tipo = negocio?.type;
                 
                 if (!lat || !lng || isNaN(lat) || isNaN(lng)) {
                   return null;

@@ -1,15 +1,15 @@
-package com.amazin.app.negocio.repository;
+package com.amazin.app.business.repository;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.usuario.model.UsuarioEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.user.model.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-public interface NegocioRepository extends JpaRepository<NegocioEntity, Long> {
-    Optional<NegocioEntity> findByUsuario(UsuarioEntity usuario);
-    Optional<NegocioEntity> findByNombre(String nombre);
+public interface BusinessRepository extends JpaRepository<BusinessEntity, Long> {
+    Optional<BusinessEntity> findByUser(UserEntity user);
+    Optional<BusinessEntity> findByName(String name);
 }
 

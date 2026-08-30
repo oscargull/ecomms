@@ -8,12 +8,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * DTO compacto para devolver las métricas principales del dashboard de administración.
+ * DTO compacto para return las métricas principales del dashboard de administración.
  * Mantiene una estructura cercana a lo que necesita el frontend para reducir lógica de mapeo.
  */
 @Data
 @Builder
-public class PlataformaStatsDTO {
+public class PlatformStatsDTO {
 
     private Metric users;
     private BusinessMetric businesses;

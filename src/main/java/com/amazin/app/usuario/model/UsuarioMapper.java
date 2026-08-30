@@ -1,22 +1,22 @@
-package com.amazin.app.usuario.model;
+package com.amazin.app.user.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class UsuarioMapper {
+public class UserMapper {
 
-    public UsuarioDTO toDTO(UsuarioEntity entity) {
+    public UserDTO toDTO(UserEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        UsuarioDTO dto = new UsuarioDTO();
-        dto.setUsuarioId(entity.getUsuario_id());
+        UserDTO dto = new UserDTO();
+        dto.setUserId(entity.getUser_id());
         dto.setUsername(entity.getUsername());
         dto.setPassword(entity.getPassword());
-        dto.setNombre(entity.getNombre());
+        dto.setName(entity.getName());
         dto.setEmail(entity.getEmail());
-        dto.setActivo(entity.getActivo());
+        dto.setActive(entity.getActive());
         dto.setIsPremium(entity.getIsPremium());
         
         if (entity.getRoles() != null && !entity.getRoles().isEmpty()) {
@@ -29,18 +29,18 @@ public class UsuarioMapper {
         return dto;
     }
 
-    public UsuarioEntity toEntity(UsuarioDTO dto) {
+    public UserEntity toEntity(UserDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        UsuarioEntity entity = new UsuarioEntity();
-        entity.setUsuario_id(dto.getUsuarioId());
+        UserEntity entity = new UserEntity();
+        entity.setUser_id(dto.getUserId());
         entity.setUsername(dto.getUsername());
         entity.setPassword(dto.getPassword());
-        entity.setNombre(dto.getNombre());
+        entity.setName(dto.getName());
         entity.setEmail(dto.getEmail());
-        entity.setActivo(dto.getActivo());
+        entity.setActive(dto.getActive());
         entity.setIsPremium(dto.getIsPremium());
 
         return entity;

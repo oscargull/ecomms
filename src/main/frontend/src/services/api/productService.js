@@ -2,18 +2,18 @@ import { apiClient, BASE_URL, withAuth } from './baseApi';
 
 // Product service - Updated for OpenFoodFacts API
 export const productService = {
-  getAll: () => apiClient.get('/productos'),
-  getById: (id) => apiClient.get(`/productos/${id}`),
+  getAll: () => apiClient.get('/products'),
+  getById: (id) => apiClient.get(`/products/${id}`),
   // Optional helpers aligned to typical filters
-  getByCategory: (category) => apiClient.get(`/productos?categoria=${encodeURIComponent(category)}`),
-  search: (query) => apiClient.get(`/productos?search=${encodeURIComponent(query)}`),
-  create: (productoDto) => apiClient.post('/productos', productoDto),
-  delete: (id) => apiClient.delete(`/productos/${id}`),
+  getByCategory: (category) => apiClient.get(`/products?categoria=${encodeURIComponent(category)}`),
+  search: (query) => apiClient.get(`/products?search=${encodeURIComponent(query)}`),
+  create: (productoDto) => apiClient.post('/products', productoDto),
+  delete: (id) => apiClient.delete(`/products/${id}`),
 
   // Fetch products from OpenFoodFacts API via backend
   async fetchRandomProducts(count = 20) {
     try {
-      const response = await apiClient.get(`/productos/openfoodfacts?pageSize=${count}`);
+      const response = await apiClient.get(`/products/openfoodfacts?pageSize=${count}`);
       return response;
     } catch (error) {
       console.error('Error fetching from OpenFoodFacts:', error);
@@ -23,7 +23,7 @@ export const productService = {
 
   async fetchProductosDesdeBD() {
     try {
-      const response = await apiClient.get('/productos');
+      const response = await apiClient.get('/products');
       return response;
     } catch (error) {
       console.error('Error fetching products from base de datos:', error);
@@ -35,7 +35,7 @@ export const productService = {
   async fetchAllProducts(searchTerm = '') {
     try {
       // Limit pageSize para evitar sobrecargar el servicio de embellecimiento
-      const response = await apiClient.get(`/productos/openfoodfacts?search=${encodeURIComponent(searchTerm)}&pageSize=20`);
+      const response = await apiClient.get(`/products/openfoodfacts?search=${encodeURIComponent(searchTerm)}&pageSize=20`);
       return response;
     } catch (error) {
       console.error('Error fetching from OpenFoodFacts:', error);
@@ -53,7 +53,7 @@ export const productService = {
     if (searchTerm) {
       params.append('search', searchTerm);
     }
-    const url = `${BASE_URL}/productos/openfoodfacts/stream?${params.toString()}`;
+    const url = `${BASE_URL}/products/openfoodfacts/stream?${params.toString()}`;
 
     // Get auth token from localStorage
     const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
@@ -137,7 +137,7 @@ export const productService = {
   // Fetch product by barcode from OpenFoodFacts API via backend
   async fetchProductById(barcode) {
     try {
-      const response = await apiClient.get(`/productos/openfoodfacts/${barcode}`);
+      const response = await apiClient.get(`/products/openfoodfacts/${barcode}`);
       return response;
     } catch (error) {
       console.error('Error fetching product from OpenFoodFacts:', error);
@@ -148,7 +148,7 @@ export const productService = {
   // Fetch products by category from OpenFoodFacts API via backend
   async fetchProductsByCategoria(categoria, pageSize = 20) {
     try {
-      const response = await apiClient.get(`/productos/openfoodfacts/categoria/${encodeURIComponent(categoria)}?pageSize=${pageSize}`);
+      const response = await apiClient.get(`/products/openfoodfacts/category/${encodeURIComponent(categoria)}?pageSize=${pageSize}`);
       return response;
     } catch (error) {
       console.error('Error fetching products by category from OpenFoodFacts:', error);
@@ -159,7 +159,7 @@ export const productService = {
   // Get all categories from OpenFoodFacts API via backend
   async fetchCategories() {
     try {
-      const response = await apiClient.get('/productos/openfoodfacts/categorias');
+      const response = await apiClient.get('/products/openfoodfacts/categories');
       return response;
     } catch (error) {
       console.error('Error fetching categories from OpenFoodFacts:', error);
@@ -169,7 +169,7 @@ export const productService = {
 
   async fetchTiendasDisponibles(codigo) {
     try {
-      return await apiClient.get(`/productos/${encodeURIComponent(codigo)}/tiendas`);
+      return await apiClient.get(`/products/${encodeURIComponent(codigo)}/stores`);
     } catch (error) {
       console.error('Error fetching tiendas disponibles:', error);
       throw error;
@@ -179,10 +179,10 @@ export const productService = {
   // Búsqueda semántica usando embeddings
   async buscarProductosSemanticamente(consulta, limite = 10, umbral = 0.7) {
     try {
-      const response = await apiClient.getWithParams('/productos/buscar-embedings', {
-        consulta: consulta,
-        limite: limite,
-        umbral: umbral
+      const response = await apiClient.getWithParams('/products/search-embeddings', {
+        query: consulta,
+        limit: limite,
+        threshold: umbral
       });
       return response;
     } catch (error) {

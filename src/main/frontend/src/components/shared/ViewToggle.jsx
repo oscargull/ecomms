@@ -7,9 +7,9 @@ export default function ViewToggle() {
   const { userRole } = useAuth();
 
   // Determine the alternate view based on user role
-  const alternateView = userRole === 'CLIENTE' ? 'catalogo' : 'dashboard';
-  const alternateLabel = userRole === 'CLIENTE' ? 'Catálogo' : 'Dashboard';
-  const alternateIcon = userRole === 'CLIENTE' ? 'bi-grid-3x3-gap' : 'bi-speedometer2';
+  const alternateView = userRole === 'CUSTOMER' ? 'catalogo' : 'dashboard';
+  const alternateLabel = userRole === 'CUSTOMER' ? 'Catálogo' : 'Dashboard';
+  const alternateIcon = userRole === 'CUSTOMER' ? 'bi-grid-3x3-gap' : 'bi-speedometer2';
 
   return (
     <div className="btn-group" role="group" aria-label="View toggle">

@@ -15,20 +15,20 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RutaDTO {
+public class RouteDTO {
     private UUID routeId;
-    private Long compraId;
-    private Long clienteId;
-    private List<RutaWaypointDTO> waypoints;
-    private RutaMetrics metrics;
-    private RutaPerformance performance;
+    private Long purchaseId;
+    private Long customerId;
+    private List<RouteWaypointDTO> waypoints;
+    private RouteMetrics metrics;
+    private RoutePerformance performance;
     private LocalDateTime createdAt;
 
     @Data
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class RutaMetrics {
+    public static class RouteMetrics {
         private double totalDistanceMeters;
         private double totalDurationSeconds;
         private double simulatedDurationSeconds;
@@ -42,7 +42,7 @@ public class RutaDTO {
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class RutaPerformance {
+    public static class RoutePerformance {
         private Double actualDurationSeconds;
         private Double actualDistanceMeters;
         private List<Double> legDelaysSeconds;

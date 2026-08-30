@@ -81,15 +81,15 @@ function MapaTiendaTab({ selectedBusiness }) {
             <i className="bi bi-geo-alt fs-1 text-muted mb-3"></i>
             <p className="text-muted">Mapa con ubicación de la tienda</p>
             <small className="text-muted">
-              Lat: {selectedBusiness.latitud || 'N/A'}, 
-              Lng: {selectedBusiness.longitud || 'N/A'}
+              Lat: {selectedBusiness.latitude || 'N/A'}, 
+              Lng: {selectedBusiness.longitude || 'N/A'}
             </small>
           </div>
         </div>
       </div>
       <div className="mt-3">
         <p className="mb-2">
-          <strong>Dirección:</strong> {selectedBusiness.direccion || 'No especificada'}
+          <strong>Dirección:</strong> {selectedBusiness.address || 'No especificada'}
         </p>
         <p className="mb-0">
           <strong>Radio de entrega:</strong> <span className="text-muted">(Configurar en Configuración)</span>
@@ -143,25 +143,25 @@ function PedidosPendientesTab({ selectedBusiness }) {
                     <h6 className="mb-1">Pedido #{pedido.id || index + 1}</h6>
                     <small className="text-muted">
                       <i className="bi bi-clock me-1"></i>
-                      {pedido.fecha || 'Hace unos momentos'}
+                      {pedido.order_date || 'Hace unos momentos'}
                     </small>
                   </div>
                   <span className={`badge ${
-                    pedido.estado === 'PENDIENTE' ? 'bg-warning' :
-                    pedido.estado === 'EN_PREPARACION' ? 'bg-info' :
+                    pedido.status === 'PENDIENTE' ? 'bg-warning' :
+                    pedido.status === 'EN_PREPARACION' ? 'bg-info' :
                     'bg-success'
                   }`}>
-                    {pedido.estado || 'PENDIENTE'}
+                    {pedido.status || 'PENDIENTE'}
                   </span>
                 </div>
 
                 <div className="mb-3">
                   <p className="mb-1">
-                    <strong>Cliente:</strong> {pedido.clienteNombre || 'Cliente'}
+                    <strong>Cliente:</strong> {pedido.customer_name || 'Cliente'}
                   </p>
                   <p className="mb-1 text-muted small">
                     <i className="bi bi-geo-alt me-1"></i>
-                    {pedido.direccionEntrega || 'Dirección no especificada'}
+                    {pedido.delivery_address || 'Dirección no especificada'}
                   </p>
                   {pedido.distancia && (
                     <p className="mb-0 text-muted small">
@@ -176,7 +176,7 @@ function PedidosPendientesTab({ selectedBusiness }) {
                   <ul className="mb-0 mt-2">
                     {pedido.items?.map((item, i) => (
                       <li key={i} className="small">
-                        {item.cantidad}x {item.productoNombre} - €{item.precio}
+                        {item.quantity}x {item.product_title} - €{item.unit_price}
                       </li>
                     )) || <li className="small text-muted">Sin items</li>}
                   </ul>
@@ -184,7 +184,7 @@ function PedidosPendientesTab({ selectedBusiness }) {
 
                 <div className="d-flex justify-content-between align-items-center">
                   <h5 className="mb-0 text-primary">
-                    Total: €{pedido.total || '0.00'}
+                    Total: €{pedido.total_price || '0.00'}
                   </h5>
                   <div className="d-flex gap-2">
                     <button className="btn btn-sm btn-success">
@@ -248,17 +248,17 @@ function CatalogoRapidoTab({ selectedBusiness }) {
           {productos.map((producto, index) => (
             <div key={index} className="col-md-6 col-lg-4">
               <div className="card h-100 border shadow-sm">
-                {producto.urlImagen && (
+                {producto.imageUrl && (
                   <img 
-                    src={producto.urlImagen} 
-                    alt={producto.titulo}
+                    src={producto.imageUrl} 
+                    alt={producto.title}
                     className="card-img-top"
                     style={{ height: '120px', objectFit: 'cover' }}
                   />
                 )}
                 <div className="card-body">
-                  <h6 className="card-title mb-2">{producto.titulo || 'Producto'}</h6>
-                  <p className="text-muted small mb-2">€{producto.precio || '0.00'}</p>
+                  <h6 className="card-title mb-2">{producto.title || 'Producto'}</h6>
+                  <p className="text-muted small mb-2">€{producto.price || '0.00'}</p>
                   
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <div className="form-check form-switch">

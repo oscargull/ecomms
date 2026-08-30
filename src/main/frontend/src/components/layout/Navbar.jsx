@@ -92,7 +92,7 @@ export default function Navbar({ isAuthenticated = false, userRole = null, onLog
                 </li>
 
                 {/* Cart Button - only for CLIENTE */}
-                {effectiveUserRole === 'CLIENTE' && (
+                {effectiveUserRole === 'CUSTOMER' && (
                   <li className="nav-item">
                     <CartButton />
                   </li>

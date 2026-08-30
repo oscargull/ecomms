@@ -1,6 +1,6 @@
-package com.amazin.app.producto.model;
+package com.amazin.app.product.model;
 
-import com.amazin.app.producto.util.PgVectorConverter;
+import com.amazin.app.product.util.PgVectorConverter;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -21,65 +21,65 @@ import java.time.LocalDateTime;
 
 // Product Entity - Migrated to OpenFoodFacts API structure
 @Entity
-@Table(name = "productos")
+@Table(name = "products")
 @Getter
 @Setter
 @NoArgsConstructor
-public class ProductoEntity {
+public class ProductEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "producto_id")
-    private Long productoId;
+    @Column(name = "product_id")
+    private Long productId;
 
     // OpenFoodFacts API fields
-    @Column(name = "titulo", nullable = false, length = 500)
-    private String titulo; // product_name
+    @Column(name = "title", nullable = false, length = 500)
+    private String title; // product_name
     
-    @Column(name = "precio", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precio; // price (may need to be calculated or default)
+    @Column(name = "price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal price; // price (may need to be calculated or default)
     
-    @Column(name = "descripcion", columnDefinition = "TEXT")
-    private String descripcion; // ingredients_text or generic_description
+    @Column(name = "description", columnDefinition = "TEXT")
+    private String description; // ingredients_text or generic_description
     
-    @Column(name = "categoria", length = 255)
-    private String categoria; // categories (first category or comma-separated)
+    @Column(name = "category", length = 255)
+    private String category; // categories (first category or comma-separated)
     
-    @Column(name = "url_imagen", length = 500)
-    private String urlImagen; // image_url or image_small_url
+    @Column(name = "image_url", length = 500)
+    private String imageUrl; // image_url or image_small_url
     
-    @Column(name = "marca", length = 255)
-    private String marca; // brands (comma-separated)
+    @Column(name = "brand", length = 255)
+    private String brand; // brands (comma-separated)
     
-    @Column(name = "codigo", length = 50, unique = true)
-    private String codigo; // code (barcode) - primary identifier from OpenFoodFacts
+    @Column(name = "code", length = 50, unique = true)
+    private String code; // code (barcode) - primary identifier from OpenFoodFacts
     
     @Column(name = "embedding", columnDefinition = "vector(1536)")
-    @JdbcTypeCode(SqlTypes.OTHER) // Forzamos el binding como tipo genérico para evitar errores 07006
+    @JdbcTypeCode(SqlTypes.OTHER) // Forzamos el binding como type genérico para evitar errores 07006
     @Convert(converter = PgVectorConverter.class)
     private double[] embedding; // Stored as pgvector in DB
     
-    @Column(name = "fuente", length = 20)
-    private String fuente = "OPENFOODFACTS";
+    @Column(name = "source", length = 20)
+    private String source = "OPENFOODFACTS";
     
-    @Column(name = "activo")
-    private Boolean activo = true;
+    @Column(name = "active")
+    private Boolean active = true;
     
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
     
     @UpdateTimestamp
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     // Constructor for OpenFoodFacts API data
-    public ProductoEntity(String titulo, BigDecimal precio, String descripcion, String categoria, String urlImagen, String codigo) {
-        this.titulo = titulo;
-        this.precio = precio;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.urlImagen = urlImagen;
-        this.codigo = codigo;
+    public ProductEntity(String title, BigDecimal price, String description, String category, String imageUrl, String code) {
+        this.title = title;
+        this.price = price;
+        this.description = description;
+        this.category = category;
+        this.imageUrl = imageUrl;
+        this.code = code;
     }
 
 }

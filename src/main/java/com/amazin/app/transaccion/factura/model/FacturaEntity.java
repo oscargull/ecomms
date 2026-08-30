@@ -1,6 +1,6 @@
-package com.amazin.app.transaccion.factura.model;
+package com.amazin.app.transaction.invoice.model;
 
-import com.amazin.app.transaccion.compra.model.CompraEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -12,29 +12,29 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "facturas")
+@Table(name = "invoices")
 @Getter
 @Setter
 @NoArgsConstructor
-public class FacturaEntity {
+public class InvoiceEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "factura_id")
-    private Long facturaId;
+    @Column(name = "invoice_id")
+    private Long invoiceId;
 
     @OneToOne(optional = false)
-    @JoinColumn(name = "compra_id", nullable = false, unique = true)
-    private CompraEntity compra;
+    @JoinColumn(name = "purchase_id", nullable = false, unique = true)
+    private PurchaseEntity purchase;
 
-    @Column(name = "numero", unique = true, length = 60)
-    private String numero;
+    @Column(name = "number", unique = true, length = 60)
+    private String number;
 
-    @Column(name = "fecha_emision")
-    private LocalDateTime fechaEmision;
+    @Column(name = "issue_date")
+    private LocalDateTime issueDate;
 
-    @Column(name = "metodo_pago", length = 50)
-    private String metodoPago;
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
 
     @Column(name = "subtotal", precision = 10, scale = 2)
     private BigDecimal subtotal = BigDecimal.ZERO;
@@ -45,23 +45,23 @@ public class FacturaEntity {
     @Column(name = "total", precision = 10, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
 
-    @Column(name = "direccion_facturacion", length = 255)
-    private String direccionFacturacion;
+    @Column(name = "billing_address", length = 255)
+    private String billingAddress;
 
-    @Column(name = "notas", length = 500)
-    private String notas;
+    @Column(name = "notes", length = 500)
+    private String notes;
 
-    @Column(name = "contacto_nombre", length = 120)
-    private String contactoNombre;
+    @Column(name = "contact_name", length = 120)
+    private String contactName;
 
-    @Column(name = "contacto_email", length = 120)
-    private String contactoEmail;
+    @Column(name = "contact_email", length = 120)
+    private String contactEmail;
 
-    @Column(name = "contacto_telefono", length = 40)
-    private String contactoTelefono;
+    @Column(name = "contact_phone", length = 40)
+    private String contactPhone;
 
-    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<FacturaLineaEntity> lineas = new ArrayList<>();
+    @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<InvoiceLineEntity> lines = new ArrayList<>();
 }
 
 

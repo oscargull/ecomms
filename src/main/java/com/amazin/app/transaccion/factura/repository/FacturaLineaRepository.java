@@ -1,11 +1,11 @@
-package com.amazin.app.transaccion.factura.repository;
+package com.amazin.app.transaction.invoice.repository;
 
-import com.amazin.app.transaccion.factura.model.FacturaLineaEntity;
+import com.amazin.app.transaction.invoice.model.InvoiceLineEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface FacturaLineaRepository extends JpaRepository<FacturaLineaEntity, Long> {
+public interface InvoiceLineRepository extends JpaRepository<InvoiceLineEntity, Long> {
 }
 
 

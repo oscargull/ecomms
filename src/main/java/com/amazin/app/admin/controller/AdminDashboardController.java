@@ -1,6 +1,6 @@
 package com.amazin.app.admin.controller;
 
-import com.amazin.app.admin.dto.PlataformaStatsDTO;
+import com.amazin.app.admin.dto.PlatformStatsDTO;
 import com.amazin.app.admin.service.AdminDashboardService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,22 +23,22 @@ public class AdminDashboardController {
 	private final AdminDashboardService dashboardService;
 
 	@GetMapping("/stats")
-	public PlataformaStatsDTO obtenerEstadisticas() {
-		return dashboardService.construirEstadisticasDashboard();
+	public PlatformStatsDTO getStatistics() {
+		return dashboardService.buildStatisticsDashboard();
 	}
 
 	// feed de actividad reciente
 	@GetMapping("/activity")
-	public ResponseEntity<List<Map<String, Object>>> obtenerActividadReciente() {
+	public ResponseEntity<List<Map<String, Object>>> getRecentActivity() {
 		// TODO leer eventos recientes de una cola con Redis
 		// para la simulacion de actividad de la app
 		return ResponseEntity.ok(List.of());
 	}
 
-	// estado de salud de servicios
+	// status de salud de services
 	@GetMapping("/services-health")
-	public ResponseEntity<List<Map<String, Object>>> obtenerSaludServicios() {
-		// TODO sustituir por comprobaciones reales (OSM, OFF, Supabase, servicios,
+	public ResponseEntity<List<Map<String, Object>>> getServicesHealth() {
+		// TODO sustituir por comprobaciones reales (OSM, OFF, Supabase, services,
 		// etc.).
 		List<Map<String, Object>> demo = List.of(
 				Map.of("name", "OSM (Mapas)", "status", "online", "latency", 80),

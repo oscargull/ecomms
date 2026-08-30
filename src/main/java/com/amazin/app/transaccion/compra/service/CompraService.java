@@ -1,14 +1,14 @@
-package com.amazin.app.transaccion.compra.service;
+package com.amazin.app.transaction.purchase.service;
 
-import com.amazin.app.delivery.dto.RutaDTO;
+import com.amazin.app.delivery.dto.RouteDTO;
 import com.amazin.app.delivery.dto.DeliveryDTO;
 import com.amazin.app.delivery.service.DeliveryRedisService;
-import com.amazin.app.delivery.service.RutasService;
-import com.amazin.app.transaccion.compra.dto.CompraEntregaResumenDTO;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
-import com.amazin.app.transaccion.compra.repository.CompraRepository;
+import com.amazin.app.delivery.service.RoutesService;
+import com.amazin.app.transaction.purchase.dto.PurchaseDeliverySummaryDTO;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
+import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,215 +18,215 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
-public class CompraService implements CompraServiceInterface {
+public class PurchaseService implements PurchaseServiceInterface {
 
     @Autowired
-    private CompraRepository repository;
+    private PurchaseRepository repository;
 
     @Autowired
-    private CompraItemRepository compraItemRepository;
+    private PurchaseItemRepository purchaseItemRepository;
 
     @Autowired
-    private RutasService rutasService;
+    private RoutesService routesService;
 
     @Autowired
     private DeliveryRedisService deliveryRedisService;
 
     @Override
-    public CompraEntity crearCompra(CompraEntity compra) {
-        return repository.save(compra);
+    public PurchaseEntity createPurchase(PurchaseEntity purchase) {
+        return repository.save(purchase);
     }
 
     @Override
-    public CompraEntity actualizarCompra(Long id, CompraEntity compraActualizado) {
-        return repository.findById(id).map(compra ->{
-            compra.setEstado(compraActualizado.getEstado());
-            compra.setDescripcion(compraActualizado.getDescripcion());
-            compra.setFechaCompra(compraActualizado.getFechaCompra());
-            compra.setFechaEntregaEsperada(compraActualizado.getFechaEntregaEsperada());
-            compra.setFechaEntregaReal(compraActualizado.getFechaEntregaReal());
-            compra.setPrecioTotal(compraActualizado.getPrecioTotal());
-            compra.setDireccionEntrega(compraActualizado.getDireccionEntrega());
-            return repository.save(compra);
+    public PurchaseEntity updatePurchase(Long id, PurchaseEntity purchaseUpdated) {
+        return repository.findById(id).map(purchase ->{
+            purchase.setStatus(purchaseUpdated.getStatus());
+            purchase.setDescription(purchaseUpdated.getDescription());
+            purchase.setPurchaseDate(purchaseUpdated.getPurchaseDate());
+            purchase.setExpectedDeliveryDate(purchaseUpdated.getExpectedDeliveryDate());
+            purchase.setActualDeliveryDate(purchaseUpdated.getActualDeliveryDate());
+            purchase.setTotalPrice(purchaseUpdated.getTotalPrice());
+            purchase.setDeliveryAddress(purchaseUpdated.getDeliveryAddress());
+            return repository.save(purchase);
         }).orElse(null);
     }
 
     @Override
-    public void eliminarCompra(Long id) {
+    public void deletePurchase(Long id) {
         repository.deleteById(id);
     }
 
     @Override
-    public List<CompraEntity> listarCompras() {
+    public List<PurchaseEntity> listPurchases() {
         return repository.findAll();
     }
 
     @Override
-    public List<CompraEntity> listarPorEstado(CompraEntity.EstadoCompra estado) {
-        return repository.findByEstado(estado);
+    public List<PurchaseEntity> listByStatus(PurchaseEntity.PurchaseStatus status) {
+        return repository.findByStatus(status);
     }
 
     @Override
-    public List<CompraEntity> listarPorCliente(Long clienteId) {
-        return repository.findByCliente_ClienteId(clienteId);
+    public List<PurchaseEntity> listByCustomer(Long customerId) {
+        return repository.findByCustomer_CustomerId(customerId);
     }
 
     @Override
-    public Optional<CompraEntity> obtenerPorId(Long id) {
+    public Optional<PurchaseEntity> getById(Long id) {
         return repository.findById(id);
     }
 
-    public CompraEntity buscarComprasPorId(Long compraId) {
-        CompraEntity compra;
-        if (compraId != null) {
-            compra = repository.findById(compraId).orElse(null);
+    public PurchaseEntity searchPurchasesById(Long purchaseId) {
+        PurchaseEntity purchase;
+        if (purchaseId != null) {
+            purchase = repository.findById(purchaseId).orElse(null);
         } else {
-             compra = null;
+             purchase = null;
         }
-        return compra;
+        return purchase;
     }
 
 
-    // Método wrapper simple usado en múltiples lugares del controlador
-    public void guardar(CompraEntity compra) {
-        repository.save(compra);
+    // Método wrapper simple usado en múltiples lugares del controller
+    public void save(PurchaseEntity purchase) {
+        repository.save(purchase);
     }
 
     //USED_ONCE - método wrapper simple, considerar usar repository.deleteById directamente
-    public void eliminar(Long id) {
+    public void delete(Long id) {
         repository.deleteById(id);
     }
 
     /**
-     * Construye un pequeño resumen de entrega para una compra concreta,
-     * incluyendo tiendas implicadas, items aprobados y, si existe,
-     * algunos datos de la ruta de reparto calculada.
+     * Construye un pequeño summary de delivery para una purchase concreta,
+     * incluyendo stores implicadas, items approved y, si existe,
+     * algunos datos de la route de reparto calculada.
      */
-    public CompraEntregaResumenDTO construirResumenEntrega(Long compraId) {
-        if (compraId == null) {
-            throw new IllegalArgumentException("El identificador de la compra es obligatorio");
+    public PurchaseDeliverySummaryDTO buildSummaryDelivery(Long purchaseId) {
+        if (purchaseId == null) {
+            throw new IllegalArgumentException("El identificador de la purchase es obligatorio");
         }
 
-        List<CompraItemEntity> items = compraItemRepository.findByCompra_CompraId(compraId);
+        List<PurchaseItemEntity> items = purchaseItemRepository.findByPurchase_PurchaseId(purchaseId);
         if (items == null || items.isEmpty()) {
-            throw new IllegalArgumentException("No se encontraron líneas de compra para la compra " + compraId);
+            throw new IllegalArgumentException("No se findon líneas de purchase para la purchase " + purchaseId);
         }
 
         int totalItems = items.size();
-        int itemsAprobados = (int) items.stream()
-                .filter(i -> Boolean.TRUE.equals(i.getAprobado()))
+        int itemsApproved = (int) items.stream()
+                .filter(i -> Boolean.TRUE.equals(i.getApproved()))
                 .count();
 
-        Map<Long, List<CompraItemEntity>> itemsPorNegocio = items.stream()
-                .filter(i -> i.getNegocio() != null && i.getNegocio().getNegocioId() != null)
-                .collect(Collectors.groupingBy(i -> i.getNegocio().getNegocioId()));
+        Map<Long, List<PurchaseItemEntity>> itemsByBusiness = items.stream()
+                .filter(i -> i.getBusiness() != null && i.getBusiness().getBusinessId() != null)
+                .collect(Collectors.groupingBy(i -> i.getBusiness().getBusinessId()));
 
-        int totalTiendas = itemsPorNegocio.size();
-        int tiendasCompletamenteAprobadas = (int) itemsPorNegocio.values().stream()
-                .filter(lista -> lista.stream().allMatch(i -> Boolean.TRUE.equals(i.getAprobado())))
+        int totalStores = itemsByBusiness.size();
+        int storesCompletamenteAprobadas = (int) itemsByBusiness.values().stream()
+                .filter(lista -> lista.stream().allMatch(i -> Boolean.TRUE.equals(i.getApproved())))
                 .count();
 
-        Double distanciaTotalKm = null;
+        Double totalDistanceKm = null;
         List<List<Double>> routeGeometry = null;
 
         try {
-            Optional<RutaDTO> routeOpt = rutasService.obtenerUltimaRuta(compraId);
+            Optional<RouteDTO> routeOpt = routesService.getLatestRoute(purchaseId);
             if (routeOpt.isPresent() && routeOpt.get().getMetrics() != null) {
-                RutaDTO.RutaMetrics metrics = routeOpt.get().getMetrics();
-                distanciaTotalKm = metrics.getTotalDistanceMeters() > 0
+                RouteDTO.RouteMetrics metrics = routeOpt.get().getMetrics();
+                totalDistanceKm = metrics.getTotalDistanceMeters() > 0
                         ? metrics.getTotalDistanceMeters() / 1000.0
                         : null;
                 routeGeometry = metrics.getRouteGeometry();
             }
         } catch (Exception e) {
-            log.warn("No se pudo obtener la ruta de entrega para la compra {}: {}", compraId, e.getMessage());
+            log.warn("No se pudo get la route de delivery para la purchase {}: {}", purchaseId, e.getMessage());
         }
 
-        return CompraEntregaResumenDTO.builder()
-                .compraId(compraId)
-                .totalTiendas(totalTiendas)
-                .tiendasCompletamenteAprobadas(tiendasCompletamenteAprobadas)
+        return PurchaseDeliverySummaryDTO.builder()
+                .purchaseId(purchaseId)
+                .totalStores(totalStores)
+                .storesCompletamenteAprobadas(storesCompletamenteAprobadas)
                 .totalItems(totalItems)
-                .itemsAprobados(itemsAprobados)
-                .distanciaTotalKm(distanciaTotalKm)
+                .itemsApproved(itemsApproved)
+                .totalDistanceKm(totalDistanceKm)
                 .routeGeometry(routeGeometry)
                 .build();
     }
 
-    public boolean estanTodosLosItemsAprobados(Long compraId) {
-        long pendingCount = compraItemRepository.countByCompra_CompraIdAndAprobadoFalse(compraId);
-        List<CompraItemEntity> allItems = compraItemRepository.findByCompra_CompraId(compraId);
+    public boolean areAllItemsApproved(Long purchaseId) {
+        long pendingCount = purchaseItemRepository.countByPurchase_PurchaseIdAndApprovedFalse(purchaseId);
+        List<PurchaseItemEntity> allItems = purchaseItemRepository.findByPurchase_PurchaseId(purchaseId);
         long totalCount = allItems != null ? allItems.size() : 0;
-        log.info("Compra {}: {} items pendientes de aprobación de {} totales", compraId, pendingCount, totalCount);
+        log.info("Purchase {}: {} items pending de approval de {} totales", purchaseId, pendingCount, totalCount);
         return pendingCount == 0;
     }
 
-    public void iniciarEntregaSiCompraLista(Long compraId) {
-        log.info("🚚 [IniciarEntrega] Verificando si la compra {} está lista para iniciar entrega en Redis", compraId);
+    public void startDeliverySiPurchaseLista(Long purchaseId) {
+        log.info("🚚 [StartDelivery] Verificando si la purchase {} está lista para start delivery en Redis", purchaseId);
         
-        if (!estanTodosLosItemsAprobados(compraId)) {
-            log.info("🚚 [IniciarEntrega] Compra {} aún no tiene todos los items aprobados. No se iniciará la entrega todavía.", compraId);
+        if (!areAllItemsApproved(purchaseId)) {
+            log.info("🚚 [StartDelivery] Purchase {} aún no tiene all los items approved. No se startá la delivery todavía.", purchaseId);
             return;
         }
         
-        log.info("🚚 [IniciarEntrega] ✓ Todos los items de la compra {} han sido aprobados. Procediendo a iniciar entrega...", compraId);
+        log.info("🚚 [StartDelivery] ✓ Todos los items de la purchase {} han sido approved. Procediendo a start delivery...", purchaseId);
         
-        Optional<CompraEntity> compraOpt = repository.findById(compraId);
-        if (compraOpt.isEmpty()) {
-            log.warn("Compra {} no encontrada al intentar iniciar entrega", compraId);
+        Optional<PurchaseEntity> purchaseOpt = repository.findById(purchaseId);
+        if (purchaseOpt.isEmpty()) {
+            log.warn("Purchase {} no encontrada al intentar start delivery", purchaseId);
             return;
         }
         
-        CompraEntity compra = compraOpt.get();
-        log.info("Estado actual de compra {}: {}", compraId, compra.getEstado());
+        PurchaseEntity purchase = purchaseOpt.get();
+        log.info("Status actual de purchase {}: {}", purchaseId, purchase.getStatus());
         
-        // Update compra state to CONFIRMADA if all items are approved
-        if (compra.getEstado() == CompraEntity.EstadoCompra.PENDIENTE) {
-            compra.setEstado(CompraEntity.EstadoCompra.CONFIRMADA);
-            repository.save(compra);
-            log.info("Estado de compra {} actualizado a CONFIRMADA", compraId);
+        // Update purchase state to CONFIRMED if all items are approved
+        if (purchase.getStatus() == PurchaseEntity.PurchaseStatus.PENDING) {
+            purchase.setStatus(PurchaseEntity.PurchaseStatus.CONFIRMED);
+            repository.save(purchase);
+            log.info("Status de purchase {} updated a CONFIRMED", purchaseId);
         }
         
-        if (compra.getEstado() == CompraEntity.EstadoCompra.PENDIENTE ||
-                compra.getEstado() == CompraEntity.EstadoCompra.CONFIRMADA) {
+        if (purchase.getStatus() == PurchaseEntity.PurchaseStatus.PENDING ||
+                purchase.getStatus() == PurchaseEntity.PurchaseStatus.CONFIRMED) {
             try {
-                log.info("🚛 [CompraService] Iniciando cálculo de ruta para compra {}", compraId);
-                RutaDTO route = rutasService.calcularRutaOptima(compraId);
+                log.info("🚛 [PurchaseService] Iniciando cálculo de route para purchase {}", purchaseId);
+                RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
                 String routeIdStr = route.getRouteId() != null ? route.getRouteId().toString() : null;
-                log.info("🚛 [CompraService] Ruta calculada exitosamente para compra {}. RouteId: {}", compraId, routeIdStr);
+                log.info("🚛 [PurchaseService] Route calculada successfully para purchase {}. RouteId: {}", purchaseId, routeIdStr);
                 
-                // Crear entrega en Redis para WebSocket
+                // Create delivery en Redis para WebSocket
                 try {
-                    String deliveryId = routeIdStr != null ? routeIdStr : "delivery-" + compraId;
-                    Long clienteId = compra.getCliente() != null ? compra.getCliente().getClienteId() : null;
+                    String deliveryId = routeIdStr != null ? routeIdStr : "delivery-" + purchaseId;
+                    Long customerId = purchase.getCustomer() != null ? purchase.getCustomer().getCustomerId() : null;
                     
-                    log.info("🚚 [CompraService] Preparando DeliveryDTO - deliveryId: {}, compraId: {}, clienteId: {}, routeId: {}", 
-                            deliveryId, compraId, clienteId, routeIdStr);
+                    log.info("🚚 [PurchaseService] Preparando DeliveryDTO - deliveryId: {}, purchaseId: {}, customerId: {}, routeId: {}", 
+                            deliveryId, purchaseId, customerId, routeIdStr);
                     
                     DeliveryDTO deliveryStatus = DeliveryDTO.builder()
                             .deliveryId(deliveryId)
-                            .driverId(null) // Se puede asignar después
-                            .compraId(compraId)
-                            .clienteId(clienteId)
+                            .driverId(null) // Se puede assign después
+                            .purchaseId(purchaseId)
+                            .customerId(customerId)
                             .route(route)
                             .build();
                     
-                    log.info("🚚 [CompraService] Creando entrega en Redis para compra {} - deliveryId: {}, clienteId: {}, routeId: {}", 
-                            compraId, deliveryId, clienteId, routeIdStr);
-                    deliveryRedisService.iniciarEntrega(deliveryStatus);
-                    log.info("🚚 [CompraService] ✓ Entrega creada exitosamente en Redis para compra {} - deliveryId: {}", 
-                            compraId, deliveryId);
+                    log.info("🚚 [PurchaseService] Creando delivery en Redis para purchase {} - deliveryId: {}, customerId: {}, routeId: {}", 
+                            purchaseId, deliveryId, customerId, routeIdStr);
+                    deliveryRedisService.startDelivery(deliveryStatus);
+                    log.info("🚚 [PurchaseService] ✓ Delivery created successfully en Redis para purchase {} - deliveryId: {}", 
+                            purchaseId, deliveryId);
                 } catch (Exception redisEx) {
-                    log.error("🚚 [CompraService] ✗ Error al crear entrega en Redis para compra {}: {}", 
-                            compraId, redisEx.getMessage(), redisEx);
+                    log.error("🚚 [PurchaseService] ✗ Failed to create delivery en Redis para purchase {}: {}", 
+                            purchaseId, redisEx.getMessage(), redisEx);
                 }
             } catch (Exception e) {
-                log.error("Error al iniciar el proceso de entrega para compra {}", compraId, e);
-                throw new RuntimeException("Error al iniciar el proceso de entrega", e);
+                log.error("Failed to start el proceso de delivery para purchase {}", purchaseId, e);
+                throw new RuntimeException("Failed to start el proceso de delivery", e);
             }
         } else {
-            log.warn("Compra {} no puede iniciar entrega porque su estado es {} (debe ser PENDIENTE o CONFIRMADA)", 
-                    compraId, compra.getEstado());
+            log.warn("Purchase {} no puede start delivery porque su status es {} (debe ser PENDING o CONFIRMED)", 
+                    purchaseId, purchase.getStatus());
         }
     }
 }

@@ -1,44 +1,44 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class CompraItemMapper {
+public class PurchaseItemMapper {
 
-    public CompraItemDTO toDTO(CompraItemEntity entity) {
+    public PurchaseItemDTO toDTO(PurchaseItemEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        CompraItemDTO dto = new CompraItemDTO();
-        dto.setCompraItemId(entity.getCompraItemId());
-        dto.setCompraId(entity.getCompra() != null ? entity.getCompra().getCompraId() : null);
-        dto.setProductoId(entity.getProducto() != null ? entity.getProducto().getProductoId() : null);
-        dto.setNegocioId(entity.getNegocio() != null ? entity.getNegocio().getNegocioId() : null);
-        dto.setCantidad(entity.getCantidad());
-        dto.setPrecioUnitario(entity.getPrecioUnitario());
-        dto.setPrecioSubtotal(entity.getPrecioSubtotal());
-        dto.setAprobado(Boolean.TRUE.equals(entity.getAprobado()));
-        dto.setCompraEstado(entity.getCompra() != null ? entity.getCompra().getEstado() : null);
-        dto.setDireccionEntrega(entity.getCompra() != null ? entity.getCompra().getDireccionEntrega() : null);
-        dto.setClienteId(entity.getCompra() != null && entity.getCompra().getCliente() != null ? entity.getCompra().getCliente().getClienteId() : null);
-        dto.setClienteNombre(entity.getCompra() != null && entity.getCompra().getCliente() != null ? entity.getCompra().getCliente().getNombre() : null);
-        dto.setProductoTitulo(entity.getProducto() != null ? entity.getProducto().getTitulo() : null);
+        PurchaseItemDTO dto = new PurchaseItemDTO();
+        dto.setPurchaseItemId(entity.getPurchaseItemId());
+        dto.setPurchaseId(entity.getPurchase() != null ? entity.getPurchase().getPurchaseId() : null);
+        dto.setProductId(entity.getProduct() != null ? entity.getProduct().getProductId() : null);
+        dto.setBusinessId(entity.getBusiness() != null ? entity.getBusiness().getBusinessId() : null);
+        dto.setQuantity(entity.getQuantity());
+        dto.setUnitPrice(entity.getUnitPrice());
+        dto.setSubtotal(entity.getSubtotal());
+        dto.setApproved(Boolean.TRUE.equals(entity.getApproved()));
+        dto.setPurchaseStatus(entity.getPurchase() != null ? entity.getPurchase().getStatus() : null);
+        dto.setDeliveryAddress(entity.getPurchase() != null ? entity.getPurchase().getDeliveryAddress() : null);
+        dto.setCustomerId(entity.getPurchase() != null && entity.getPurchase().getCustomer() != null ? entity.getPurchase().getCustomer().getCustomerId() : null);
+        dto.setCustomerName(entity.getPurchase() != null && entity.getPurchase().getCustomer() != null ? entity.getPurchase().getCustomer().getName() : null);
+        dto.setProductTitle(entity.getProduct() != null ? entity.getProduct().getTitle() : null);
 
         return dto;
     }
 
-    public CompraItemEntity toEntity(CompraItemDTO dto) {
+    public PurchaseItemEntity toEntity(PurchaseItemDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        CompraItemEntity entity = new CompraItemEntity();
-        entity.setCompraItemId(dto.getCompraItemId());
-        entity.setCantidad(dto.getCantidad());
-        entity.setPrecioUnitario(dto.getPrecioUnitario());
-        entity.setPrecioSubtotal(dto.getPrecioSubtotal());
-        entity.setAprobado(dto.getAprobado());
+        PurchaseItemEntity entity = new PurchaseItemEntity();
+        entity.setPurchaseItemId(dto.getPurchaseItemId());
+        entity.setQuantity(dto.getQuantity());
+        entity.setUnitPrice(dto.getUnitPrice());
+        entity.setSubtotal(dto.getSubtotal());
+        entity.setApproved(dto.getApproved());
 
         return entity;
     }

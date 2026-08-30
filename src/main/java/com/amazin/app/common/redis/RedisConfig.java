@@ -34,7 +34,7 @@ public class RedisConfig {
 	private String redisPassword;
 
 	// crea ObjectMapper con soporte para LocalDateTime
-	private ObjectMapper crearObjectMapper() {
+	private ObjectMapper createObjectMapper() {
 		ObjectMapper mapper = new ObjectMapper();
 		mapper.registerModule(new JavaTimeModule());
 		mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
@@ -65,7 +65,7 @@ public class RedisConfig {
 		template.setHashKeySerializer(new StringRedisSerializer());
 
 		GenericJackson2JsonRedisSerializer valueSerializer = new GenericJackson2JsonRedisSerializer(
-				crearObjectMapper());
+				createObjectMapper());
 		template.setValueSerializer(valueSerializer);
 		template.setHashValueSerializer(valueSerializer);
 
@@ -81,22 +81,22 @@ public class RedisConfig {
 		return container;
 	}
 
-	// canal de Redis para publicar actualizaciones de entregas
+	// canal de Redis para publish updatees de deliveries
 	@Bean
 	public ChannelTopic deliveryTopic() {
 		return new ChannelTopic("delivery:updates");
 	}
 
-	// ObjectMapper configurado para Redis, compartido entre servicios
+	// ObjectMapper configurado para Redis, compartido entre services
 	@Bean("redisObjectMapper")
 	public ObjectMapper redisObjectMapper() {
-		return crearObjectMapper();
+		return createObjectMapper();
 	}
 
 	// serializador JSON para Redis Pub/Sub
 	@Bean
 	public GenericJackson2JsonRedisSerializer jsonRedisSerializer() {
-		return new GenericJackson2JsonRedisSerializer(crearObjectMapper());
+		return new GenericJackson2JsonRedisSerializer(createObjectMapper());
 	}
 
 	// configuración de caché con Redis como backend

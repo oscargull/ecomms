@@ -1,6 +1,6 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
-import com.amazin.app.cliente.model.ClienteEntity;
+import com.amazin.app.customer.model.CustomerEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,77 +13,77 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "compras")
+@Table(name = "purchases")
 @Getter @Setter
 @NoArgsConstructor
-public class CompraEntity {
+public class PurchaseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "compra_id")
-    private Long compraId;
+    @Column(name = "purchase_id")
+    private Long purchaseId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private ClienteEntity cliente;
+    @JoinColumn(name = "customer_id", nullable = false)
+    private CustomerEntity customer;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado")
-    private EstadoCompra estado = EstadoCompra.PENDIENTE;
+    @Column(name = "status")
+    private PurchaseStatus status = PurchaseStatus.PENDING;
 
-    @Column(name = "fecha_compra")
-    private LocalDateTime fechaCompra;
+    @Column(name = "purchase_date")
+    private LocalDateTime purchaseDate;
 
-    @Column(name = "fecha_entrega_esperada")
-    private LocalDate fechaEntregaEsperada;
+    @Column(name = "expected_delivery_date")
+    private LocalDate expectedDeliveryDate;
 
-    @Column(name = "fecha_entrega_real")
-    private LocalDateTime fechaEntregaReal;
+    @Column(name = "actual_delivery_date")
+    private LocalDateTime actualDeliveryDate;
 
-    @Column(name = "precio_total", precision = 10, scale = 2)
-    private BigDecimal precioTotal = BigDecimal.ZERO;
+    @Column(name = "total_price", precision = 10, scale = 2)
+    private BigDecimal totalPrice = BigDecimal.ZERO;
 
-    @Column(name = "descripcion", length = 500)
-    private String descripcion;
+    @Column(name = "description", length = 500)
+    private String description;
 
-    @Column(name = "direccion_entrega", length = 255)
-    private String direccionEntrega;
+    @Column(name = "delivery_address", length = 255)
+    private String deliveryAddress;
 
-    @Column(name = "metodo_pago", length = 50)
-    private String metodoPago;
+    @Column(name = "payment_method", length = 50)
+    private String paymentMethod;
 
-    @Column(name = "contacto_nombre", length = 120)
-    private String contactoNombre;
+    @Column(name = "contact_name", length = 120)
+    private String contactName;
 
-    @Column(name = "contacto_email", length = 120)
-    private String contactoEmail;
+    @Column(name = "contact_email", length = 120)
+    private String contactEmail;
 
-    @Column(name = "contacto_telefono", length = 40)
-    private String contactoTelefono;
+    @Column(name = "contact_phone", length = 40)
+    private String contactPhone;
 
     /**
-     * Coste total de entrega asociado a esta compra (incluye posibles suplementos
-     * por estar fuera del radio de entrega de alguna tienda).
+     * Coste total de delivery asociado a esta purchase (incluye posibles suplementos
+     * por estar fuera del radio de delivery de alguna store).
      */
     @Column(name = "delivery_cost", precision = 10, scale = 2)
     private BigDecimal deliveryCost = BigDecimal.ZERO;
 
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public enum EstadoCompra {
-        PENDIENTE,
-        CONFIRMADA,
-        EN_PREPARACION,
-        ENVIADA,
-        ENTREGADA,
-        CANCELADA
+    public enum PurchaseStatus {
+        PENDING,
+        CONFIRMED,
+        PREPARING,
+        SHIPPED,
+        DELIVERED,
+        CANCELLED
     }
-    public CompraEntity(ClienteEntity cliente) {
-        this.cliente = cliente;
+    public PurchaseEntity(CustomerEntity customer) {
+        this.customer = customer;
     }
 }

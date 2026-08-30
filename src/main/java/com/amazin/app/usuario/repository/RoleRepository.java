@@ -1,6 +1,6 @@
-package com.amazin.app.usuario.repository;
+package com.amazin.app.user.repository;
 
-import com.amazin.app.usuario.model.RoleEntity;
+import com.amazin.app.user.model.RoleEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

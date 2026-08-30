@@ -1,19 +1,19 @@
-package com.amazin.app.cliente.service;
+package com.amazin.app.customer.service;
 
-import com.amazin.app.cliente.model.ClienteDTO;
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.cliente.model.ClienteFavoritoEntity;
-import com.amazin.app.cliente.model.ClienteFavoritoId;
-import com.amazin.app.cliente.model.ClienteMapper;
-import com.amazin.app.cliente.repository.ClienteFavoritoRepository;
-import com.amazin.app.cliente.repository.ClienteRepository;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
-import com.amazin.app.localizacion.service.LocalizacionService;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.repository.ProductoRepository;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.customer.model.CustomerDTO;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.customer.model.CustomerFavoriteEntity;
+import com.amazin.app.customer.model.CustomerFavoriteId;
+import com.amazin.app.customer.model.CustomerMapper;
+import com.amazin.app.customer.repository.CustomerFavoriteRepository;
+import com.amazin.app.customer.repository.CustomerRepository;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.location.dto.LocationDTO;
+import com.amazin.app.location.service.LocationService;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.repository.ProductRepository;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.UserRepository;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,189 +24,189 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
-public class ClienteServiceImpl implements ClienteService {
+public class CustomerServiceImpl implements CustomerService {
 
-    private static final Logger logger = LoggerFactory.getLogger(ClienteServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(CustomerServiceImpl.class);
     
-    private final ClienteRepository clienteRepository;
-    private final ClienteMapper clienteMapper;
-    private final LocalizacionService localizacionService;
+    private final CustomerRepository customerRepository;
+    private final CustomerMapper customerMapper;
+    private final LocationService locationService;
     private final UserRepository userRepository;
-    private final ClienteFavoritoRepository clienteFavoritoRepository;
-    private final ProductoRepository productoRepository;
+    private final CustomerFavoriteRepository customerFavoriteRepository;
+    private final ProductRepository productRepository;
 
-    public ClienteServiceImpl(
-            ClienteRepository clienteRepository,
-            ClienteMapper clienteMapper,
-            LocalizacionService localizacionService,
+    public CustomerServiceImpl(
+            CustomerRepository customerRepository,
+            CustomerMapper customerMapper,
+            LocationService locationService,
             UserRepository userRepository,
-            ClienteFavoritoRepository clienteFavoritoRepository,
-            ProductoRepository productoRepository) {
-        this.clienteRepository = clienteRepository;
-        this.clienteMapper = clienteMapper;
-        this.localizacionService = localizacionService;
+            CustomerFavoriteRepository customerFavoriteRepository,
+            ProductRepository productRepository) {
+        this.customerRepository = customerRepository;
+        this.customerMapper = customerMapper;
+        this.locationService = locationService;
         this.userRepository = userRepository;
-        this.clienteFavoritoRepository = clienteFavoritoRepository;
-        this.productoRepository = productoRepository;
+        this.customerFavoriteRepository = customerFavoriteRepository;
+        this.productRepository = productRepository;
     }
 
     @Override
-    public List<ClienteDTO> listarTodosLosClientes() {
-        List<ClienteEntity> clientes = clienteRepository.findAll();
-        return clientes.stream()
-            .map(clienteMapper::toDTO)
+    public List<CustomerDTO> listAllCustomers() {
+        List<CustomerEntity> customers = customerRepository.findAll();
+        return customers.stream()
+            .map(customerMapper::toDTO)
             .collect(Collectors.toList());
     }
 
     @Override
-    public ClienteEntity actualizarCliente(Long id, ClienteEntity clienteActualizado) {
-        Optional<ClienteEntity> clienteExistente = clienteRepository.findById(id);
-        if (clienteExistente.isPresent()) {
-            ClienteEntity cliente = clienteExistente.get();
-            cliente.setNombre(clienteActualizado.getNombre());
-            cliente.setApellidos(clienteActualizado.getApellidos());
-            cliente.setTelefono(clienteActualizado.getTelefono());
-            cliente.setLocalizacion(localizacionService.merge(
-                    cliente.getLocalizacion(),
-                    clienteActualizado.getLocalizacion()
+    public CustomerEntity updateCustomer(Long id, CustomerEntity customerUpdated) {
+        Optional<CustomerEntity> customerExisting = customerRepository.findById(id);
+        if (customerExisting.isPresent()) {
+            CustomerEntity customer = customerExisting.get();
+            customer.setName(customerUpdated.getName());
+            customer.setLastNames(customerUpdated.getLastNames());
+            customer.setPhone(customerUpdated.getPhone());
+            customer.setLocation(locationService.merge(
+                    customer.getLocation(),
+                    customerUpdated.getLocation()
             ));
-            return clienteRepository.save(cliente);
+            return customerRepository.save(customer);
         }
         return null;
     }
 
     @Override
-    public void eliminarCliente(Long id) {
-        clienteRepository.deleteById(id);
+    public void deleteCustomer(Long id) {
+        customerRepository.deleteById(id);
     }
 
     @Override
-    public Optional<ClienteEntity> obtenerPorId(Long id) {
-        return clienteRepository.findById(id);
+    public Optional<CustomerEntity> getById(Long id) {
+        return customerRepository.findById(id);
     }
 
     @Override
-    public ClienteDTO guardarCliente(ClienteDTO clienteDTO) {
-        ClienteEntity clienteEntity = clienteMapper.toEntity(clienteDTO);
-        clienteEntity.setLocalizacion(localizacionService.merge(null, clienteEntity.getLocalizacion()));
-        ClienteEntity saved = clienteRepository.save(clienteEntity);
-        return clienteMapper.toDTO(saved);
+    public CustomerDTO saveCustomer(CustomerDTO customerDTO) {
+        CustomerEntity customerEntity = customerMapper.toEntity(customerDTO);
+        customerEntity.setLocation(locationService.merge(null, customerEntity.getLocation()));
+        CustomerEntity saved = customerRepository.save(customerEntity);
+        return customerMapper.toDTO(saved);
     }
 
     @Override
-    public ClienteDTO actualizarLocalizacionCliente(Long clienteId, LocalizacionDTO localizacionDTO) {
-        logger.info("Actualizando ubicación del cliente con ID: {}", clienteId);
+    public CustomerDTO updateCustomerLocation(Long customerId, LocationDTO locationDTO) {
+        logger.info("Actualizando location del customer con ID: {}", customerId);
         
-        if (localizacionDTO == null) {
-            throw new IllegalArgumentException("LocalizacionDTO no puede ser nulo");
+        if (locationDTO == null) {
+            throw new IllegalArgumentException("LocationDTO no puede ser nulo");
         }
 
-        if (localizacionDTO.getLatitud() == null || localizacionDTO.getLongitud() == null) {
-            throw new IllegalArgumentException("Latitud y longitud son requeridas");
+        if (locationDTO.getLatitude() == null || locationDTO.getLongitude() == null) {
+            throw new IllegalArgumentException("Latitude y longitude son requeridas");
         }
 
-        ClienteEntity cliente = clienteRepository.findById(clienteId)
-            .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado con ID: " + clienteId));
+        CustomerEntity customer = customerRepository.findById(customerId)
+            .orElseThrow(() -> new IllegalArgumentException("Customer not found con ID: " + customerId));
 
-        // actualizar o crear localización usando LocalizacionService
-        LocalizacionEntity existingLocalizacion = cliente.getLocalizacion();
-        LocalizacionEntity updatedLocalizacion = localizacionService.actualizarLocalizacion(
-            existingLocalizacion, 
-            localizacionDTO
+        // update o create localización usando LocationService
+        LocationEntity existingLocation = customer.getLocation();
+        LocationEntity updatedLocation = locationService.updateLocation(
+            existingLocation, 
+            locationDTO
         );
         
-        cliente.setLocalizacion(updatedLocalizacion);
-        ClienteEntity saved = clienteRepository.save(cliente);
-        return clienteMapper.toDTO(saved);
+        customer.setLocation(updatedLocation);
+        CustomerEntity saved = customerRepository.save(customer);
+        return customerMapper.toDTO(saved);
     }
 
     @Override
-    public ClienteDTO obtenerClientePorUsername(String username) {
-        UsuarioEntity usuario = userRepository.findByUsername(username)
-            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + username));
+    public CustomerDTO getCustomerByUsername(String username) {
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("User no found: " + username));
         
-        Optional<ClienteEntity> cliente = clienteRepository.findByUsuario(usuario);
-        return cliente.map(clienteMapper::toDTO).orElse(null);
+        Optional<CustomerEntity> customer = customerRepository.findByUser(user);
+        return customer.map(customerMapper::toDTO).orElse(null);
     }
 
     @Override
-    public List<ProductoEntity> obtenerFavoritosPorUsername(String username) {
-        ClienteEntity cliente = obtenerClientePorUsuario(username);
+    public List<ProductEntity> getFavoritesByUsername(String username) {
+        CustomerEntity customer = getCustomerByUser(username);
 
-        return clienteFavoritoRepository.findByCliente(cliente).stream()
-            .map(ClienteFavoritoEntity::getProducto)
+        return customerFavoriteRepository.findByCustomer(customer).stream()
+            .map(CustomerFavoriteEntity::getProduct)
             .collect(Collectors.toList());
     }
 
     @Override
-    public void agregarProductoAFavoritos(String username, Long productoId) {
-        ClienteEntity cliente = obtenerClientePorUsuario(username);
-        ProductoEntity producto = productoRepository.findById(productoId)
-            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + productoId));
+    public void addProductToFavorites(String username, Long productId) {
+        CustomerEntity customer = getCustomerByUser(username);
+        ProductEntity product = productRepository.findById(productId)
+            .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
 
-        if (clienteFavoritoRepository.existsByClienteAndProducto(cliente, producto)) {
-            return; // ya es favorito, no hacer nada
+        if (customerFavoriteRepository.existsByCustomerAndProduct(customer, product)) {
+            return; // ya es favorite, no make nada
         }
 
-        ClienteFavoritoEntity favorito = new ClienteFavoritoEntity();
-        favorito.setId(new ClienteFavoritoId(cliente.getClienteId(), producto.getProductoId()));
-        favorito.setCliente(cliente);
-        favorito.setProducto(producto);
-        // fecha_agregado se rellena automáticamente por @CreationTimestamp
-        clienteFavoritoRepository.save(favorito);
+        CustomerFavoriteEntity favorite = new CustomerFavoriteEntity();
+        favorite.setId(new CustomerFavoriteId(customer.getCustomerId(), product.getProductId()));
+        favorite.setCustomer(customer);
+        favorite.setProduct(product);
+        // added_date se rellena automáticamente por @CreationTimestamp
+        customerFavoriteRepository.save(favorite);
     }
 
     @Override
-    public void eliminarProductoDeFavoritos(String username, Long productoId) {
-        ClienteEntity cliente = obtenerClientePorUsuario(username);
-        ProductoEntity producto = productoRepository.findById(productoId)
-            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + productoId));
+    public void deleteProductFromFavorites(String username, Long productId) {
+        CustomerEntity customer = getCustomerByUser(username);
+        ProductEntity product = productRepository.findById(productId)
+            .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
 
-        clienteFavoritoRepository.deleteByClienteAndProducto(cliente, producto);
+        customerFavoriteRepository.deleteByCustomerAndProduct(customer, product);
     }
 
     @Override
-    public boolean esProductoFavorito(String username, Long productoId) {
-        ClienteEntity cliente = obtenerClientePorUsuario(username);
-        ProductoEntity producto = productoRepository.findById(productoId)
-            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + productoId));
+    public boolean isProductFavorite(String username, Long productId) {
+        CustomerEntity customer = getCustomerByUser(username);
+        ProductEntity product = productRepository.findById(productId)
+            .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
 
-        return clienteFavoritoRepository.existsByClienteAndProducto(cliente, producto);
+        return customerFavoriteRepository.existsByCustomerAndProduct(customer, product);
     }
 
-    // método helper para obtener ClienteEntity por username, reutilizado en múltiples métodos
-    private ClienteEntity obtenerClientePorUsuario(String username) {
-        UsuarioEntity usuario = userRepository.findByUsername(username)
-            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + username));
-        return clienteRepository.findByUsuario(usuario)
-            .orElseThrow(() -> new IllegalArgumentException("Cliente no encontrado para el usuario: " + username));
+    // método helper para get CustomerEntity por username, reutilizado en múltiples méall
+    private CustomerEntity getCustomerByUser(String username) {
+        UserEntity user = userRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("User no found: " + username));
+        return customerRepository.findByUser(user)
+            .orElseThrow(() -> new IllegalArgumentException("Customer not found para el user: " + username));
     }
 
-    // crea automáticamente un perfil de Cliente cuando un usuario se registra con rol CLIENTE
-    // similar a como crearNegocioDesdePOI funciona para usuarios VENDEDOR
+    // crea automáticamente un perfil de Customer cuando un user se registra con rol CUSTOMER
+    // similar a como createBusinessFromPOI funciona para users SELLER
     @Override
-    public void crearClienteDesdeUsuario(UsuarioEntity usuario) {
-        // verificar si el cliente ya existe para este usuario
-        if (clienteRepository.findByUsuario(usuario).isPresent()) {
-            return; // cliente ya existe, saltar creación
+    public void createCustomerFromUser(UserEntity user) {
+        // verify si el customer ya existe para este user
+        if (customerRepository.findByUser(user).isPresent()) {
+            return; // customer ya existe, saltar creación
         }
 
-        // crear nueva entidad Cliente
-        ClienteEntity cliente = new ClienteEntity();
-        cliente.setUsuario(usuario);
+        // create nueva entity Customer
+        CustomerEntity customer = new CustomerEntity();
+        customer.setUser(user);
         
-        // usar nombre del usuario, o username como alternativa
-        String nombre = usuario.getNombre();
-        if (nombre == null || nombre.trim().isEmpty()) {
-            nombre = usuario.getUsername();
+        // usar name del user, o username como alternativa
+        String name = user.getName();
+        if (name == null || name.trim().isEmpty()) {
+            name = user.getUsername();
         }
-        cliente.setNombre(nombre);
+        customer.setName(name);
         
         // establecer valores por defecto
-        cliente.setActivo(true);
+        customer.setActive(true);
         
-        // guardar cliente
-        clienteRepository.save(cliente);
+        // save customer
+        customerRepository.save(customer);
     }
 }
 

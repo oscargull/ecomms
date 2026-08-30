@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DTO para rutas rankeadas por eficiencia desde el servicio de router externo
- * Usa @JsonAlias para leer snake_case del servicio Python
+ * DTO para routes rankeadas por eficiencia desde el service de router externo
+ * Usa @JsonAlias para leer snake_case del service Python
  * pero serializa en camelCase para el frontend
  */
 @Data
@@ -20,20 +20,20 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RankedRutaDTO {
-    @JsonAlias("route_index")  // Permite leer snake_case del servicio Python
+public class RankedRouteDTO {
+    @JsonAlias("route_index")  // Permite leer snake_case del service Python
     private int routeIndex;  // Serializa como camelCase al frontend
     
-    @JsonAlias("efficiency_score")  // Permite leer snake_case del servicio Python
+    @JsonAlias("efficiency_score")  // Permite leer snake_case del service Python
     private double efficiencyScore; // Score de eficiencia (0-1), serializa como camelCase
     
-    @JsonAlias("efficiency_percentage")  // Permite leer snake_case del servicio Python
+    @JsonAlias("efficiency_percentage")  // Permite leer snake_case del service Python
     private double efficiencyPercentage; // Porcentaje de eficiencia (0-100), serializa como camelCase
     
-    @JsonAlias("duration_minutes")  // Permite leer snake_case del servicio Python
+    @JsonAlias("duration_minutes")  // Permite leer snake_case del service Python
     private double durationMinutes;  // Serializa como camelCase al frontend
     
-    @JsonAlias("distance_km")  // Permite leer snake_case del servicio Python
+    @JsonAlias("distance_km")  // Permite leer snake_case del service Python
     private double distanceKm;  // Serializa como camelCase al frontend
     
     private List<List<Double>> geometry; // Lista de [lon, lat] para GeoJSON

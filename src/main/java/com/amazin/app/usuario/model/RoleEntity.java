@@ -1,4 +1,4 @@
-package com.amazin.app.usuario.model;
+package com.amazin.app.user.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -23,6 +23,6 @@ public class RoleEntity/* implements GrantedAuthority */{
     private String name;
 
     @ManyToMany(mappedBy = "roles")
-    private Set<UsuarioEntity> usuarios = new LinkedHashSet<>();
+    private Set<UserEntity> users = new LinkedHashSet<>();
 
 }

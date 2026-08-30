@@ -1,9 +1,9 @@
 package com.amazin.app.config;
 
 import com.amazin.app.common.auth.JwtAuthenticationFilter;
-import com.amazin.app.usuario.model.UsuarioDetails;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.UserRepository;
+import com.amazin.app.user.model.AppUserDetails;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -49,17 +49,17 @@ public class SecurityConfig {
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
         return usernameOrEmail -> {
-            // Intentar buscar por username primero
-            Optional<UsuarioEntity> usuarioOpt = userRepository.findByUsername(usernameOrEmail);
+            // Intentar search por username primero
+            Optional<UserEntity> userOpt = userRepository.findByUsername(usernameOrEmail);
             
             // Si no se encuentra por username, intentar por email
-            if (usuarioOpt.isEmpty()) {
-                usuarioOpt = userRepository.findByEmail(usernameOrEmail);
+            if (userOpt.isEmpty()) {
+                userOpt = userRepository.findByEmail(usernameOrEmail);
             }
             
-            UsuarioEntity usuario = usuarioOpt
+            UserEntity user = userOpt
                     .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-            return new UsuarioDetails(usuario);
+            return new AppUserDetails(user);
         };
     }
 
@@ -82,7 +82,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Comentario en español: orígenes permitidos para desarrollo (Vite, panel admin y servicios locales).
+        // Comment en español: orígenes permitidos para desarrollo (Vite, panel admin y services locales).
         configuration.setAllowedOrigins(Arrays.asList(
             "http://localhost:5173",
             "http://127.0.0.1:5173",
@@ -115,25 +115,25 @@ public class SecurityConfig {
                         
                         // Public endpoints
                         .requestMatchers("/", "/about", "/login", "/api/login", "/api/register", "/search", "/account", "/index.html",
-                                "/productos",
+                                "/products",
                                 "/api/tools/**",  // LangChain agent tool endpoints - public for now
                                 "/static/**",
                                 "/assets/**",
-                                "/api/negocios/**",
+                                "/api/businesses/**",
                                 "/*.js", "/*.css", "/*.json", "/*.tsx", "/*.ts", "/*.jsx", "/*.html", "/*.svg").permitAll()
 
-                        // Endpoints de setup de negocio accesibles sin autenticación (GET & POST)
+                        // Endpoints de setup de business accesibles sin autenticación (GET & POST)
                         .requestMatchers(HttpMethod.GET, "/api/setup/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/setup/**").permitAll()
 
-                        // Seguridad de la obtencion de productos de OpenFoodFacts
+                        // Seguridad de la obtencion de products de OpenFoodFacts
                         .requestMatchers(HttpMethod.GET,
-                                "/api/productos/openfoodfacts/stream",
-                                "/api/productos/openfoodfacts/stream/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/openfoodfacts/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/buscar-embedings").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**").hasAnyRole("CLIENTE", "USER", "VENDEDOR", "ADMIN")
-                        .requestMatchers("/api/productos/**").hasAnyRole("VENDEDOR", "ADMIN")
+                                "/api/products/openfoodfacts/stream",
+                                "/api/products/openfoodfacts/stream/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/openfoodfacts/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/search-embeddings").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
+                        .requestMatchers("/api/products/**").hasAnyRole("SELLER", "ADMIN")
 
                         // Admin AI feature toggle (must be authenticated, any role)
                         .requestMatchers(HttpMethod.POST, "/api/admin/ai/features/data-beautifying").authenticated()
@@ -148,25 +148,25 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/delivery/active").permitAll()
                         // Endpoint dedicado para AgentAuto - completamente público
                         .requestMatchers(HttpMethod.POST, "/api/delivery/agentauto/**").permitAll()
-                        // Permitir acceso a entregas activas de Redis para clientes autenticados
-                        .requestMatchers(HttpMethod.GET, "/api/delivery/redis/active").hasAnyRole("CLIENTE", "USER", "VENDEDOR", "ADMIN")
-                        .requestMatchers("/api/delivery/**").hasAnyRole("CLIENTE", "USER", "VENDEDOR", "ADMIN")
+                        // Permitir acceso a deliveries activas de Redis para customers authenticateds
+                        .requestMatchers(HttpMethod.GET, "/api/delivery/redis/active").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
+                        .requestMatchers("/api/delivery/**").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
 
-                        // Delivery endpoints for pedidos (back-office)
-                        .requestMatchers("/api/pedidos/delivery/**").hasAnyRole("VENDEDOR", "ADMIN")
+                        // Delivery endpoints for orders (back-office)
+                        .requestMatchers("/api/orders/delivery/**").hasAnyRole("SELLER", "ADMIN")
                         
-                        // Vendedor endpoints (vendedor or admin) - MUST come before general negocios GET
-                        .requestMatchers("/api/pedidos/**", "/api/proveedores/**"
+                        // Seller endpoints (seller or admin) - MUST come before general businesses GET
+                        .requestMatchers("/api/orders/**", "/api/suppliers/**"
                                  
-                                ).hasAnyRole("VENDEDOR", "ADMIN")
+                                ).hasAnyRole("SELLER", "ADMIN")
                         
-                        // Cliente/Ventas endpoints
+                        // Customer/Sales endpoints
                         // Endpoints públicos para AgentAuto
-                        .requestMatchers(HttpMethod.GET, "/api/compras/negocios/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/compras/items/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/compras/checkout").permitAll()
-                        // Endpoints de compra del cliente (cliente, user o admin)
-                        .requestMatchers("/api/compras/**", "/api/clientes/**").hasAnyRole("CLIENTE", "USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/purchases/businesses/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/purchases/items/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/purchases/checkout").permitAll()
+                        // Endpoints de purchase del customer (customer, user o admin)
+                        .requestMatchers("/api/purchases/**", "/api/customers/**").hasAnyRole("CUSTOMER", "USER", "ADMIN")
                         
                         // Chat endpoint - público para permitir uso desde la landing (Welcome) sin login.
                         // IMPORTANTE: si en el futuro se añaden acciones sensibles aquí,
@@ -182,13 +182,13 @@ public class SecurityConfig {
                         // User tokens endpoints (FCM token management) - authenticated users
                         .requestMatchers("/api/user-tokens/**").authenticated()
                         
-                        // Public GET requests for negocios (list, by id, pendientes, cercanos) - after specific POST endpoints
+                        // Public GET requests for businesses (list, by id, pending, nearbys) - after specific POST endpoints
                         .requestMatchers(HttpMethod.GET, 
-                                "/api/negocios", 
-                                "/api/negocios/**", 
-                                "/api/negocios/pendientes",
-                                "/api/negocios/cercanos/**",
-                                "/api/negocios/cercanos/cliente/**").permitAll()
+                                "/api/businesses", 
+                                "/api/businesses/**", 
+                                "/api/businesses/pending",
+                                "/api/businesses/nearby/**",
+                                "/api/businesses/nearby/customer/**").permitAll()
                         
                         // All other requests require authentication
                         .anyRequest().authenticated()

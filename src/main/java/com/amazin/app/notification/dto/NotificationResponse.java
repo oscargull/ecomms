@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * DTO para la respuesta del servicio de notificaciones
+ * DTO para la response del service de notifications
  */
 @Getter
 @Setter

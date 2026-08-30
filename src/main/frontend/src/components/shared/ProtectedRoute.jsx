@@ -30,9 +30,9 @@ export default function ProtectedRoute({ children, requiredRole = null }) {
   // Si se requiere un rol específico y el usuario no lo tiene, redirigir según su rol
   if (requiredRole && userRole !== requiredRole) {
     // Redirigir según el rol del usuario
-    if (userRole === 'CLIENTE') {
+    if (userRole === 'CUSTOMER') {
       return <Navigate to="/home" replace />;
-    } else if (userRole === 'VENDEDOR') {
+    } else if (userRole === 'SELLER') {
       return <Navigate to="/vendedor/mi-tienda" replace />;
     } else if (userRole === 'ADMIN') {
       return <Navigate to="/admin/dashboard" replace />;

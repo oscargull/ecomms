@@ -34,8 +34,8 @@ export default function Sidebar({ isOpen, onClose }) {
     >
       {isOpen && (
         <div className="h-100 overflow-y-auto" style={{ width: '280px' }}>
-          {userRole === 'CLIENTE' && <ClienteSidePanel />}
-          {userRole === 'VENDEDOR' && <VendedorSidePanel selectedBusiness={myBusiness} />}
+          {userRole === 'CUSTOMER' && <ClienteSidePanel />}
+          {userRole === 'SELLER' && <VendedorSidePanel selectedBusiness={myBusiness} />}
           {userRole === 'ADMIN' && <AdminSidePanel />}
         </div>
       )}

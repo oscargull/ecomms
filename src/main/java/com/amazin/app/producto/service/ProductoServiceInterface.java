@@ -1,21 +1,21 @@
-package com.amazin.app.producto.service;
+package com.amazin.app.product.service;
 
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.product.model.ProductEntity;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface ProductoServiceInterface {
+public interface ProductServiceInterface {
 
-    public ProductoEntity crearProducto(ProductoEntity productoEntity);
-    public ProductoEntity actualizarProducto(Long id, ProductoEntity productoEntityActualizado);
-    public void eliminarProducto(Long id);
+    public ProductEntity createProduct(ProductEntity productEntity);
+    public ProductEntity updateProduct(Long id, ProductEntity productEntityUpdated);
+    public void deleteProduct(Long id);
 
-    public List<ProductoEntity> listarProductos();
-    public List<ProductoEntity> listarPorCategoria(String categoria);
-    public List<ProductoEntity> listarPorPrecioMayorQue(Double precio);
+    public List<ProductEntity> listProducts();
+    public List<ProductEntity> listByCategory(String category);
+    public List<ProductEntity> listByPriceGreaterThan(Double price);
 
 
-    public Optional<ProductoEntity> obtenerPorId(Long id);
+    public Optional<ProductEntity> getById(Long id);
 
 }

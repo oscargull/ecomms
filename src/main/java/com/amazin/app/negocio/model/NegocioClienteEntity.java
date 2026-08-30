@@ -1,6 +1,6 @@
-package com.amazin.app.negocio.model;
+package com.amazin.app.business.model;
 
-import com.amazin.app.cliente.model.ClienteEntity;
+import com.amazin.app.customer.model.CustomerEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -9,37 +9,37 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "negocio_clientes")
+@Table(name = "business_customers")
 @Getter
 @Setter
 @NoArgsConstructor
-public class NegocioClienteEntity {
+public class BusinessCustomerEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "negocio_cliente_id")
-    private Long negocioClienteId;
+    @Column(name = "business_customer_id")
+    private Long businessCustomerId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "negocio_id", nullable = false)
-    private NegocioEntity negocio;
+    @JoinColumn(name = "business_id", nullable = false)
+    private BusinessEntity business;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private ClienteEntity cliente;
+    @JoinColumn(name = "customer_id", nullable = false)
+    private CustomerEntity customer;
 
     /**
-     * Indica si el cliente es VIP para este negocio concreto.
-     * Clientes VIP no deberían pagar costes extra de entrega para esta tienda.
+     * Indica si el customer es VIP para este business concreto.
+     * Customers VIP no deberían pagar costes extra de delivery para esta store.
      */
     @Column(name = "es_vip", nullable = false)
     private Boolean esVip = Boolean.FALSE;
 
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }
 
 

@@ -46,7 +46,7 @@ function Register() {
             const data = await apiClient.post('/register', {
                 username: registerData.username,
                 password: registerData.password,
-                nombre: registerData.nombre,
+                name: registerData.nombre,
                 email: registerData.email,
                 roles: roles
             });

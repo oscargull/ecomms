@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.compra.model;
+package com.amazin.app.transaction.purchase.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -11,43 +11,43 @@ import java.math.BigDecimal;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class CompraItemDTO {
-    @JsonProperty("compra_item_id")
-    private Long compraItemId;
+public class PurchaseItemDTO {
+    @JsonProperty("purchase_item_id")
+    private Long purchaseItemId;
 
-    @JsonProperty("compra_id")
-    private Long compraId;
+    @JsonProperty("purchase_id")
+    private Long purchaseId;
 
-    @JsonProperty("producto_id")
-    private Long productoId;
+    @JsonProperty("product_id")
+    private Long productId;
 
-    @JsonProperty("negocio_id")
-    private Long negocioId;
+    @JsonProperty("business_id")
+    private Long businessId;
 
-    private Integer cantidad;
+    private Integer quantity;
 
-    @JsonProperty("precio_unitario")
-    private BigDecimal precioUnitario;
+    @JsonProperty("unit_price")
+    private BigDecimal unitPrice;
 
-    @JsonProperty("precio_subtotal")
-    private BigDecimal precioSubtotal;
+    @JsonProperty("subtotal")
+    private BigDecimal subtotal;
 
-    @JsonProperty("aprobado")
-    private Boolean aprobado;
+    @JsonProperty("approved")
+    private Boolean approved;
 
-    @JsonProperty("compra_estado")
-    private CompraEntity.EstadoCompra compraEstado;
+    @JsonProperty("purchase_status")
+    private PurchaseEntity.PurchaseStatus purchaseStatus;
 
-    @JsonProperty("direccion_entrega")
-    private String direccionEntrega;
+    @JsonProperty("delivery_address")
+    private String deliveryAddress;
 
-    @JsonProperty("cliente_id")
-    private Long clienteId;
+    @JsonProperty("customer_id")
+    private Long customerId;
 
-    @JsonProperty("cliente_nombre")
-    private String clienteNombre;
+    @JsonProperty("customer_name")
+    private String customerName;
 
-    @JsonProperty("producto_titulo")
-    private String productoTitulo;
+    @JsonProperty("product_title")
+    private String productTitle;
 }
 

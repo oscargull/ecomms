@@ -1,4 +1,4 @@
-package com.amazin.app.proveedor.model;
+package com.amazin.app.supplier.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,97 +11,97 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "proveedores")
+@Table(name = "suppliers")
 @Getter @Setter
 @NoArgsConstructor
-public class ProveedorEntity {
+public class SupplierEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "proveedor_id")
-    private Long proveedorId;
+    @Column(name = "supplier_id")
+    private Long supplierId;
 
-    @Column(name = "nombre", nullable = false, length = 100)
-    private String nombre;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo", nullable = false, length = 50)
-    private TipoProveedor tipo = TipoProveedor.otros;
+    @Column(name = "type", nullable = false, length = 50)
+    private SupplierType type = SupplierType.other;
 
-    @Column(name = "distancia_a_zamora", precision = 5, scale = 2)
-    private BigDecimal distanciaAZamora;
+    @Column(name = "distance_to_zamora", precision = 5, scale = 2)
+    private BigDecimal distanceToZamora;
 
-    @Column(name = "direccion", length = 255)
-    private String direccion;
+    @Column(name = "address", length = 255)
+    private String address;
 
-    @Column(name = "ciudad", length = 100)
-    private String ciudad;
+    @Column(name = "city", length = 100)
+    private String city;
 
-    @Column(name = "codigo_postal", length = 20)
-    private String codigoPostal;
+    @Column(name = "postal_code", length = 20)
+    private String postalCode;
 
-    @Column(name = "pais", length = 100)
-    private String pais;
+    @Column(name = "country", length = 100)
+    private String country;
 
-    @Column(name = "telefono", length = 20)
-    private String telefono;
+    @Column(name = "phone", length = 20)
+    private String phone;
 
-    @Column(name = "sitio_web", length = 255)
-    private String sitioWeb;
+    @Column(name = "website", length = 255)
+    private String website;
 
     @Column(name = "email", length = 100)
     private String email;
 
-    @Column(name = "contacto_nombre", length = 100)
-    private String contactoNombre;
+    @Column(name = "contact_name", length = 100)
+    private String contactName;
 
-    @Column(name = "indice_efectividad", precision = 3, scale = 2)
-    private BigDecimal indiceEfectividad = BigDecimal.valueOf(1.00);
+    @Column(name = "effectiveness_index", precision = 3, scale = 2)
+    private BigDecimal effectivenessIndex = BigDecimal.valueOf(1.00);
 
-    @Column(name = "costo_envio_minimo", precision = 8, scale = 2)
-    private BigDecimal costoEnvioMinimo;
+    @Column(name = "shipping_cost_minimum", precision = 8, scale = 2)
+    private BigDecimal shippingCostMinimum;
 
-    @Column(name = "costo_envio_base", precision = 8, scale = 2)
-    private BigDecimal costoEnvioBase;
+    @Column(name = "shipping_cost_base", precision = 8, scale = 2)
+    private BigDecimal shippingCostBase;
 
-    @Column(name = "pedido_precio_minimo", precision = 8, scale = 2)
-    private BigDecimal pedidoPrecioMinimo;
+    @Column(name = "order_min_price", precision = 8, scale = 2)
+    private BigDecimal orderMinPrice;
 
-    @Column(name = "pedido_cantidad_minima")
-    private Integer pedidoCantidadMinima;
+    @Column(name = "order_min_quantity")
+    private Integer orderMinQuantity;
 
-    @Column(name = "valoracion_promedio", precision = 3, scale = 2)
-    private BigDecimal valoracionPromedio = BigDecimal.ZERO;
+    @Column(name = "average_rating", precision = 3, scale = 2)
+    private BigDecimal averageRating = BigDecimal.ZERO;
 
-    @Column(name = "total_valoraciones")
-    private Integer totalValoraciones = 0;
+    @Column(name = "total_ratings")
+    private Integer totalRatings = 0;
 
-    @Column(name = "activo")
-    private Boolean activo = true;
+    @Column(name = "active")
+    private Boolean active = true;
 
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public ProveedorEntity(String nombre) {
-        this.nombre = nombre;
+    public SupplierEntity(String name) {
+        this.name = name;
     }
 
-    public enum TipoProveedor {
-        alimentacion,
-        bebidas,
-        limpieza,
-        farmacia,
-        perfumeria,
-        electronica,
-        hogar,
-        jardin,
-        ropa,
-        juguetes,
-        otros
+    public enum SupplierType {
+        food,
+        beverages,
+        cleaning,
+        pharmacy,
+        perfumery,
+        electronics,
+        home,
+        garden,
+        clothing,
+        toys,
+        other
     }
 }
 

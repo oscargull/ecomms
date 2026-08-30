@@ -9,12 +9,12 @@ export default function BusinessApproval({ approvals, onApprove, onSetCommission
         </div>
       ) : (
         approvals.map((business) => (
-          <div key={business.negocioId} className="approval-item">
+          <div key={business.businessId} className="approval-item">
             <div className="approval-info">
-              <h5>{business.nombre}</h5>
-              <p className="text-muted">{business.tipo}</p>
-              <small className="d-block">Ciudad: {business.ciudad || 'N/D'}</small>
-              <small className="d-block">Registrado: {business.fechaRegistro || 'N/D'}</small>
+              <h5>{business.name}</h5>
+              <p className="text-muted">{business.type}</p>
+              <small className="d-block">Ciudad: {business.city || 'N/D'}</small>
+              <small className="d-block">Registrado: {business.registrationDate || 'N/D'}</small>
             </div>
             <div className="approval-actions d-flex flex-column gap-2">
               <button

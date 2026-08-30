@@ -1,94 +1,94 @@
-package com.amazin.app.proveedor.model;
+package com.amazin.app.supplier.model;
 
 import org.springframework.stereotype.Component;
 
 @Component
-public class ProveedorMapper {
+public class SupplierMapper {
 
-    public ProveedorDTO toDTO(ProveedorEntity entity) {
+    public SupplierDTO toDTO(SupplierEntity entity) {
         if (entity == null) {
             return null;
         }
 
-        ProveedorDTO dto = new ProveedorDTO();
-        dto.setProveedorId(entity.getProveedorId());
-        dto.setNombre(entity.getNombre());
-        dto.setTipo(entity.getTipo());
-        dto.setDistanciaAZamora(entity.getDistanciaAZamora());
-        dto.setDireccion(entity.getDireccion());
-        dto.setCiudad(entity.getCiudad());
-        dto.setCodigoPostal(entity.getCodigoPostal());
-        dto.setPais(entity.getPais());
-        dto.setTelefono(entity.getTelefono());
-        dto.setSitioWeb(entity.getSitioWeb());
+        SupplierDTO dto = new SupplierDTO();
+        dto.setSupplierId(entity.getSupplierId());
+        dto.setName(entity.getName());
+        dto.setType(entity.getType());
+        dto.setDistanceToZamora(entity.getDistanceToZamora());
+        dto.setAddress(entity.getAddress());
+        dto.setCity(entity.getCity());
+        dto.setPostalCode(entity.getPostalCode());
+        dto.setCountry(entity.getCountry());
+        dto.setPhone(entity.getPhone());
+        dto.setWebsite(entity.getWebsite());
         dto.setEmail(entity.getEmail());
-        dto.setContactoNombre(entity.getContactoNombre());
-        dto.setIndiceEfectividad(entity.getIndiceEfectividad());
-        dto.setCostoEnvioMinimo(entity.getCostoEnvioMinimo());
-        dto.setCostoEnvioBase(entity.getCostoEnvioBase());
-        dto.setPedidoPrecioMinimo(entity.getPedidoPrecioMinimo());
-        dto.setPedidoCantidadMinima(entity.getPedidoCantidadMinima());
-        dto.setValoracionPromedio(entity.getValoracionPromedio());
-        dto.setTotalValoraciones(entity.getTotalValoraciones());
-        dto.setActivo(entity.getActivo());
+        dto.setContactName(entity.getContactName());
+        dto.setEffectivenessIndex(entity.getEffectivenessIndex());
+        dto.setShippingCostMinimum(entity.getShippingCostMinimum());
+        dto.setShippingCostBase(entity.getShippingCostBase());
+        dto.setOrderMinPrice(entity.getOrderMinPrice());
+        dto.setOrderMinQuantity(entity.getOrderMinQuantity());
+        dto.setAverageRating(entity.getAverageRating());
+        dto.setTotalRatings(entity.getTotalRatings());
+        dto.setActive(entity.getActive());
 
         return dto;
     }
 
-    public ProveedorEntity toEntity(ProveedorDTO dto) {
+    public SupplierEntity toEntity(SupplierDTO dto) {
         if (dto == null) {
             return null;
         }
 
-        ProveedorEntity entity = new ProveedorEntity();
-        entity.setProveedorId(dto.getProveedorId());
-        entity.setNombre(dto.getNombre());
-        entity.setTipo(dto.getTipo());
-        entity.setDistanciaAZamora(dto.getDistanciaAZamora());
-        entity.setDireccion(dto.getDireccion());
-        entity.setCiudad(dto.getCiudad());
-        entity.setCodigoPostal(dto.getCodigoPostal());
-        entity.setPais(dto.getPais());
-        entity.setTelefono(dto.getTelefono());
-        entity.setSitioWeb(dto.getSitioWeb());
+        SupplierEntity entity = new SupplierEntity();
+        entity.setSupplierId(dto.getSupplierId());
+        entity.setName(dto.getName());
+        entity.setType(dto.getType());
+        entity.setDistanceToZamora(dto.getDistanceToZamora());
+        entity.setAddress(dto.getAddress());
+        entity.setCity(dto.getCity());
+        entity.setPostalCode(dto.getPostalCode());
+        entity.setCountry(dto.getCountry());
+        entity.setPhone(dto.getPhone());
+        entity.setWebsite(dto.getWebsite());
         entity.setEmail(dto.getEmail());
-        entity.setContactoNombre(dto.getContactoNombre());
-        entity.setIndiceEfectividad(dto.getIndiceEfectividad());
-        entity.setCostoEnvioMinimo(dto.getCostoEnvioMinimo());
-        entity.setCostoEnvioBase(dto.getCostoEnvioBase());
-        entity.setPedidoPrecioMinimo(dto.getPedidoPrecioMinimo());
-        entity.setPedidoCantidadMinima(dto.getPedidoCantidadMinima());
-        entity.setValoracionPromedio(dto.getValoracionPromedio());
-        entity.setTotalValoraciones(dto.getTotalValoraciones());
-        entity.setActivo(dto.getActivo());
+        entity.setContactName(dto.getContactName());
+        entity.setEffectivenessIndex(dto.getEffectivenessIndex());
+        entity.setShippingCostMinimum(dto.getShippingCostMinimum());
+        entity.setShippingCostBase(dto.getShippingCostBase());
+        entity.setOrderMinPrice(dto.getOrderMinPrice());
+        entity.setOrderMinQuantity(dto.getOrderMinQuantity());
+        entity.setAverageRating(dto.getAverageRating());
+        entity.setTotalRatings(dto.getTotalRatings());
+        entity.setActive(dto.getActive());
 
         return entity;
     }
 
-    // actualiza una entidad existente con los valores de otra entidad
-    public void actualizarEntidad(ProveedorEntity entidadExistente, ProveedorEntity entidadActualizada) {
-        if (entidadExistente == null || entidadActualizada == null) {
+    // actualiza una entity existing con los valores de otra entity
+    public void updateEntity(SupplierEntity entityExisting, SupplierEntity entityActualizada) {
+        if (entityExisting == null || entityActualizada == null) {
             return;
         }
-        entidadExistente.setNombre(entidadActualizada.getNombre());
-        entidadExistente.setTipo(entidadActualizada.getTipo());
-        entidadExistente.setDistanciaAZamora(entidadActualizada.getDistanciaAZamora());
-        entidadExistente.setDireccion(entidadActualizada.getDireccion());
-        entidadExistente.setCiudad(entidadActualizada.getCiudad());
-        entidadExistente.setCodigoPostal(entidadActualizada.getCodigoPostal());
-        entidadExistente.setPais(entidadActualizada.getPais());
-        entidadExistente.setTelefono(entidadActualizada.getTelefono());
-        entidadExistente.setSitioWeb(entidadActualizada.getSitioWeb());
-        entidadExistente.setEmail(entidadActualizada.getEmail());
-        entidadExistente.setContactoNombre(entidadActualizada.getContactoNombre());
-        entidadExistente.setIndiceEfectividad(entidadActualizada.getIndiceEfectividad());
-        entidadExistente.setCostoEnvioMinimo(entidadActualizada.getCostoEnvioMinimo());
-        entidadExistente.setCostoEnvioBase(entidadActualizada.getCostoEnvioBase());
-        entidadExistente.setPedidoPrecioMinimo(entidadActualizada.getPedidoPrecioMinimo());
-        entidadExistente.setPedidoCantidadMinima(entidadActualizada.getPedidoCantidadMinima());
-        entidadExistente.setValoracionPromedio(entidadActualizada.getValoracionPromedio());
-        entidadExistente.setTotalValoraciones(entidadActualizada.getTotalValoraciones());
-        entidadExistente.setActivo(entidadActualizada.getActivo());
+        entityExisting.setName(entityActualizada.getName());
+        entityExisting.setType(entityActualizada.getType());
+        entityExisting.setDistanceToZamora(entityActualizada.getDistanceToZamora());
+        entityExisting.setAddress(entityActualizada.getAddress());
+        entityExisting.setCity(entityActualizada.getCity());
+        entityExisting.setPostalCode(entityActualizada.getPostalCode());
+        entityExisting.setCountry(entityActualizada.getCountry());
+        entityExisting.setPhone(entityActualizada.getPhone());
+        entityExisting.setWebsite(entityActualizada.getWebsite());
+        entityExisting.setEmail(entityActualizada.getEmail());
+        entityExisting.setContactName(entityActualizada.getContactName());
+        entityExisting.setEffectivenessIndex(entityActualizada.getEffectivenessIndex());
+        entityExisting.setShippingCostMinimum(entityActualizada.getShippingCostMinimum());
+        entityExisting.setShippingCostBase(entityActualizada.getShippingCostBase());
+        entityExisting.setOrderMinPrice(entityActualizada.getOrderMinPrice());
+        entityExisting.setOrderMinQuantity(entityActualizada.getOrderMinQuantity());
+        entityExisting.setAverageRating(entityActualizada.getAverageRating());
+        entityExisting.setTotalRatings(entityActualizada.getTotalRatings());
+        entityExisting.setActive(entityActualizada.getActive());
     }
 }
 

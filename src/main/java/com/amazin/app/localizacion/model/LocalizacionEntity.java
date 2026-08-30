@@ -1,4 +1,4 @@
-package com.amazin.app.localizacion.model;
+package com.amazin.app.location.model;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -11,49 +11,49 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "localizaciones")
+@Table(name = "locations")
 @Getter
 @Setter
 @NoArgsConstructor
-public class LocalizacionEntity {
+public class LocationEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(precision = 10, scale = 8)
-    private BigDecimal latitud;
+    private BigDecimal latitude;
 
     @Column(precision = 11, scale = 8)
-    private BigDecimal longitud;
+    private BigDecimal longitude;
 
-    @Column(name = "direccion_completa", length = 255)
-    private String direccionCompleta;
-
-    @Column(length = 100)
-    private String ciudad;
+    @Column(name = "full_address", length = 255)
+    private String fullAddress;
 
     @Column(length = 100)
-    private String estado;
-
-    @Column(name = "codigo_postal", length = 20)
-    private String codigoPostal;
+    private String city;
 
     @Column(length = 100)
-    private String pais;
+    private String status;
+
+    @Column(name = "postal_code", length = 20)
+    private String postalCode;
+
+    @Column(length = 100)
+    private String country;
 
     @Column(length = 120)
-    private String barrio;
+    private String neighborhood;
 
     @Column(length = 120)
-    private String referencia;
+    private String reference;
 
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "fecha_actualizacion")
-    private LocalDateTime fechaActualizacion;
+    @Column(name = "update_date")
+    private LocalDateTime updateDate;
 }
 

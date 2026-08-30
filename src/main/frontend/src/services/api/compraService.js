@@ -1,11 +1,9 @@
 import { apiClient } from './baseApi';
 
 export const compraService = {
-  checkout: (payload) => apiClient.post('/compras/checkout', payload),
+  checkout: (payload) => apiClient.post('/purchases/checkout', payload),
   getItemsByNegocio: (negocioId, { soloPendientes = true } = {}) =>
-    apiClient.get(`/compras/negocios/${negocioId}/items?soloPendientes=${soloPendientes}`),
+    apiClient.get(`/purchases/businesses/${negocioId}/items?onlyPending=${soloPendientes}`),
   approveItem: (compraItemId, aprobado = true) =>
-    apiClient.post(`/compras/items/${compraItemId}/aprobar`, { aprobado }),
+    apiClient.post(`/purchases/items/${compraItemId}/approve`, { approved: aprobado }),
 };
-
-

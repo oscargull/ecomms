@@ -22,14 +22,14 @@ export default function HistorialPedidosTab({ business }) {
   const loadHistorial = async () => {
     try {
       setLoading(true);
-      const negocioId = business?.negocioId || business?.negocio_id || business?.id;
+      const negocioId = business?.business_id || business?.businessId || business?.id;
       const data = await pedidoService.getByNegocio(negocioId);
       setPedidos(data || []);
 
       // calcula estadísticas
-      const recibidos = data?.filter(p => p.estado === 'RECIBIDO' || p.estado === 'FINALIZADO') || [];
+      const recibidos = data?.filter(p => p.status === 'RECEIVED' || p.status === 'COMPLETED') || [];
       const totalComprado = recibidos.reduce((sum, p) => 
-        sum + Number(p.precioTotal || p.precio_total || 0), 0
+        sum + Number(p.total_price || 0), 0
       );
       const totalPedidos = recibidos.length;
       const pedidoPromedio = totalPedidos > 0 ? totalComprado / totalPedidos : 0;
@@ -111,18 +111,18 @@ export default function HistorialPedidosTab({ business }) {
       ) : (
         <div>
           {pedidos.map(pedido => (
-            <div key={pedido.pedidoId || pedido.pedido_id} className="card mb-3">
+            <div key={pedido.order_id} className="card mb-3">
               <div className="card-body">
                 <div className="d-flex justify-content-between align-items-start">
                   <div>
-                    <strong>#{pedido.pedidoId || pedido.pedido_id}</strong>
+                    <strong>#{pedido.order_id}</strong>
                     <span className="badge bg-success ms-2">✓ Recibido</span>
                     <div className="small text-muted mt-1">
-                      {formatDate(pedido.fechaPedido || pedido.fecha_pedido)}
+                      {formatDate(pedido.order_date)}
                     </div>
                   </div>
                   <div className="text-end">
-                    <strong>{formatCurrency(pedido.precioTotal || pedido.precio_total)}</strong>
+                    <strong>{formatCurrency(pedido.total_price)}</strong>
                   </div>
                 </div>
               </div>

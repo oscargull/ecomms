@@ -7,16 +7,15 @@ import PropTypes from 'prop-types';
 export default function BusinessCard({ business, onClick }) {
   if (!business) return null;
 
-  const name = business.nombre || business.business_name || 'Tienda sin nombre';
+  const name = business.name || business.business_name || 'Tienda sin nombre';
   const imageUrl =
-    business.imagen_url ||
-    business.imagenUrl ||
+    business.image_url ||
+    business.imageUrl ||
     'https://via.placeholder.com/300x200?text=Tienda';
   const address =
-    business.direccion ||
-    business.localizacion?.direccionCompleta ||
-    business.localizacion?.direccion ||
-    business.ciudad ||
+    business.address ||
+    business.location?.fullAddress ||
+    business.city ||
     'Sin dirección';
   const rating = business.rating;
   const totalRatings = business.total_ratings ?? business.totalRatings ?? null;
@@ -34,12 +33,12 @@ export default function BusinessCard({ business, onClick }) {
           className="card-img-top"
           style={{ height: '160px', objectFit: 'cover' }}
         />
-        {business.distancia_km != null || business.distanciaKm != null ? (
+        {business.distance_km != null || business.distanceKm != null ? (
           <span
             className="badge bg-light text-dark position-absolute top-0 end-0 m-2"
             style={{ backdropFilter: 'blur(4px)' }}
           >
-            {Number(business.distancia_km ?? business.distanciaKm).toFixed(1)} km
+            {Number(business.distance_km ?? business.distanceKm).toFixed(1)} km
           </span>
         ) : null}
       </div>
@@ -55,10 +54,10 @@ export default function BusinessCard({ business, onClick }) {
             )}
           </div>
         )}
-        {business.horario && (
+        {business.openingHours && (
           <p className="text-muted small mb-0">
             <i className="bi bi-clock me-1"></i>
-            {business.horario}
+            {business.openingHours}
           </p>
         )}
       </div>

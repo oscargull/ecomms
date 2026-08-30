@@ -1,29 +1,29 @@
-package com.amazin.app.transaccion.compra.repository;
+package com.amazin.app.transaction.purchase.repository;
 
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface CompraItemRepository extends JpaRepository<CompraItemEntity, Long> {
+public interface PurchaseItemRepository extends JpaRepository<PurchaseItemEntity, Long> {
     
-    List<CompraItemEntity> findByCompra_CompraId(Long compraId);
+    List<PurchaseItemEntity> findByPurchase_PurchaseId(Long purchaseId);
 
-    List<CompraItemEntity> findByNegocio_NegocioId(Long negocioId);
+    List<PurchaseItemEntity> findByBusiness_BusinessId(Long businessId);
 
-    List<CompraItemEntity> findByNegocio_NegocioIdAndAprobadoFalse(Long negocioId);
+    List<PurchaseItemEntity> findByBusiness_BusinessIdAndApprovedFalse(Long businessId);
 
-    long countByCompra_CompraIdAndAprobadoFalse(Long compraId);
+    long countByPurchase_PurchaseIdAndApprovedFalse(Long purchaseId);
 
-    long countByNegocio_NegocioId(Long negocioId);
+    long countByBusiness_BusinessId(Long businessId);
 
     /**
-     * Obtiene todas las líneas de compra asociadas a compras con un determinado estado.
-     * Este método es útil para cálculos agregados de ingresos en el dashboard admin.
+     * Obtiene all las líneas de purchase asociadas a purchases con un determinado status.
+     * Este método es útil para cálculos addeds de revenue en el dashboard admin.
      */
-    List<CompraItemEntity> findByCompra_Estado(CompraEntity.EstadoCompra estado);
+    List<PurchaseItemEntity> findByPurchase_Status(PurchaseEntity.PurchaseStatus status);
 }
 

@@ -10,9 +10,9 @@ export default function UserFilters({ filters, onFilterChange }) {
                     className="form-select"
                 >
                     <option value="ALL">Todos</option>
-                    <option value="CLIENTE">Clientes</option>
-                    <option value="VENDEDOR">Vendedores</option>
-                    <option value="PROVEEDOR">Proveedores</option>
+                    <option value="CUSTOMER">Clientes</option>
+                    <option value="SELLER">Vendedores</option>
+                    <option value="SUPPLIER">Proveedores</option>
                 </select>
             </div>
 

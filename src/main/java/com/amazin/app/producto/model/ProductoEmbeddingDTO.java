@@ -1,4 +1,4 @@
-package com.amazin.app.producto.model;
+package com.amazin.app.product.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -16,11 +16,11 @@ import java.math.BigDecimal;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class ProductoEmbeddingDTO {
-    private String titulo;
-    private String descripcion;
-    private String categoria;
-    private String marca;
-    private BigDecimal precio;
+public class ProductEmbeddingDTO {
+    private String title;
+    private String description;
+    private String category;
+    private String brand;
+    private BigDecimal price;
 }
 

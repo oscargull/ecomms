@@ -1,21 +1,21 @@
-package com.amazin.app.negocio.repository;
+package com.amazin.app.business.repository;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.model.NegocioInventarioEntity;
-import com.amazin.app.producto.model.ProductoEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.model.BusinessInventoryEntity;
+import com.amazin.app.product.model.ProductEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface NegocioInventarioRepository extends JpaRepository<NegocioInventarioEntity, Long> {
-    boolean existsByNegocioAndProducto(NegocioEntity negocio, ProductoEntity producto);
-    void deleteByNegocioAndProducto(NegocioEntity negocio, ProductoEntity producto);
-    long countByProducto(ProductoEntity producto);
-    List<NegocioInventarioEntity> findByNegocio(NegocioEntity negocio);
-    List<NegocioInventarioEntity> findByProducto(ProductoEntity producto);
-    NegocioInventarioEntity findByNegocioAndProducto(NegocioEntity negocio, ProductoEntity producto);
-    List<NegocioInventarioEntity> findByNegocioAndEnVentaTrue(NegocioEntity negocio);
+public interface BusinessInventoryRepository extends JpaRepository<BusinessInventoryEntity, Long> {
+    boolean existsByBusinessAndProduct(BusinessEntity business, ProductEntity product);
+    void deleteByBusinessAndProduct(BusinessEntity business, ProductEntity product);
+    long countByProduct(ProductEntity product);
+    List<BusinessInventoryEntity> findByBusiness(BusinessEntity business);
+    List<BusinessInventoryEntity> findByProduct(ProductEntity product);
+    BusinessInventoryEntity findByBusinessAndProduct(BusinessEntity business, ProductEntity product);
+    List<BusinessInventoryEntity> findByBusinessAndOnSaleTrue(BusinessEntity business);
 }
 

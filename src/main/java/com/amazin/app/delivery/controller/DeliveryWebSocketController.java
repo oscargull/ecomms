@@ -11,8 +11,8 @@ import org.springframework.stereotype.Controller;
 import java.util.List;
 
 /**
- * Controlador WebSocket para suscripciones y mensajes de entregas
- * Permite a los clientes suscribirse y recibir actualizaciones en tiempo real
+ * Controller WebSocket para suscripciones y messages de deliveries
+ * Permite a los customers subscribe y receive updatees en time real
  */
 @Controller
 @RequiredArgsConstructor
@@ -22,15 +22,15 @@ public class DeliveryWebSocketController {
     private final DeliveryRedisService deliveryService;
 
     /**
-     * Maneja la suscripción de clientes a actualizaciones de entregas
-     * Retorna la lista inicial de entregas activas
-     * @return Lista de entregas activas
+     * Maneja la suscripción de customers a updatees de deliveries
+     * Retorna la lista inicial de deliveries activas
+     * @return Lista de deliveries activas
      */
     @MessageMapping("/deliveries.subscribe")
     @SendTo("/topic/deliveries")
-    public List<DeliveryDTO> suscribirse() {
-        log.debug("Cliente suscrito a entregas activas");
-        return deliveryService.obtenerEntregasActivas();
+    public List<DeliveryDTO> subscribe() {
+        log.debug("Customer suscrito a deliveries activas");
+        return deliveryService.getActiveDeliveries();
     }
 }
 

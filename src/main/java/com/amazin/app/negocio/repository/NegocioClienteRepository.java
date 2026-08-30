@@ -1,8 +1,8 @@
-package com.amazin.app.negocio.repository;
+package com.amazin.app.business.repository;
 
-import com.amazin.app.negocio.model.NegocioClienteEntity;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.cliente.model.ClienteEntity;
+import com.amazin.app.business.model.BusinessCustomerEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.customer.model.CustomerEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface NegocioClienteRepository extends JpaRepository<NegocioClienteEntity, Long> {
+public interface BusinessCustomerRepository extends JpaRepository<BusinessCustomerEntity, Long> {
 
-    List<NegocioClienteEntity> findByNegocio(NegocioEntity negocio);
+    List<BusinessCustomerEntity> findByBusiness(BusinessEntity business);
 
-    Optional<NegocioClienteEntity> findByNegocioAndCliente(NegocioEntity negocio, ClienteEntity cliente);
+    Optional<BusinessCustomerEntity> findByBusinessAndCustomer(BusinessEntity business, CustomerEntity customer);
 }
 
 

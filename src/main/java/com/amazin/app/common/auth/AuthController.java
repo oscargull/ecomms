@@ -23,15 +23,15 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    private ResponseEntity<?> autenticarUsuario(@RequestBody LoginRequest loginRequest) {
+    private ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
         log.info("Authenticating user: {}", loginRequest);
-        return authService.autenticarUsuario(loginRequest);
+        return authService.authenticateUser(loginRequest);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> registrarUsuario(@Valid @RequestBody SignupRequest signupRequest) {
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest) {
         log.info("Registering user: {}", signupRequest);
-        return authService.registrarUsuario(signupRequest);
+        return authService.registerUser(signupRequest);
     }
 
 }

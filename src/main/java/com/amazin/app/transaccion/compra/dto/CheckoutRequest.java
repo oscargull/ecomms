@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.compra.dto;
+package com.amazin.app.transaction.purchase.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -14,26 +14,26 @@ import java.util.List;
 @NoArgsConstructor
 public class CheckoutRequest {
 
-    @NotBlank(message = "La dirección de entrega es obligatoria")
-    private String direccionEntrega;
+    @NotBlank(message = "La dirección de delivery es obligatoria")
+    private String deliveryAddress;
 
-    private String notas;
+    private String notes;
 
-    private String metodoPago;
+    private String paymentMethod;
 
-    private ContactInfo contacto;
+    private ContactInfo contact;
 
     @Valid
-    @NotEmpty(message = "La compra debe incluir al menos un producto")
+    @NotEmpty(message = "La purchase debe include al menos un product")
     private List<CheckoutItemRequest> items;
 
     @Getter
     @Setter
     @NoArgsConstructor
     public static class ContactInfo {
-        private String nombre;
+        private String name;
         private String email;
-        private String telefono;
+        private String phone;
     }
 }
 

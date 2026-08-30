@@ -1,7 +1,7 @@
-package com.amazin.app.negocio.dto;
+package com.amazin.app.business.dto;
 
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
-import com.amazin.app.negocio.model.NegocioEntity;
+import com.amazin.app.location.dto.LocationDTO;
+import com.amazin.app.business.model.BusinessEntity;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,37 +14,37 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class NegocioDTO {
-    @JsonProperty("negocio_id")
-    private Long negocioId;
+public class BusinessDTO {
+    @JsonProperty("business_id")
+    private Long businessId;
 
-    @JsonProperty("usuario_id")
-    private Long usuarioId;
+    @JsonProperty("user_id")
+    private Long userId;
 
-    private String nombre;
-    private NegocioEntity.TipoNegocio tipo;
-    private BigDecimal latitud;
-    private BigDecimal longitud;
-    private String direccion;
-    private String ciudad;
+    private String name;
+    private BusinessEntity.BusinessType type;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    private String address;
+    private String city;
 
-    @JsonProperty("codigo_postal")
-    private String codigoPostal;
+    @JsonProperty("postal_code")
+    private String postalCode;
 
-    private String pais;
+    private String country;
 
-    @JsonProperty("imagen_url")
-    private String imagenUrl;
+    @JsonProperty("image_url")
+    private String imageUrl;
 
     private BigDecimal rating;
 
     @JsonProperty("total_ratings")
     private Integer totalRatings;
 
-    @JsonProperty("precio_nivel")
-    private NegocioEntity.PrecioNivel precioNivel;
+    @JsonProperty("price_level")
+    private BusinessEntity.PriceLevel priceLevel;
 
-    private String horario; // Opening hours (manual scraping)
+    private String openingHours; // Opening hours (manual scraping)
 
     @JsonProperty("delivery_radius_km")
     private BigDecimal deliveryRadiusKm;
@@ -53,19 +53,19 @@ public class NegocioDTO {
     private BigDecimal deliveryExtraCostOutsideRadius;
 
 
-    private String telefono;
+    private String phone;
 
-    @JsonProperty("sitio_web")
-    private String sitioWeb;
+    @JsonProperty("website")
+    private String website;
 
     private String email;
-    private NegocioEntity.Fuente fuente;
-    private Boolean activo;
-    private Boolean verificado;
+    private BusinessEntity.Source source;
+    private Boolean active;
+    private Boolean verified;
 
-    private LocalizacionDTO localizacion;
+    private LocationDTO location;
 
-    @JsonProperty("distancia_km")
-    private Double distanciaKm;
+    @JsonProperty("distance_km")
+    private Double distanceKm;
 }
 

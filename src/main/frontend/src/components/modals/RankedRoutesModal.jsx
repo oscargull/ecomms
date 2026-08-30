@@ -67,9 +67,9 @@ export default function RankedRoutesModal({ compraId, show, onClose, onRouteSele
   };
 
   const handleVote = (routeIndex) => {
-    if (!myBusiness?.negocio_id && !myBusiness?.negocioId) return;
+    if (!myBusiness?.business_id && !myBusiness?.businessId) return;
     
-    const negocioId = myBusiness.negocio_id ?? myBusiness.negocioId;
+    const negocioId = myBusiness.business_id ?? myBusiness.businessId;
     setVotes((prev) => {
       const newVotes = { ...prev };
       const routeVotes = newVotes[routeIndex] || [];
@@ -171,7 +171,7 @@ export default function RankedRoutesModal({ compraId, show, onClose, onRouteSele
                     {rankedRoutes.map((route, idx) => {
                       const routeVotes = votes[route.routeIndex] || [];
                       const hasVoted = myBusiness && routeVotes.includes(
-                        myBusiness.negocio_id ?? myBusiness.negocioId
+                        myBusiness.business_id ?? myBusiness.businessId
                       );
                       const isSelected = selectedRoute?.routeIndex === route.routeIndex;
                       

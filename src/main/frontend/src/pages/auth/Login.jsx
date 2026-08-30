@@ -24,9 +24,9 @@ function Login() {
                     const roles = result.user.roles.map(r => r.name || r);
                     if (roles.includes('ADMIN')) {
                         navigate('/home');
-                    } else if (roles.includes('VENDEDOR')) {
+                    } else if (roles.includes('SELLER')) {
                         navigate('/vendedor/mi-tienda');
-                    } else if (roles.includes('CLIENTE')) {
+                    } else if (roles.includes('CUSTOMER')) {
                         navigate('/home');
                     } else {
                         navigate('/dashboard');

@@ -9,7 +9,7 @@ export default function AjustesVentaTab({ business }) {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
-  const [horario, setHorario] = useState(business?.horario || '');
+  const [horario, setHorario] = useState(business?.openingHours || '');
   const [deliveryRadiusKm, setDeliveryRadiusKm] = useState(
     business?.delivery_radius_km ?? business?.deliveryRadiusKm ?? 2
   );
@@ -18,8 +18,8 @@ export default function AjustesVentaTab({ business }) {
   );
 
   const center = useMemo(() => {
-    const lat = business?.localizacion?.latitud ?? business?.latitud;
-    const lng = business?.localizacion?.longitud ?? business?.longitud;
+    const lat = business?.location?.latitude ?? business?.latitude;
+    const lng = business?.location?.longitude ?? business?.longitude;
     if (lat != null && lng != null) {
       return [Number(lat), Number(lng)];
     }
@@ -46,7 +46,7 @@ export default function AjustesVentaTab({ business }) {
     setSuccess(null);
     try {
       const payload = {
-        horario: horario || null,
+        openingHours: horario || null,
         delivery_radius_km:
           deliveryRadiusKm === '' || deliveryRadiusKm === null ? null : Number(deliveryRadiusKm),
         delivery_extra_cost_outside_radius:

@@ -43,7 +43,7 @@ function Favoritos() {
     loadFavoritos();
   }, [isAuthenticated]);
 
-  if (!isAuthenticated || userRole !== 'CLIENTE') {
+  if (!isAuthenticated || userRole !== 'CUSTOMER') {
     return null;
   }
 
@@ -97,7 +97,7 @@ function Favoritos() {
                 <div className="row g-4">
                   {productos.map((product) => (
                     <div
-                      key={product.productoId || product.codigo || product.id}
+                      key={product.product_id || product.code || product.id}
                       className="col-6 col-md-4 col-lg-3"
                     >
                       <ProductCard product={product} />

@@ -1,52 +1,52 @@
-package com.amazin.app.localizacion.dto;
+package com.amazin.app.location.dto;
 
-import com.amazin.app.localizacion.model.LocalizacionEntity;
+import com.amazin.app.location.model.LocationEntity;
 import org.springframework.stereotype.Component;
 
 @Component
-public class LocalizacionMapper {
+public class LocationMapper {
 
-    public LocalizacionDTO toDTO(LocalizacionEntity entity) {
+    public LocationDTO toDTO(LocationEntity entity) {
         if (entity == null) {
             return null;
         }
-        LocalizacionDTO dto = new LocalizacionDTO();
+        LocationDTO dto = new LocationDTO();
         dto.setId(entity.getId());
-        dto.setLatitud(entity.getLatitud());
-        dto.setLongitud(entity.getLongitud());
-        dto.setDireccionCompleta(entity.getDireccionCompleta());
-        dto.setCiudad(entity.getCiudad());
-        dto.setEstado(entity.getEstado());
-        dto.setCodigoPostal(entity.getCodigoPostal());
-        dto.setPais(entity.getPais());
-        dto.setBarrio(entity.getBarrio());
-        dto.setReferencia(entity.getReferencia());
+        dto.setLatitude(entity.getLatitude());
+        dto.setLongitude(entity.getLongitude());
+        dto.setFullAddress(entity.getFullAddress());
+        dto.setCity(entity.getCity());
+        dto.setStatus(entity.getStatus());
+        dto.setPostalCode(entity.getPostalCode());
+        dto.setCountry(entity.getCountry());
+        dto.setNeighborhood(entity.getNeighborhood());
+        dto.setReference(entity.getReference());
         return dto;
     }
 
-    public LocalizacionEntity toEntity(LocalizacionDTO dto) {
+    public LocationEntity toEntity(LocationDTO dto) {
         if (dto == null) {
             return null;
         }
-        LocalizacionEntity entity = new LocalizacionEntity();
+        LocationEntity entity = new LocationEntity();
         entity.setId(dto.getId());
         copy(dto, entity);
         return entity;
     }
 
-    public void copy(LocalizacionDTO dto, LocalizacionEntity target) {
+    public void copy(LocationDTO dto, LocationEntity target) {
         if (dto == null || target == null) {
             return;
         }
-        target.setLatitud(dto.getLatitud());
-        target.setLongitud(dto.getLongitud());
-        target.setDireccionCompleta(dto.getDireccionCompleta());
-        target.setCiudad(dto.getCiudad());
-        target.setEstado(dto.getEstado());
-        target.setCodigoPostal(dto.getCodigoPostal());
-        target.setPais(dto.getPais());
-        target.setBarrio(dto.getBarrio());
-        target.setReferencia(dto.getReferencia());
+        target.setLatitude(dto.getLatitude());
+        target.setLongitude(dto.getLongitude());
+        target.setFullAddress(dto.getFullAddress());
+        target.setCity(dto.getCity());
+        target.setStatus(dto.getStatus());
+        target.setPostalCode(dto.getPostalCode());
+        target.setCountry(dto.getCountry());
+        target.setNeighborhood(dto.getNeighborhood());
+        target.setReference(dto.getReference());
     }
 }
 

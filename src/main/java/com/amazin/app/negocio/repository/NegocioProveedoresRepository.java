@@ -1,21 +1,21 @@
-package com.amazin.app.negocio.repository;
+package com.amazin.app.business.repository;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.model.NegocioProveedoresEntity;
-import com.amazin.app.proveedor.model.ProveedorEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.model.BusinessSuppliersEntity;
+import com.amazin.app.supplier.model.SupplierEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface NegocioProveedoresRepository extends JpaRepository<NegocioProveedoresEntity, Long> {
+public interface BusinessSuppliersRepository extends JpaRepository<BusinessSuppliersEntity, Long> {
 
-    boolean existsByNegocioAndProveedor(NegocioEntity negocio, ProveedorEntity proveedor);
+    boolean existsByBusinessAndSupplier(BusinessEntity business, SupplierEntity supplier);
 
-    void deleteByNegocioAndProveedor(NegocioEntity negocio, ProveedorEntity proveedor);
+    void deleteByBusinessAndSupplier(BusinessEntity business, SupplierEntity supplier);
 
-    List<NegocioProveedoresEntity> findByNegocio(NegocioEntity negocio);
+    List<BusinessSuppliersEntity> findByBusiness(BusinessEntity business);
 }
 
 

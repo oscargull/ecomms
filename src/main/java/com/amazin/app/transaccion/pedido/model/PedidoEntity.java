@@ -1,7 +1,7 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.proveedor.model.ProveedorEntity;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.supplier.model.SupplierEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,80 +14,80 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "pedidos")
+@Table(name = "orders")
 @Getter @Setter
 @NoArgsConstructor
-public class PedidoEntity {
+public class OrderEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "pedido_id")
-    private Long pedidoId;
+    @Column(name = "order_id")
+    private Long orderId;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "negocio_id", nullable = false)
-    private NegocioEntity negocio;
+    @JoinColumn(name = "business_id", nullable = false)
+    private BusinessEntity business;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "proveedor_id", nullable = false)
-    private ProveedorEntity proveedor;
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private SupplierEntity supplier;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado")
-    private EstadoPedido estado = EstadoPedido.PLANIFICADO;
+    @Column(name = "status")
+    private OrderStatus status = OrderStatus.PLANNED;
 
-    @Column(name = "fecha_pedido")
-    private LocalDate fechaPedido;
+    @Column(name = "order_date")
+    private LocalDate orderDate;
 
-    @Column(name = "fecha_entrega_esperada")
-    private LocalDate fechaEntregaEsperada;
+    @Column(name = "expected_delivery_date")
+    private LocalDate expectedDeliveryDate;
 
-    @Column(name = "fecha_entrega_real")
-    private LocalDate fechaEntregaReal;
+    @Column(name = "actual_delivery_date")
+    private LocalDate actualDeliveryDate;
 
-    @Column(name = "descripcion", length = 500)
-    private String descripcion;
+    @Column(name = "description", length = 500)
+    private String description;
 
-    @Column(name = "precio_total", precision = 10, scale = 2)
-    private BigDecimal precioTotal = BigDecimal.ZERO;
+    @Column(name = "total_price", precision = 10, scale = 2)
+    private BigDecimal totalPrice = BigDecimal.ZERO;
 
-    // campos de simulación de entrega
-    @Column(name = "tiempo_entrega_estimado")
-    private Integer tiempoEntregaEstimado;
+    // campos de simulación de delivery
+    @Column(name = "estimated_delivery_time")
+    private Integer estimatedDeliveryTime;
 
-    @Column(name = "tiempo_entrega_real")
-    private Integer tiempoEntregaReal;
+    @Column(name = "actual_delivery_time")
+    private Integer actualDeliveryTime;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado_entrega")
-    private EstadoEntrega estadoEntrega = EstadoEntrega.PENDING;
+    @Column(name = "delivery_status")
+    private DeliveryStatus deliveryStatus = DeliveryStatus.PENDING;
 
     @CreationTimestamp
-    @Column(name = "fecha_creacion", updatable = false)
-    private LocalDateTime fechaCreacion;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
     @UpdateTimestamp
-    @Column(name = "ultima_actualizacion")
-    private LocalDateTime ultimaActualizacion;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public enum EstadoPedido {
-        PLANIFICADO,
-        ENVIADO,
-        EN_TRANSITO,
-        RECIBIDO,
-        FINALIZADO,
-        CANCELADO
+    public enum OrderStatus {
+        PLANNED,
+        SHIPPED,
+        IN_TRANSIT,
+        RECEIVED,
+        COMPLETED,
+        CANCELLED
     }
 
-    public enum EstadoEntrega {
+    public enum DeliveryStatus {
         PENDING,
         IN_PROGRESS,
         DELIVERED,
         FAILED
     }
 
-    public PedidoEntity(NegocioEntity negocio, ProveedorEntity proveedor) {
-        this.negocio = negocio;
-        this.proveedor = proveedor;
+    public OrderEntity(BusinessEntity business, SupplierEntity supplier) {
+        this.business = business;
+        this.supplier = supplier;
     }
 }
 

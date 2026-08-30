@@ -1,10 +1,10 @@
-package com.amazin.app.pagos.dto;
+package com.amazin.app.payments.dto;
 
 import lombok.Data;
 import java.math.BigDecimal;
 
 /**
- * TODO: Agregar campos adicionales si son necesarios
+ * TODO: Add campos adicionales si son necesarios
  */
 @Data
 public class PaymentResponse {

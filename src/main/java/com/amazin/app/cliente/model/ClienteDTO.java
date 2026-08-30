@@ -1,6 +1,6 @@
-package com.amazin.app.cliente.model;
+package com.amazin.app.customer.model;
 
-import com.amazin.app.localizacion.dto.LocalizacionDTO;
+import com.amazin.app.location.dto.LocationDTO;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -13,25 +13,25 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ClienteDTO {
-    @JsonProperty("cliente_id")
-    private Long clienteId;
+public class CustomerDTO {
+    @JsonProperty("customer_id")
+    private Long customerId;
 
-    @JsonProperty("usuario_id")
-    private Long usuarioId;
+    @JsonProperty("user_id")
+    private Long userId;
 
-    private String nombre;
-    private String apellidos;
-    private String telefono;
-    private BigDecimal latitud;
-    private BigDecimal longitud;
-    private String direccion;
-    private String ciudad;
+    private String name;
+    private String lastNames;
+    private String phone;
+    private BigDecimal latitude;
+    private BigDecimal longitude;
+    private String address;
+    private String city;
 
-    @JsonProperty("codigo_postal")
-    private String codigoPostal;
+    @JsonProperty("postal_code")
+    private String postalCode;
 
-    private String pais;
+    private String country;
 
-    private LocalizacionDTO localizacion;
+    private LocationDTO location;
 }

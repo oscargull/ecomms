@@ -1,12 +1,12 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.model.NegocioInventarioEntity;
-import com.amazin.app.negocio.repository.NegocioInventarioRepository;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.service.ProductoService;
-import com.amazin.app.producto.repository.ProductoRepository;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.model.BusinessInventoryEntity;
+import com.amazin.app.business.repository.BusinessInventoryRepository;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.service.ProductService;
+import com.amazin.app.product.repository.ProductRepository;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,163 +17,163 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class NegocioInventarioService {
+public class BusinessInventoryService {
 
-    private static final Logger logger = LoggerFactory.getLogger(NegocioInventarioService.class);
+    private static final Logger logger = LoggerFactory.getLogger(BusinessInventoryService.class);
 
-    private final NegocioRepository negocioRepository;
-    private final ProductoRepository productoRepository;
-    private final NegocioInventarioRepository negocioInventarioRepository;
-    private final ProductoService productoService;
+    private final BusinessRepository businessRepository;
+    private final ProductRepository productRepository;
+    private final BusinessInventoryRepository businessInventoryRepository;
+    private final ProductService productService;
 
-    public NegocioInventarioService(NegocioRepository negocioRepository,
-                                    ProductoRepository productoRepository,
-                                    NegocioInventarioRepository negocioInventarioRepository,
-                                    ProductoService productoService) {
-        this.negocioRepository = negocioRepository;
-        this.productoRepository = productoRepository;
-        this.negocioInventarioRepository = negocioInventarioRepository;
-        this.productoService = productoService;
+    public BusinessInventoryService(BusinessRepository businessRepository,
+                                    ProductRepository productRepository,
+                                    BusinessInventoryRepository businessInventoryRepository,
+                                    ProductService productService) {
+        this.businessRepository = businessRepository;
+        this.productRepository = productRepository;
+        this.businessInventoryRepository = businessInventoryRepository;
+        this.productService = productService;
     }
 
-    public List<ProductoEntity> obtenerInventarioPorNegocio(Long negocioId) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        return negocioInventarioRepository.findByNegocio(negocio).stream()
-                .map(NegocioInventarioEntity::getProducto)
+    public List<ProductEntity> getInventoryByBusiness(Long businessId) {
+        BusinessEntity business = getBusiness(businessId);
+        return businessInventoryRepository.findByBusiness(business).stream()
+                .map(BusinessInventoryEntity::getProduct)
                 .collect(Collectors.toList());
     }
 
-    public List<ProductoEntity> obtenerInventarioEnVentaPorNegocio(Long negocioId) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        return negocioInventarioRepository.findByNegocioAndEnVentaTrue(negocio).stream()
-                .map(NegocioInventarioEntity::getProducto)
+    public List<ProductEntity> getInventoryOnSaleByBusiness(Long businessId) {
+        BusinessEntity business = getBusiness(businessId);
+        return businessInventoryRepository.findByBusinessAndOnSaleTrue(business).stream()
+                .map(BusinessInventoryEntity::getProduct)
                 .collect(Collectors.toList());
     }
 
     @Transactional
-    public void agregarProductoANegocio(Long negocioId, ProductoEntity productoEntityFromDto) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
+    public void addProductToBusiness(Long businessId, ProductEntity productEntityFromDto) {
+        BusinessEntity business = getBusiness(businessId);
 
-        // verificar o crear producto por código (barcode)
-        if (productoEntityFromDto.getCodigo() == null || productoEntityFromDto.getCodigo().isBlank()) {
-            throw new IllegalArgumentException("El código del producto es requerido");
+        // verify o create product por código (barcode)
+        if (productEntityFromDto.getCode() == null || productEntityFromDto.getCode().isBlank()) {
+            throw new IllegalArgumentException("El código del product es requerido");
         }
 
-        ProductoEntity productoEntity = productoRepository.findByCodigo(productoEntityFromDto.getCodigo())
-                .orElseGet(() -> productoRepository.save(productoEntityFromDto));
+        ProductEntity productEntity = productRepository.findByCode(productEntityFromDto.getCode())
+                .orElseGet(() -> productRepository.save(productEntityFromDto));
 
-        NegocioInventarioEntity inventario = obtenerOCrearInventario(negocio, productoEntity);
-        inventario.setCantidad(inventario.getCantidad() + 1);
-        negocioInventarioRepository.save(inventario);
+        BusinessInventoryEntity inventory = getOrCreateInventory(business, productEntity);
+        inventory.setQuantity(inventory.getQuantity() + 1);
+        businessInventoryRepository.save(inventory);
     }
 
     @Transactional
-    public void eliminarProductoDeNegocio(Long negocioId, Long productoId) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        ProductoEntity productoEntity = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+    public void deleteProductFromBusiness(Long businessId, Long productId) {
+        BusinessEntity business = getBusiness(businessId);
+        ProductEntity productEntity = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-        NegocioInventarioEntity inventario = negocioInventarioRepository.findByNegocioAndProducto(negocio, productoEntity);
-        if (inventario != null) {
-            if (inventario.getCantidad() > 1) {
-                inventario.setCantidad(inventario.getCantidad() - 1);
-                negocioInventarioRepository.save(inventario);
+        BusinessInventoryEntity inventory = businessInventoryRepository.findByBusinessAndProduct(business, productEntity);
+        if (inventory != null) {
+            if (inventory.getQuantity() > 1) {
+                inventory.setQuantity(inventory.getQuantity() - 1);
+                businessInventoryRepository.save(inventory);
             } else {
-                negocioInventarioRepository.deleteByNegocioAndProducto(negocio, productoEntity);
+                businessInventoryRepository.deleteByBusinessAndProduct(business, productEntity);
             }
         }
 
-        // eliminar producto solo si ningún negocio lo tiene en inventario
-        long remaining = negocioInventarioRepository.countByProducto(productoEntity);
+        // delete product solo si ningún business lo tiene en inventory
+        long remaining = businessInventoryRepository.countByProduct(productEntity);
         if (remaining == 0) {
-            productoRepository.deleteById(productoId);
+            productRepository.deleteById(productId);
         }
     }
 
     @Transactional
-    public void actualizarCantidadProducto(Long negocioId, Long productoId, Integer cantidad) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        ProductoEntity productoEntity = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+    public void updateQuantityProduct(Long businessId, Long productId, Integer quantity) {
+        BusinessEntity business = getBusiness(businessId);
+        ProductEntity productEntity = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-        NegocioInventarioEntity inventario = obtenerOCrearInventario(negocio, productoEntity);
-        inventario.setCantidad(cantidad);
-        negocioInventarioRepository.save(inventario);
+        BusinessInventoryEntity inventory = getOrCreateInventory(business, productEntity);
+        inventory.setQuantity(quantity);
+        businessInventoryRepository.save(inventory);
     }
 
     @Transactional
-    public void setProductosEnVenta(Long negocioId, List<Long> productoIds, java.math.BigDecimal precioVenta) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
+    public void setProductsOnSale(Long businessId, List<Long> productIds, java.math.BigDecimal salePrice) {
+        BusinessEntity business = getBusiness(businessId);
 
-        for (Long productoId : productoIds) {
-            ProductoEntity productoEntity = productoRepository.findById(productoId)
-                    .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado: " + productoId));
+        for (Long productId : productIds) {
+            ProductEntity productEntity = productRepository.findById(productId)
+                    .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
 
-            NegocioInventarioEntity inventario = obtenerOCrearInventario(negocio, productoEntity);
-            inventario.setEnVenta(true);
-            if (precioVenta != null) {
-                inventario.setPrecioVenta(precioVenta);
+            BusinessInventoryEntity inventory = getOrCreateInventory(business, productEntity);
+            inventory.setOnSale(true);
+            if (salePrice != null) {
+                inventory.setSalePrice(salePrice);
             }
-            negocioInventarioRepository.save(inventario);
+            businessInventoryRepository.save(inventory);
         }
     }
 
     @Transactional
-    public void setProductoEnVenta(Long negocioId, Long productoId, boolean enVenta, java.math.BigDecimal precioVenta) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        ProductoEntity productoEntity = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+    public void setProductOnSale(Long businessId, Long productId, boolean onSale, java.math.BigDecimal salePrice) {
+        BusinessEntity business = getBusiness(businessId);
+        ProductEntity productEntity = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-        NegocioInventarioEntity inventario = obtenerOCrearInventario(negocio, productoEntity);
-        inventario.setEnVenta(enVenta);
-        if (precioVenta != null) {
-            inventario.setPrecioVenta(precioVenta);
+        BusinessInventoryEntity inventory = getOrCreateInventory(business, productEntity);
+        inventory.setOnSale(onSale);
+        if (salePrice != null) {
+            inventory.setSalePrice(salePrice);
         }
 
-        if (enVenta) {
-            productoService.ensureEmbeddingForActivation(productoEntity);
+        if (onSale) {
+            productService.ensureEmbeddingForActivation(productEntity);
         } else {
-            logger.debug("Producto {} removido de venta para negocio {}", productoId, negocioId);
+            logger.debug("Product {} removido de sale para business {}", productId, businessId);
         }
-        negocioInventarioRepository.save(inventario);
+        businessInventoryRepository.save(inventory);
     }
 
     @Transactional
-    public void setProductoEnOferta(Long negocioId, Long productoId, boolean enOferta, java.math.BigDecimal precioRebajado) {
-        NegocioEntity negocio = obtenerNegocio(negocioId);
-        ProductoEntity productoEntity = productoRepository.findById(productoId)
-                .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado"));
+    public void setProductOnOffer(Long businessId, Long productId, boolean onOffer, java.math.BigDecimal discountedPrice) {
+        BusinessEntity business = getBusiness(businessId);
+        ProductEntity productEntity = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-        NegocioInventarioEntity inventario = obtenerOCrearInventario(negocio, productoEntity);
-        inventario.setEnOferta(enOferta);
-        if (enOferta) {
-            if (precioRebajado == null) {
-                throw new IllegalArgumentException("precioRebajado es requerido cuando el producto está en oferta");
+        BusinessInventoryEntity inventory = getOrCreateInventory(business, productEntity);
+        inventory.setOnOffer(onOffer);
+        if (onOffer) {
+            if (discountedPrice == null) {
+                throw new IllegalArgumentException("discountedPrice es requerido cuando el product está en offer");
             }
-            inventario.setPrecioRebajado(precioRebajado);
+            inventory.setDiscountedPrice(discountedPrice);
         } else {
-            inventario.setPrecioRebajado(null);
+            inventory.setDiscountedPrice(null);
         }
 
-        negocioInventarioRepository.save(inventario);
+        businessInventoryRepository.save(inventory);
     }
 
-    // método helper para obtener negocio por ID
-    private NegocioEntity obtenerNegocio(Long negocioId) {
-        return negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado"));
+    // método helper para get business por ID
+    private BusinessEntity getBusiness(Long businessId) {
+        return businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found"));
     }
 
-    // método helper para obtener o crear inventario
-    private NegocioInventarioEntity obtenerOCrearInventario(NegocioEntity negocio, ProductoEntity producto) {
-        NegocioInventarioEntity inventario = negocioInventarioRepository.findByNegocioAndProducto(negocio, producto);
-        if (inventario == null) {
-            inventario = new NegocioInventarioEntity();
-            inventario.setNegocio(negocio);
-            inventario.setProducto(producto);
-            inventario.setCantidad(0);
+    // método helper para get o create inventory
+    private BusinessInventoryEntity getOrCreateInventory(BusinessEntity business, ProductEntity product) {
+        BusinessInventoryEntity inventory = businessInventoryRepository.findByBusinessAndProduct(business, product);
+        if (inventory == null) {
+            inventory = new BusinessInventoryEntity();
+            inventory.setBusiness(business);
+            inventory.setProduct(product);
+            inventory.setQuantity(0);
         }
-        return inventario;
+        return inventory;
     }
 }
 

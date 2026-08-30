@@ -1,9 +1,9 @@
-package com.amazin.app.proveedor.service;
+package com.amazin.app.supplier.service;
 
-import com.amazin.app.proveedor.model.ProveedorEntity;
-import com.amazin.app.proveedor.model.ProveedorDTO;
-import com.amazin.app.proveedor.model.ProveedorMapper;
-import com.amazin.app.proveedor.repository.ProveedorRepository;
+import com.amazin.app.supplier.model.SupplierEntity;
+import com.amazin.app.supplier.model.SupplierDTO;
+import com.amazin.app.supplier.model.SupplierMapper;
+import com.amazin.app.supplier.repository.SupplierRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,64 +11,64 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class ProveedorService implements ProveedorServiceInterface {
+public class SupplierService implements SupplierServiceInterface {
 
     @Autowired
-    private ProveedorRepository proveedorRepository;
+    private SupplierRepository supplierRepository;
 
     @Autowired
-    private ProveedorMapper proveedorMapper;
+    private SupplierMapper supplierMapper;
 
     @Override
-    public ProveedorEntity crearProveedor(ProveedorEntity proveedor) {
-        return proveedorRepository.save(proveedor);
+    public SupplierEntity createSupplier(SupplierEntity supplier) {
+        return supplierRepository.save(supplier);
     }
 
     @Override
-    public ProveedorEntity actualizarProveedor(Long id, ProveedorEntity proveedorActualizado) {
-        Optional<ProveedorEntity> proveedorExistente = proveedorRepository.findById(id);
-        if (proveedorExistente.isPresent()) {
-            ProveedorEntity proveedor = proveedorExistente.get();
-            proveedorMapper.actualizarEntidad(proveedor, proveedorActualizado);
-            return proveedorRepository.save(proveedor);
+    public SupplierEntity updateSupplier(Long id, SupplierEntity supplierUpdated) {
+        Optional<SupplierEntity> supplierExisting = supplierRepository.findById(id);
+        if (supplierExisting.isPresent()) {
+            SupplierEntity supplier = supplierExisting.get();
+            supplierMapper.updateEntity(supplier, supplierUpdated);
+            return supplierRepository.save(supplier);
         }
         return null;
     }
 
     @Override
-    public void eliminarProveedor(Long id) {
-        proveedorRepository.deleteById(id);
+    public void deleteSupplier(Long id) {
+        supplierRepository.deleteById(id);
     }
 
     @Override
-    public List<ProveedorEntity> listarProveedores() {
-        return proveedorRepository.findAll();
+    public List<SupplierEntity> listSuppliers() {
+        return supplierRepository.findAll();
     }
 
     @Override
-    public List<ProveedorEntity> listarProveedoresActivos() {
-        return proveedorRepository.findByActivoTrue();
+    public List<SupplierEntity> listSuppliersActives() {
+        return supplierRepository.findByActiveTrue();
     }
 
     @Override
-    public List<ProveedorEntity> listarPorCiudad(String ciudad) {
-        return proveedorRepository.findByCiudad(ciudad);
+    public List<SupplierEntity> listByCity(String city) {
+        return supplierRepository.findByCity(city);
     }
 
     @Override
-    public Optional<ProveedorEntity> obtenerPorId(Long id) {
-        return proveedorRepository.findById(id);
+    public Optional<SupplierEntity> getById(Long id) {
+        return supplierRepository.findById(id);
     }
 
     @Override
-    public Optional<ProveedorEntity> obtenerPorNombre(String nombre) {
-        return proveedorRepository.findByNombre(nombre);
+    public Optional<SupplierEntity> getByName(String name) {
+        return supplierRepository.findByName(name);
     }
 
-    public ProveedorDTO guardarProveedor(ProveedorDTO proveedorDTO) {
-        ProveedorEntity proveedorEntity = proveedorMapper.toEntity(proveedorDTO);
-        ProveedorEntity saved = proveedorRepository.save(proveedorEntity);
-        return proveedorMapper.toDTO(saved);
+    public SupplierDTO saveSupplier(SupplierDTO supplierDTO) {
+        SupplierEntity supplierEntity = supplierMapper.toEntity(supplierDTO);
+        SupplierEntity saved = supplierRepository.save(supplierEntity);
+        return supplierMapper.toDTO(saved);
     }
 }
 

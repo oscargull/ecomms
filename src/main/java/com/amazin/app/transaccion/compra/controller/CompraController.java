@@ -1,29 +1,29 @@
-package com.amazin.app.transaccion.compra.controller;
+package com.amazin.app.transaction.purchase.controller;
 
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.cliente.repository.ClienteRepository;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.service.NegocioService;
-import com.amazin.app.negocio.repository.NegocioInventarioRepository;
-import com.amazin.app.producto.model.ProductoEntity;
-import com.amazin.app.producto.repository.ProductoRepository;
-import com.amazin.app.localizacion.model.LocalizacionEntity;
-import com.amazin.app.localizacion.service.GeoService;
-import com.amazin.app.transaccion.compra.dto.CheckoutItemRequest;
-import com.amazin.app.transaccion.compra.dto.CheckoutRequest;
-import com.amazin.app.transaccion.compra.dto.CompraEntregaResumenDTO;
-import com.amazin.app.transaccion.compra.dto.CompraItemApprovalRequest;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemDTO;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemMapper;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
-import com.amazin.app.transaccion.compra.service.CompraService;
-import com.amazin.app.transaccion.factura.model.FacturaEntity;
-import com.amazin.app.transaccion.factura.service.FacturaService;
-import com.amazin.app.usuario.model.UsuarioEntity;
-import com.amazin.app.usuario.repository.UserRepository;
-import com.amazin.app.negocio.service.NegocioClientesService;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.customer.repository.CustomerRepository;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.service.BusinessService;
+import com.amazin.app.business.repository.BusinessInventoryRepository;
+import com.amazin.app.product.model.ProductEntity;
+import com.amazin.app.product.repository.ProductRepository;
+import com.amazin.app.location.model.LocationEntity;
+import com.amazin.app.location.service.GeoService;
+import com.amazin.app.transaction.purchase.dto.CheckoutItemRequest;
+import com.amazin.app.transaction.purchase.dto.CheckoutRequest;
+import com.amazin.app.transaction.purchase.dto.PurchaseDeliverySummaryDTO;
+import com.amazin.app.transaction.purchase.dto.PurchaseItemApprovalRequest;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemDTO;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemMapper;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
+import com.amazin.app.transaction.purchase.service.PurchaseService;
+import com.amazin.app.transaction.invoice.model.InvoiceEntity;
+import com.amazin.app.transaction.invoice.service.InvoiceService;
+import com.amazin.app.user.model.UserEntity;
+import com.amazin.app.user.repository.UserRepository;
+import com.amazin.app.business.service.BusinessCustomersService;
 import com.amazin.app.common.toast.ToastService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,30 +43,30 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/compras")
+@RequestMapping("/api/purchases")
 @Slf4j
-public class CompraController {
+public class PurchaseController {
 
     @Autowired
-    private CompraService compraService;
+    private PurchaseService purchaseService;
 
     @Autowired
-    private NegocioService negocioService;
+    private BusinessService businessService;
 
     @Autowired
-    private NegocioInventarioRepository negocioInventarioRepository;
+    private BusinessInventoryRepository businessInventoryRepository;
 
     @Autowired
-    private CompraItemRepository compraItemRepository;
+    private PurchaseItemRepository purchaseItemRepository;
 
     @Autowired
-    private CompraItemMapper compraItemMapper;
+    private PurchaseItemMapper purchaseItemMapper;
 
     @Autowired
-    private ProductoRepository productoRepository;
+    private ProductRepository productRepository;
 
     @Autowired
-    private ClienteRepository clienteRepository;
+    private CustomerRepository customerRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -75,154 +75,154 @@ public class CompraController {
     private GeoService geoService;
 
     @Autowired
-    private NegocioClientesService negocioClientesService;
+    private BusinessCustomersService businessCustomersService;
 
     @Autowired
-    private FacturaService facturaService;
+    private InvoiceService invoiceService;
 
     @Autowired
     private ToastService toastService;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<CompraEntity> listarCompras() {
-        return compraService.listarCompras();
+    public List<PurchaseEntity> listPurchases() {
+        return purchaseService.listPurchases();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CompraEntity> obtenerCompra(@PathVariable Long id) {
-        CompraEntity compra = compraService.buscarComprasPorId(id);
-        return (compra != null) ? ResponseEntity.ok(compra) : ResponseEntity.notFound().build();
+    public ResponseEntity<PurchaseEntity> getPurchase(@PathVariable Long id) {
+        PurchaseEntity purchase = purchaseService.searchPurchasesById(id);
+        return (purchase != null) ? ResponseEntity.ok(purchase) : ResponseEntity.notFound().build();
     }
 
     /**
-     * Devuelve un pequeño resumen de la entrega para una compra concreta:
-     * número de tiendas implicadas, cuántas han aprobado todos sus items,
-     * número total de líneas y cuántas están aprobadas. Si existe una ruta
-     * de reparto calculada, también incluye distancia total y geometría
-     * simplificada para poder pintar un mapa en el frontend.
+     * Returns a small delivery summary for a specific purchase:
+     * number of stores involved, how many have approved all their items,
+     * total number of lines and how many are approved. If a calculated
+     * delivery route exists, it also includes total distance and simplified
+     * geometry for drawing a map on the frontend.
      */
-    @GetMapping("/{id}/resumen-entrega")
-    public ResponseEntity<?> obtenerResumenEntrega(@PathVariable Long id) {
+    @GetMapping("/{id}/summary-delivery")
+    public ResponseEntity<?> getSummaryDelivery(@PathVariable Long id) {
         try {
-            CompraEntregaResumenDTO resumen = compraService.construirResumenEntrega(id);
-            return ResponseEntity.ok(resumen);
+            PurchaseDeliverySummaryDTO summary = purchaseService.buildSummaryDelivery(id);
+            return ResponseEntity.ok(summary);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
-            log.error("Error al obtener el resumen de entrega para la compra {}", id, e);
+            log.error("Failed to get el summary de delivery para la purchase {}", id, e);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudo obtener el resumen de entrega de la compra"));
+                    .body(Map.of("error", "No se pudo get el summary de delivery de la purchase"));
         }
     }
 
     /**
-     * Devuelve las compras asociadas al cliente autenticado.
-     * Útil para la vista "Mis Pedidos" del rol CLIENTE.
+     * Devuelve las purchases asociadas al customer authenticated.
+     * Útil para la vista "Mis Orders" del rol CUSTOMER.
      */
-    @GetMapping("/mis-compras")
-    public ResponseEntity<?> obtenerMisCompras(Authentication authentication) {
+    @GetMapping("/my-purchases")
+    public ResponseEntity<?> getMyPurchases(Authentication authentication) {
         try {
             Authentication auth = authentication != null ? authentication : SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || auth.getName() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("error", "Usuario no autenticado"));
+                    .body(Map.of("error", "User no authenticated"));
             }
 
-            UsuarioEntity usuario = userRepository.findByUsername(auth.getName())
-                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+            UserEntity user = userRepository.findByUsername(auth.getName())
+                    .orElseThrow(() -> new IllegalStateException("User no found"));
 
-            ClienteEntity cliente = clienteRepository.findByUsuario(usuario)
-                    .orElseThrow(() -> new IllegalStateException("El usuario no tiene un perfil de cliente asociado"));
+            CustomerEntity customer = customerRepository.findByUser(user)
+                    .orElseThrow(() -> new IllegalStateException("El user no tiene un perfil de customer asociado"));
 
-            List<CompraEntity> compras = compraService.listarPorCliente(cliente.getClienteId());
+            List<PurchaseEntity> purchases = purchaseService.listByCustomer(customer.getCustomerId());
 
-            // Se devuelve la entidad completa por simplicidad. Si se necesitara,
-            // se podría crear un DTO específico para exponer sólo los campos de UI.
-            return ResponseEntity.ok(compras);
+            // Se devuelve la entity completa por simplicidad. Si se necesitara,
+            // se podría create un DTO específico para exponer sólo los campos de UI.
+            return ResponseEntity.ok(purchases);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudieron obtener las compras del cliente"));
+                    .body(Map.of("error", "No se pudieron get las purchases del customer"));
         }
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarCompraAPI(@PathVariable Long id) {
-        compraService.eliminarCompra(id);
+    public ResponseEntity<Void> deletePurchaseAPI(@PathVariable Long id) {
+        purchaseService.deletePurchase(id);
         return ResponseEntity.noContent().build();
     }
 
-    // Obtener compra por ID
+    // Get purchase por ID
     @GetMapping("/search")
-    public String buscarCompra(
-            @RequestParam(required = false) Long compraId,
+    public String searchPurchase(
+            @RequestParam(required = false) Long purchaseId,
             Model model) {
-        CompraEntity compra = compraService.buscarComprasPorId(compraId);
-        model.addAttribute("compra", compra);
-        model.addAttribute("compraId", compraId);
-        return "search_pedido";
+        PurchaseEntity purchase = purchaseService.searchPurchasesById(purchaseId);
+        model.addAttribute("purchase", purchase);
+        model.addAttribute("purchaseId", purchaseId);
+        return "search_order";
     }
 
-    // Edit Compra
-    @GetMapping("/compra/edit/{id}")
-    public String editarCompra(@PathVariable Long id, Model model) {
-        CompraEntity compra = compraService.buscarComprasPorId(id);
-        if (compra != null) {
-            model.addAttribute("compra", compra);
-            return "edit_pedido";
+    // Edit Purchase
+    @GetMapping("/purchase/edit/{id}")
+    public String editPurchase(@PathVariable Long id, Model model) {
+        PurchaseEntity purchase = purchaseService.searchPurchasesById(id);
+        if (purchase != null) {
+            model.addAttribute("purchase", purchase);
+            return "edit_order";
         } else {
-            model.addAttribute("message", "Compra not found.");
-            return "search_pedido";
+            model.addAttribute("message", "Purchase not found.");
+            return "search_order";
         }
     }
 
-    // Update Compra
-    @PostMapping("/compra/edit/{id}")
-    public String actualizarCompra(@PathVariable Long id, @ModelAttribute CompraEntity updatedCompra, Model model) {
-        CompraEntity compra = compraService.buscarComprasPorId(id);
-        if (compra != null) {
-            compra.setEstado(updatedCompra.getEstado());
-            compra.setFechaCompra(updatedCompra.getFechaCompra());
-            compra.setFechaEntregaEsperada(updatedCompra.getFechaEntregaEsperada());
-            compra.setFechaEntregaReal(updatedCompra.getFechaEntregaReal());
-            compra.setDescripcion(updatedCompra.getDescripcion());
-            compra.setPrecioTotal(updatedCompra.getPrecioTotal());
-            compra.setDireccionEntrega(updatedCompra.getDireccionEntrega());
-            compraService.guardar(compra);
-            model.addAttribute("message", "Compra updated successfully!");
+    // Update Purchase
+    @PostMapping("/purchase/edit/{id}")
+    public String updatePurchase(@PathVariable Long id, @ModelAttribute PurchaseEntity updatedPurchase, Model model) {
+        PurchaseEntity purchase = purchaseService.searchPurchasesById(id);
+        if (purchase != null) {
+            purchase.setStatus(updatedPurchase.getStatus());
+            purchase.setPurchaseDate(updatedPurchase.getPurchaseDate());
+            purchase.setExpectedDeliveryDate(updatedPurchase.getExpectedDeliveryDate());
+            purchase.setActualDeliveryDate(updatedPurchase.getActualDeliveryDate());
+            purchase.setDescription(updatedPurchase.getDescription());
+            purchase.setTotalPrice(updatedPurchase.getTotalPrice());
+            purchase.setDeliveryAddress(updatedPurchase.getDeliveryAddress());
+            purchaseService.save(purchase);
+            model.addAttribute("message", "Purchase updated successfully!");
         } else {
-            model.addAttribute("message", "Compra not found.");
+            model.addAttribute("message", "Purchase not found.");
         }
-        return "search_pedido";
+        return "search_order";
     }
 
-    // Delete Compra
-    @GetMapping("/compra/delete/{id}")
-    public String eliminarCompraVista(@PathVariable Long id, Model model) {
-        CompraEntity compra = compraService.buscarComprasPorId(id);
-        if (compra != null) {
-            compraService.eliminarCompra(id);
-            model.addAttribute("message", "Compra deleted successfully.");
+    // Delete Purchase
+    @GetMapping("/purchase/delete/{id}")
+    public String deletePurchaseView(@PathVariable Long id, Model model) {
+        PurchaseEntity purchase = purchaseService.searchPurchasesById(id);
+        if (purchase != null) {
+            purchaseService.deletePurchase(id);
+            model.addAttribute("message", "Purchase deleted successfully.");
         } else {
-            model.addAttribute("message", "Compra not found.");
+            model.addAttribute("message", "Purchase not found.");
         }
-        return "search_pedido";
+        return "search_order";
     }
 
-    @GetMapping("/hacercompra/form")
-    public ResponseEntity<Map<String, Object>> obtenerFormularioHacerCompra() {
+    @GetMapping("/make-purchase/form")
+    public ResponseEntity<Map<String, Object>> getMakePurchaseForm() {
         Map<String, Object> formData = new HashMap<>();
-        formData.put("negocios", negocioService.listarNegocios());
+        formData.put("businesses", businessService.listBusinesses());
         return ResponseEntity.ok(formData);
     }
 
-    @PostMapping("/hacercompra")
-    public ResponseEntity<CompraEntity> hacerCompra(@RequestBody CompraEntity compra) {
-        CompraEntity nuevaCompra = compraService.crearCompra(compra);
-        return ResponseEntity.ok(nuevaCompra);
+    @PostMapping("/make-purchase")
+    public ResponseEntity<PurchaseEntity> makePurchase(@RequestBody PurchaseEntity purchase) {
+        PurchaseEntity newPurchase = purchaseService.createPurchase(purchase);
+        return ResponseEntity.ok(newPurchase);
     }
 
     @PostMapping("/checkout")
@@ -232,117 +232,117 @@ public class CompraController {
             Authentication auth = authentication != null ? authentication : SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || auth.getName() == null) {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("error", "Usuario no autenticado"));
+                        .body(Map.of("error", "User no authenticated"));
             }
 
-            UsuarioEntity usuario = userRepository.findByUsername(auth.getName())
-                    .orElseThrow(() -> new IllegalStateException("Usuario no encontrado"));
+            UserEntity user = userRepository.findByUsername(auth.getName())
+                    .orElseThrow(() -> new IllegalStateException("User no found"));
 
-            ClienteEntity cliente = clienteRepository.findByUsuario(usuario)
-                    .orElseThrow(() -> new IllegalStateException("El usuario no tiene un perfil de cliente asociado"));
+            CustomerEntity customer = customerRepository.findByUser(user)
+                    .orElseThrow(() -> new IllegalStateException("El user no tiene un perfil de customer asociado"));
 
             List<CheckoutItemRequest> itemRequests = request.getItems();
             if (itemRequests == null || itemRequests.isEmpty()) {
-                throw new IllegalArgumentException("La compra debe incluir al menos un producto");
+                throw new IllegalArgumentException("La purchase debe include al menos un product");
             }
 
-            CompraEntity compra = new CompraEntity();
-            compra.setCliente(cliente);
-            compra.setEstado(CompraEntity.EstadoCompra.PENDIENTE);
-            compra.setFechaCompra(LocalDateTime.now());
-            compra.setDireccionEntrega(request.getDireccionEntrega());
-            compra.setDescripcion(request.getNotas());
-            compra.setMetodoPago(request.getMetodoPago());
-            if (request.getContacto() != null) {
-                compra.setContactoNombre(request.getContacto().getNombre());
-                compra.setContactoEmail(request.getContacto().getEmail());
-                compra.setContactoTelefono(request.getContacto().getTelefono());
+            PurchaseEntity purchase = new PurchaseEntity();
+            purchase.setCustomer(customer);
+            purchase.setStatus(PurchaseEntity.PurchaseStatus.PENDING);
+            purchase.setPurchaseDate(LocalDateTime.now());
+            purchase.setDeliveryAddress(request.getDeliveryAddress());
+            purchase.setDescription(request.getNotes());
+            purchase.setPaymentMethod(request.getPaymentMethod());
+            if (request.getContact() != null) {
+                purchase.setContactName(request.getContact().getName());
+                purchase.setContactEmail(request.getContact().getEmail());
+                purchase.setContactPhone(request.getContact().getPhone());
             }
 
             BigDecimal total = BigDecimal.ZERO;
             BigDecimal deliveryCost = BigDecimal.ZERO;
-            List<CompraItemEntity> items = new ArrayList<>();
-            // Mapa para agrupar por negocio y evitar aplicar varias veces el mismo suplemento
-            Map<Long, NegocioEntity> negociosPorId = new HashMap<>();
+            List<PurchaseItemEntity> items = new ArrayList<>();
+            // Mapa para agrupar por business y evitar apply varias veces el mismo suplemento
+            Map<Long, BusinessEntity> businessesById = new HashMap<>();
 
             for (CheckoutItemRequest itemRequest : itemRequests) {
-                ProductoEntity producto = resolverProducto(itemRequest);
-                Long negocioId = itemRequest.getNegocioId();
-                if (negocioId == null) {
-                    throw new IllegalArgumentException("Cada producto debe indicar la tienda donde se comprará");
+                ProductEntity product = resolveProduct(itemRequest);
+                Long businessId = itemRequest.getBusinessId();
+                if (businessId == null) {
+                    throw new IllegalArgumentException("Cada product debe indicar la store donde se purchaserá");
                 }
 
-                NegocioEntity negocio = negocioService.obtenerPorId(negocioId)
-                        .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado con id: " + negocioId));
-                negociosPorId.putIfAbsent(negocioId, negocio);
+                BusinessEntity business = businessService.getById(businessId)
+                        .orElseThrow(() -> new IllegalArgumentException("Business no found con id: " + businessId));
+                businessesById.putIfAbsent(businessId, business);
 
-                if (!negocioInventarioRepository.existsByNegocioAndProducto(negocio, producto)) {
+                if (!businessInventoryRepository.existsByBusinessAndProduct(business, product)) {
                     throw new IllegalArgumentException(
-                            String.format("El producto %s no está disponible en la tienda seleccionada", producto.getTitulo()));
+                            String.format("El product %s no está available en la store seleccionada", product.getTitle()));
                 }
 
-                Integer cantidad = itemRequest.getCantidad() != null ? itemRequest.getCantidad() : 1;
-                BigDecimal unitPrice = itemRequest.getPrecioUnitario() != null
-                        ? itemRequest.getPrecioUnitario()
-                        : (producto.getPrecio() != null ? producto.getPrecio() : BigDecimal.ZERO);
-                BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(cantidad));
+                Integer quantity = itemRequest.getQuantity() != null ? itemRequest.getQuantity() : 1;
+                BigDecimal unitPrice = itemRequest.getUnitPrice() != null
+                        ? itemRequest.getUnitPrice()
+                        : (product.getPrice() != null ? product.getPrice() : BigDecimal.ZERO);
+                BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
 
                 total = total.add(subtotal);
 
-                CompraItemEntity item = new CompraItemEntity();
-                item.setCompra(compra);
-                item.setProducto(producto);
-                item.setNegocio(negocio);
-                item.setCantidad(cantidad);
-                item.setPrecioUnitario(unitPrice);
-                item.setPrecioSubtotal(subtotal);
-                item.setAprobado(Boolean.FALSE);
+                PurchaseItemEntity item = new PurchaseItemEntity();
+                item.setPurchase(purchase);
+                item.setProduct(product);
+                item.setBusiness(business);
+                item.setQuantity(quantity);
+                item.setUnitPrice(unitPrice);
+                item.setSubtotal(subtotal);
+                item.setApproved(Boolean.FALSE);
                 items.add(item);
             }
 
-            // Calcular suplementos de entrega en función del radio configurado por cada negocio
-            // y la localización del cliente.
-            LocalizacionEntity localizacionCliente = cliente.getLocalizacion();
-            if (localizacionCliente != null
-                    && localizacionCliente.getLatitud() != null
-                    && localizacionCliente.getLongitud() != null) {
-                double latCliente = localizacionCliente.getLatitud().doubleValue();
-                double lonCliente = localizacionCliente.getLongitud().doubleValue();
+            // Calculate suplementos de delivery en función del radio configurado por cada business
+            // y la localización del customer.
+            LocationEntity customerLocation = customer.getLocation();
+            if (customerLocation != null
+                    && customerLocation.getLatitude() != null
+                    && customerLocation.getLongitude() != null) {
+                double customerLat = customerLocation.getLatitude().doubleValue();
+                double customerLon = customerLocation.getLongitude().doubleValue();
 
-                for (NegocioEntity negocio : negociosPorId.values()) {
-                    if (negocio == null || negocio.getLocalizacion() == null) {
+                for (BusinessEntity business : businessesById.values()) {
+                    if (business == null || business.getLocation() == null) {
                         continue;
                     }
-                    if (negocio.getLocalizacion().getLatitud() == null
-                            || negocio.getLocalizacion().getLongitud() == null) {
+                    if (business.getLocation().getLatitude() == null
+                            || business.getLocation().getLongitude() == null) {
                         continue;
                     }
 
                     // Si no hay radio configurado, interpretamos que no hay límite explícito
-                    // de precios y no aplicamos suplemento.
-                    if (negocio.getDeliveryRadiusKm() == null
-                            || negocio.getDeliveryRadiusKm().compareTo(BigDecimal.ZERO) <= 0) {
+                    // de prices y no aplicamos suplemento.
+                    if (business.getDeliveryRadiusKm() == null
+                            || business.getDeliveryRadiusKm().compareTo(BigDecimal.ZERO) <= 0) {
                         continue;
                     }
 
-                    // Si el cliente es VIP para este negocio, no aplicamos suplemento
-                    if (negocioClientesService.esVip(negocio.getNegocioId(), cliente.getClienteId())) {
+                    // Si el customer es VIP para este business, no aplicamos suplemento
+                    if (businessCustomersService.esVip(business.getBusinessId(), customer.getCustomerId())) {
                         continue;
                     }
 
-                    double latNegocio = negocio.getLocalizacion().getLatitud().doubleValue();
-                    double lonNegocio = negocio.getLocalizacion().getLongitud().doubleValue();
+                    double businessLat = business.getLocation().getLatitude().doubleValue();
+                    double businessLon = business.getLocation().getLongitude().doubleValue();
 
-                    Double distanciaKm = geoService.calcularDistancia(
-                            latNegocio,
-                            lonNegocio,
-                            latCliente,
-                            lonCliente
+                    Double distanceKm = geoService.calculateDistance(
+                            businessLat,
+                            businessLon,
+                            customerLat,
+                            customerLon
                     );
 
-                    if (distanciaKm != null
-                            && BigDecimal.valueOf(distanciaKm).compareTo(negocio.getDeliveryRadiusKm()) > 0) {
-                        BigDecimal extra = negocio.getDeliveryExtraCostOutsideRadius();
+                    if (distanceKm != null
+                            && BigDecimal.valueOf(distanceKm).compareTo(business.getDeliveryRadiusKm()) > 0) {
+                        BigDecimal extra = business.getDeliveryExtraCostOutsideRadius();
                         if (extra != null && extra.compareTo(BigDecimal.ZERO) > 0) {
                             deliveryCost = deliveryCost.add(extra);
                         }
@@ -350,41 +350,41 @@ public class CompraController {
                 }
             }
 
-            compra.setDeliveryCost(deliveryCost);
-            compra.setPrecioTotal(total.add(deliveryCost));
-            CompraEntity savedCompra = compraService.crearCompra(compra);
-            items.forEach(item -> item.setCompra(savedCompra));
-            List<CompraItemEntity> savedItems = compraItemRepository.saveAll(items);
+            purchase.setDeliveryCost(deliveryCost);
+            purchase.setTotalPrice(total.add(deliveryCost));
+            PurchaseEntity savedPurchase = purchaseService.createPurchase(purchase);
+            items.forEach(item -> item.setPurchase(savedPurchase));
+            List<PurchaseItemEntity> savedItems = purchaseItemRepository.saveAll(items);
 
-            // Generar factura con el detalle económico congelado
-            FacturaEntity factura = facturaService.generarFactura(savedCompra, savedItems, request);
+            // Generate invoice con el detalle económico congelado
+            InvoiceEntity invoice = invoiceService.generateInvoice(savedPurchase, savedItems, request);
 
-            // Enviar toast de confirmación al cliente
+            // Send toast de confirmación al customer
             try {
-                String username = usuario.getUsername();
+                String username = user.getUsername();
                 String message = String.format(
-                    "¡Pedido confirmado! Código #%d. Te avisaremos cuando la tienda lo procese.",
-                    savedCompra.getCompraId()
+                    "¡Order confirmado! Código #%d. Te avisaremos cuando la store lo procese.",
+                    savedPurchase.getPurchaseId()
                 );
                 toastService.success(username, message);
             } catch (Exception e) {
-                log.warn("Error al enviar toast de checkout", e);
+                log.warn("Failed to send toast de checkout", e);
             }
 
             Map<String, Object> response = new HashMap<>();
-            response.put("compraId", savedCompra.getCompraId());
-            response.put("estado", savedCompra.getEstado());
-            response.put("total", savedCompra.getPrecioTotal());
-            response.put("deliveryCost", savedCompra.getDeliveryCost());
-            response.put("facturaId", factura.getFacturaId());
-            response.put("facturaNumero", factura.getNumero());
+            response.put("purchaseId", savedPurchase.getPurchaseId());
+            response.put("status", savedPurchase.getStatus());
+            response.put("total", savedPurchase.getTotalPrice());
+            response.put("deliveryCost", savedPurchase.getDeliveryCost());
+            response.put("invoiceId", invoice.getInvoiceId());
+            response.put("invoiceNumber", invoice.getNumber());
             response.put("items", items.stream()
                     .map(item -> Map.of(
-                            "productoId", item.getProducto().getProductoId(),
-                            "cantidad", item.getCantidad(),
-                            "subtotal", item.getPrecioSubtotal(),
-                            "negocioId", item.getNegocio().getNegocioId(),
-                            "aprobado", item.getAprobado()))
+                            "productId", item.getProduct().getProductId(),
+                            "quantity", item.getQuantity(),
+                            "subtotal", item.getSubtotal(),
+                            "businessId", item.getBusiness().getBusinessId(),
+                            "approved", item.getApproved()))
                     .collect(Collectors.toList()));
 
             return ResponseEntity.ok(response);
@@ -393,104 +393,104 @@ public class CompraController {
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "No se pudo completar la compra", "details", e.getMessage()));
+                    .body(Map.of("error", "No se pudo complete la purchase", "details", e.getMessage()));
         }
     }
 
-    @GetMapping("/negocios/{negocioId}/items")
-    public ResponseEntity<List<CompraItemDTO>> listarItemsPorNegocio(
-            @PathVariable Long negocioId,
-            @RequestParam(name = "soloPendientes", defaultValue = "true") boolean soloPendientes) {
-        List<CompraItemEntity> items = soloPendientes
-                ? compraItemRepository.findByNegocio_NegocioIdAndAprobadoFalse(negocioId)
-                : compraItemRepository.findByNegocio_NegocioId(negocioId);
-        List<CompraItemDTO> dtoList = items.stream()
-                .map(compraItemMapper::toDTO)
+    @GetMapping("/businesses/{businessId}/items")
+    public ResponseEntity<List<PurchaseItemDTO>> listItemsByBusiness(
+            @PathVariable Long businessId,
+            @RequestParam(name = "onlyPending", defaultValue = "true") boolean onlyPending) {
+        List<PurchaseItemEntity> items = onlyPending
+                ? purchaseItemRepository.findByBusiness_BusinessIdAndApprovedFalse(businessId)
+                : purchaseItemRepository.findByBusiness_BusinessId(businessId);
+        List<PurchaseItemDTO> dtoList = items.stream()
+                .map(purchaseItemMapper::toDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(dtoList);
     }
 
-    @PostMapping("/items/{itemId}/aprobar")
-    public ResponseEntity<?> actualizarAprobacionItem(@PathVariable Long itemId, @RequestBody(required = false) CompraItemApprovalRequest request) {
-        log.info("📦 [Aprobación] Aprobación de item {} solicitada. Request: {}", itemId, request);
+    @PostMapping("/items/{itemId}/approve")
+    public ResponseEntity<?> updateItemApproval(@PathVariable Long itemId, @RequestBody(required = false) PurchaseItemApprovalRequest request) {
+        log.info("📦 [Approval] Approval de item {} solicitada. Request: {}", itemId, request);
         
-        CompraItemEntity item = compraItemRepository.findById(itemId)
-                .orElseThrow(() -> new IllegalArgumentException("Item no encontrado"));
+        PurchaseItemEntity item = purchaseItemRepository.findById(itemId)
+                .orElseThrow(() -> new IllegalArgumentException("Item no found"));
 
-        boolean aprobado = request == null || request.getAprobado() == null ? true : request.getAprobado();
-        item.setAprobado(aprobado);
-        compraItemRepository.save(item);
-        log.info("📦 [Aprobación] Item {} {} por tienda", itemId, aprobado ? "aprobado" : "rechazado");
+        boolean approved = request == null || request.getApproved() == null ? true : request.getApproved();
+        item.setApproved(approved);
+        purchaseItemRepository.save(item);
+        log.info("📦 [Approval] Item {} {} por store", itemId, approved ? "approved" : "rejected");
 
-        CompraEntity compra = item.getCompra();
-        if (compra == null) {
-            log.warn("📦 [Aprobación] Item {} no tiene compra asociada", itemId);
-            return ResponseEntity.ok(compraItemMapper.toDTO(item));
+        PurchaseEntity purchase = item.getPurchase();
+        if (purchase == null) {
+            log.warn("📦 [Approval] Item {} no tiene purchase asociada", itemId);
+            return ResponseEntity.ok(purchaseItemMapper.toDTO(item));
         }
         
-        log.info("📦 [Aprobación] Item {} pertenece a compra {} (estado actual: {})", 
-                itemId, compra.getCompraId(), compra.getEstado());
+        log.info("📦 [Approval] Item {} pertenece a purchase {} (status actual: {})", 
+                itemId, purchase.getPurchaseId(), purchase.getStatus());
         
-        if (!aprobado && compra.getEstado() != CompraEntity.EstadoCompra.PENDIENTE) {
-            compra.setEstado(CompraEntity.EstadoCompra.PENDIENTE);
-            compraService.guardar(compra);
-            log.info("📦 [Aprobación] Estado de compra {} revertido a PENDIENTE debido a rechazo de item", compra.getCompraId());
+        if (!approved && purchase.getStatus() != PurchaseEntity.PurchaseStatus.PENDING) {
+            purchase.setStatus(PurchaseEntity.PurchaseStatus.PENDING);
+            purchaseService.save(purchase);
+            log.info("📦 [Approval] Status de purchase {} revertido a PENDING debido a rechazo de item", purchase.getPurchaseId());
         }
 
-        if (aprobado) {
-            log.info("📦 [Aprobación] Item {} aprobado. Verificando si compra {} está lista para iniciar entrega en Redis...", 
-                    itemId, compra.getCompraId());
-            compraService.iniciarEntregaSiCompraLista(compra.getCompraId());
-            log.info("📦 [Aprobación] Verificación de entrega completada para compra {}", compra.getCompraId());
+        if (approved) {
+            log.info("📦 [Approval] Item {} approved. Verificando si purchase {} está lista para start delivery en Redis...", 
+                    itemId, purchase.getPurchaseId());
+            purchaseService.startDeliverySiPurchaseLista(purchase.getPurchaseId());
+            log.info("📦 [Approval] Verificación de delivery completada para purchase {}", purchase.getPurchaseId());
         }
 
-        return ResponseEntity.ok(compraItemMapper.toDTO(item));
+        return ResponseEntity.ok(purchaseItemMapper.toDTO(item));
     }
 
     /*@PostMapping("/{id}/delete")
-    public String eliminarCompra(@PathVariable Long id, Model model){
-        compraService.eliminarCompra(id);
-        List<CompraEntity> compras = compraService.listarCompras();
-        model.addAttribute("compras", compras);
-        return "listado_pedidos";
+    public String deletePurchase(@PathVariable Long id, Model model){
+        purchaseService.deletePurchase(id);
+        List<PurchaseEntity> purchases = purchaseService.listPurchases();
+        model.addAttribute("purchases", purchases);
+        return "order_list";
     }*/
 
     @SuppressWarnings({"null", "ConstantConditions"})
-    private ProductoEntity resolverProducto(CheckoutItemRequest itemRequest) {
-        if (itemRequest.getProductoId() != null) {
-            Long productoId = itemRequest.getProductoId();
-            return productoRepository.findById(Objects.requireNonNull(productoId))
+    private ProductEntity resolveProduct(CheckoutItemRequest itemRequest) {
+        if (itemRequest.getProductId() != null) {
+            Long productId = itemRequest.getProductId();
+            return productRepository.findById(Objects.requireNonNull(productId))
                     .orElseThrow(() -> new IllegalArgumentException(
-                            "Producto no encontrado con id: " + productoId));
+                            "Product not found con id: " + productId));
         }
 
-        if (itemRequest.getCodigo() != null && !itemRequest.getCodigo().isBlank()) {
-            Optional<ProductoEntity> existing = productoRepository.findByCodigo(itemRequest.getCodigo());
+        if (itemRequest.getCode() != null && !itemRequest.getCode().isBlank()) {
+            Optional<ProductEntity> existing = productRepository.findByCode(itemRequest.getCode());
             if (existing.isPresent()) {
                 return existing.orElseThrow();
             }
         }
         //TODO IMPORTANTE aqui me quedé
-        ProductoEntity nuevoProducto = productoRepository.save(construirProductoDesdeRequest(itemRequest));
-        return nuevoProducto;
+        ProductEntity newProduct = productRepository.save(buildProductFromRequest(itemRequest));
+        return newProduct;
     }
 
-    private ProductoEntity construirProductoDesdeRequest(CheckoutItemRequest itemRequest) {
-        ProductoEntity producto = new ProductoEntity();
-        producto.setTitulo(itemRequest.getTitulo());
-        producto.setPrecio(itemRequest.getPrecioUnitario());
-        producto.setDescripcion(itemRequest.getDescripcion());
-        producto.setCategoria(itemRequest.getCategoria());
-        producto.setUrlImagen(itemRequest.getUrlImagen());
-        producto.setMarca(itemRequest.getMarca());
-        producto.setCodigo(itemRequest.getCodigo());
-        //producto.setCantidad(itemRequest.getCantidad().toString());
-        return producto;
+    private ProductEntity buildProductFromRequest(CheckoutItemRequest itemRequest) {
+        ProductEntity product = new ProductEntity();
+        product.setTitle(itemRequest.getTitle());
+        product.setPrice(itemRequest.getUnitPrice());
+        product.setDescription(itemRequest.getDescription());
+        product.setCategory(itemRequest.getCategory());
+        product.setImageUrl(itemRequest.getImageUrl());
+        product.setBrand(itemRequest.getBrand());
+        product.setCode(itemRequest.getCode());
+        //product.setQuantity(itemRequest.getQuantity().toString());
+        return product;
     }
 
-   /* private String generateProductoCodigo(CheckoutItemRequest itemRequest) {
-        if (itemRequest.getCodigo() != null && !itemRequest.getCodigo().isBlank()) {
-            return itemRequest.getCodigo();
+   /* private String generateProductCode(CheckoutItemRequest itemRequest) {
+        if (itemRequest.getCode() != null && !itemRequest.getCode().isBlank()) {
+            return itemRequest.getCode();
         }
         return "CHK-" + UUID.randomUUID();
     }*/

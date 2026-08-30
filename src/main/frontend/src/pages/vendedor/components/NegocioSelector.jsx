@@ -180,27 +180,27 @@ export default function NegocioSelector() {
       
       // Map POI data to Negocio structure
       const negocioData = {
-        nombre: tags.name || 'Negocio sin nombre',
-        tipo: mapOSMTagsToTipo(tags),
-        latitud: selectedPOI.lat,
-        longitud: selectedPOI.lng,
-        direccion: extractAddress(tags),
-        ciudad: tags['addr:city'] || undefined,
-        codigoPostal: tags['addr:postcode'] || undefined,
-        pais: tags['addr:country'] || 'España',
-        telefono: tags.phone || undefined,
+        name: tags.name || 'Negocio sin nombre',
+        type: mapOSMTagsToTipo(tags),
+        latitude: selectedPOI.lat,
+        longitude: selectedPOI.lng,
+        fullAddress: extractAddress(tags),
+        city: tags['addr:city'] || undefined,
+        postalCode: tags['addr:postcode'] || undefined,
+        country: tags['addr:country'] || 'España',
+        phone: tags.phone || undefined,
         email: undefined, // OSM doesn't typically have email
-        sitioWeb: tags.website || tags['contact:website'] || undefined,
-        fuente: 'OSM',
-        activo: true,
-        verificado: true
+        website: tags.website || tags['contact:website'] || undefined,
+        source: 'OSM',
+        active: true,
+        verified: true
       };
 
       // Create negocio from POI
-      const createdNegocio = await apiClient.post('/negocios/register-poi', negocioData);
+      const createdNegocio = await apiClient.post('/businesses/register-business', negocioData);
       
       // Get the created business ID from response
-      const businessId = createdNegocio?.negocio_id || createdNegocio?.negocioId;
+      const businessId = createdNegocio?.business_id || createdNegocio?.businessId;
       
       if (!businessId) {
         throw new Error('No se pudo obtener el ID del negocio creado');

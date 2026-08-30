@@ -1,4 +1,4 @@
-package com.amazin.app.transaccion.pedido.model;
+package com.amazin.app.transaction.order.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
@@ -11,22 +11,22 @@ import java.math.BigDecimal;
 @Component
 @Getter @Setter
 @NoArgsConstructor
-public class PedidoItemDTO {
-    @JsonProperty("pedido_item_id")
-    private Long pedidoItemId;
+public class OrderItemDTO {
+    @JsonProperty("order_item_id")
+    private Long orderItemId;
 
-    @JsonProperty("pedido_id")
-    private Long pedidoId;
+    @JsonProperty("order_id")
+    private Long orderId;
 
-    @JsonProperty("producto_id")
-    private Long productoId;
+    @JsonProperty("product_id")
+    private Long productId;
 
-    private Integer cantidad;
+    private Integer quantity;
 
-    @JsonProperty("precio_unitario")
-    private BigDecimal precioUnitario;
+    @JsonProperty("unit_price")
+    private BigDecimal unitPrice;
 
-    @JsonProperty("precio_subtotal")
-    private BigDecimal precioSubtotal;
+    @JsonProperty("subtotal")
+    private BigDecimal subtotal;
 }
 

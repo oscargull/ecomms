@@ -39,8 +39,8 @@ function Home() {
     // sincroniza localización de localStorage a BD si es necesario (para rol CLIENTE)
     
     useEffect(() => {
-        if (isAuthenticated && userRole === 'CLIENTE' && !clienteLoading && myCliente && clienteId) {
-            const hasLocationInDB = myCliente?.latitud && myCliente?.longitud;
+        if (isAuthenticated && userRole === 'CUSTOMER' && !clienteLoading && myCliente && clienteId) {
+            const hasLocationInDB = myCliente?.latitude && myCliente?.longitude;
             const savedLocation = localStorage.getItem('cliente_location');
             
             // si tenemos localización en localStorage pero no en BD, sincronizarla
@@ -65,7 +65,7 @@ function Home() {
     useEffect(() => {
         if (isAuthenticated && userRole && !hasSetInitialView.current) {
             // CLIENTE: por defecto catálogo, VENDEDOR/ADMIN: siempre dashboard (sin toggle)
-            if (userRole === 'CLIENTE') {
+            if (userRole === 'CUSTOMER') {
                 setView('catalogo');
             }
             // VENDEDOR y ADMIN siempre ven dashboard, no hay necesidad de establecer vista
@@ -75,7 +75,7 @@ function Home() {
 
     // verifica si VENDEDOR necesita seleccionar negocio
     useEffect(() => {
-        if (userRole === 'VENDEDOR' && !businessLoading && !myBusiness) {
+        if (userRole === 'SELLER' && !businessLoading && !myBusiness) {
             // TODO: Redirect to business selector
             // navigate('/select-business');
         }
@@ -146,7 +146,7 @@ function Home() {
                                 <i className={`bi bi-${sidePanelOpen ? 'chevron-left' : 'list'}`}></i>
                             </button>
                         </div>
-                        {userRole === 'CLIENTE' && <ViewToggle />}
+                        {userRole === 'CUSTOMER' && <ViewToggle />}
                     </div>
 
                     {/* Content Area - Fixed height, allows internal scrolling */}
@@ -157,7 +157,7 @@ function Home() {
                             minHeight: 0 // Important for flex children to respect overflow
                         }}
                     >
-                        {userRole === 'VENDEDOR' || userRole === 'ADMIN' ? (
+                        {userRole === 'SELLER' || userRole === 'ADMIN' ? (
                             // vendedor y admin siempre ven el dashboard
                             <DashboardView />
                         ) : currentView === 'map' ? (
@@ -174,10 +174,10 @@ function Home() {
                 <ChatTab />
                 
                 {/* Location Prompt for CLIENTE users */}
-                {userRole === 'CLIENTE' && !clienteLoading && clienteId && (
+                {userRole === 'CUSTOMER' && !clienteLoading && clienteId && (
                     <LocationPrompt 
                         clienteId={clienteId}
-                        hasLocationInDB={!!(myCliente?.latitud && myCliente?.longitud)}
+                        hasLocationInDB={!!(myCliente?.latitude && myCliente?.longitude)}
                         onLocationSaved={(location) => {
                             console.log('Location saved:', location);
                             // recarga cliente para obtener localización actualizada

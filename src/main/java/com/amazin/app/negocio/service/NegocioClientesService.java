@@ -1,14 +1,14 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.cliente.model.ClienteEntity;
-import com.amazin.app.negocio.model.NegocioClienteEntity;
-import com.amazin.app.negocio.dto.NegocioClienteDTO;
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.repository.NegocioClienteRepository;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
+import com.amazin.app.customer.model.CustomerEntity;
+import com.amazin.app.business.model.BusinessCustomerEntity;
+import com.amazin.app.business.dto.BusinessCustomerDTO;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.repository.BusinessCustomerRepository;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -18,121 +18,121 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
-public class NegocioClientesService {
+public class BusinessCustomersService {
 
-    private final NegocioRepository negocioRepository;
-    private final CompraItemRepository compraItemRepository;
-    private final NegocioClienteRepository negocioClienteRepository;
+    private final BusinessRepository businessRepository;
+    private final PurchaseItemRepository purchaseItemRepository;
+    private final BusinessCustomerRepository businessCustomerRepository;
 
-    public NegocioClientesService(
-            NegocioRepository negocioRepository,
-            CompraItemRepository compraItemRepository,
-            NegocioClienteRepository negocioClienteRepository
+    public BusinessCustomersService(
+            BusinessRepository businessRepository,
+            PurchaseItemRepository purchaseItemRepository,
+            BusinessCustomerRepository businessCustomerRepository
     ) {
-        this.negocioRepository = negocioRepository;
-        this.compraItemRepository = compraItemRepository;
-        this.negocioClienteRepository = negocioClienteRepository;
+        this.businessRepository = businessRepository;
+        this.purchaseItemRepository = purchaseItemRepository;
+        this.businessCustomerRepository = businessCustomerRepository;
     }
 
     /**
-     * Obtiene un resumen de clientes para un negocio concreto a partir de los
-     * items de compra asociados a ese negocio.
+     * Obtiene un summary de customers para un business concreto a partir de los
+     * items de purchase asociados a ese business.
      *
-     * Nota: se agregan compras históricas, sin rango temporal de momento.
+     * Nota: se agregan purchases históricas, sin rango temporal de momento.
      */
-    public List<NegocioClienteDTO> obtenerClientesPorNegocio(Long negocioId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado: " + negocioId));
+    public List<BusinessCustomerDTO> getCustomersByBusiness(Long businessId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found: " + businessId));
 
-        List<CompraItemEntity> items = compraItemRepository.findByNegocio_NegocioId(negocioId);
+        List<PurchaseItemEntity> items = purchaseItemRepository.findByBusiness_BusinessId(businessId);
 
-        Map<Long, ClienteStats> statsPorCliente = new HashMap<>();
+        Map<Long, CustomerStats> statsByCustomer = new HashMap<>();
 
-        for (CompraItemEntity item : items) {
-            CompraEntity compra = item.getCompra();
-            if (compra == null || compra.getCliente() == null) {
+        for (PurchaseItemEntity item : items) {
+            PurchaseEntity purchase = item.getPurchase();
+            if (purchase == null || purchase.getCustomer() == null) {
                 continue;
             }
-            ClienteEntity cliente = compra.getCliente();
-            Long clienteId = cliente.getClienteId();
+            CustomerEntity customer = purchase.getCustomer();
+            Long customerId = customer.getCustomerId();
 
-            ClienteStats stats = statsPorCliente.computeIfAbsent(clienteId, id -> new ClienteStats(cliente));
-            // Incrementar contador de pedidos únicos por compra
-            stats.comprasIds.add(compra.getCompraId());
-            // Sumar total de la compra (incluye ya el delivery_cost)
-            if (compra.getPrecioTotal() != null) {
-                stats.totalGastado = stats.totalGastado.add(compra.getPrecioTotal());
+            CustomerStats stats = statsByCustomer.computeIfAbsent(customerId, id -> new CustomerStats(customer));
+            // Incrementar contador de orders únicos por purchase
+            stats.purchaseIds.add(purchase.getPurchaseId());
+            // Sumar total de la purchase (incluye ya el delivery_cost)
+            if (purchase.getTotalPrice() != null) {
+                stats.totalSpent = stats.totalSpent.add(purchase.getTotalPrice());
             }
         }
 
         // Cargar info VIP en bloque para evitar muchas queries
-        List<NegocioClienteEntity> relacionesVip = negocioClienteRepository.findByNegocio(negocio);
-        Set<Long> clientesVip = relacionesVip.stream()
-                .filter(rel -> Boolean.TRUE.equals(rel.getEsVip()) && rel.getCliente() != null)
-                .map(rel -> rel.getCliente().getClienteId())
+        List<BusinessCustomerEntity> relacionesVip = businessCustomerRepository.findByBusiness(business);
+        Set<Long> customersVip = relacionesVip.stream()
+                .filter(rel -> Boolean.TRUE.equals(rel.getEsVip()) && rel.getCustomer() != null)
+                .map(rel -> rel.getCustomer().getCustomerId())
                 .collect(Collectors.toSet());
 
-        return statsPorCliente.values().stream()
+        return statsByCustomer.values().stream()
                 .map(stats -> {
-                    NegocioClienteDTO dto = new NegocioClienteDTO();
-                    dto.setClienteId(stats.cliente.getClienteId());
-                    dto.setNombre(stats.cliente.getNombre());
-                    dto.setApellidos(stats.cliente.getApellidos());
-                    dto.setTelefono(stats.cliente.getTelefono());
-                    dto.setTotalPedidos((long) stats.comprasIds.size());
-                    dto.setTotalGastado(stats.totalGastado);
-                    dto.setVip(clientesVip.contains(stats.cliente.getClienteId()));
+                    BusinessCustomerDTO dto = new BusinessCustomerDTO();
+                    dto.setCustomerId(stats.customer.getCustomerId());
+                    dto.setName(stats.customer.getName());
+                    dto.setLastNames(stats.customer.getLastNames());
+                    dto.setPhone(stats.customer.getPhone());
+                    dto.setTotalOrders((long) stats.purchaseIds.size());
+                    dto.setTotalSpent(stats.totalSpent);
+                    dto.setVip(customersVip.contains(stats.customer.getCustomerId()));
                     return dto;
                 })
                 // Ordenar por dinero gastado descendente
-                .sorted(Comparator.comparing(NegocioClienteDTO::getTotalGastado,
+                .sorted(Comparator.comparing(BusinessCustomerDTO::getTotalSpent,
                         Comparator.nullsFirst(Comparator.reverseOrder())))
                 .toList();
     }
 
     /**
-     * Marca o desmarca a un cliente como VIP para un negocio concreto.
+     * Brand o desbrand a un customer como VIP para un business concreto.
      */
-    public void establecerVip(Long negocioId, Long clienteId, boolean vip) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado: " + negocioId));
-        ClienteEntity cliente = new ClienteEntity();
-        cliente.setClienteId(clienteId);
+    public void establecerVip(Long businessId, Long customerId, boolean vip) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found: " + businessId));
+        CustomerEntity customer = new CustomerEntity();
+        customer.setCustomerId(customerId);
 
-        Optional<NegocioClienteEntity> existingOpt = negocioClienteRepository.findByNegocioAndCliente(negocio, cliente);
-        NegocioClienteEntity entity = existingOpt.orElseGet(() -> {
-            NegocioClienteEntity nuevo = new NegocioClienteEntity();
-            nuevo.setNegocio(negocio);
-            nuevo.setCliente(cliente);
-            return nuevo;
+        Optional<BusinessCustomerEntity> existingOpt = businessCustomerRepository.findByBusinessAndCustomer(business, customer);
+        BusinessCustomerEntity entity = existingOpt.orElseGet(() -> {
+            BusinessCustomerEntity relation = new BusinessCustomerEntity();
+            relation.setBusiness(business);
+            relation.setCustomer(customer);
+            return relation;
         });
         entity.setEsVip(vip);
-        negocioClienteRepository.save(entity);
+        businessCustomerRepository.save(entity);
     }
 
     /**
-     * Indica si un cliente es VIP para un negocio. Devuelve false si no hay relación.
+     * Indica si un customer es VIP para un business. Devuelve false si no hay relación.
      */
-    public boolean esVip(Long negocioId, Long clienteId) {
-        if (negocioId == null || clienteId == null) {
+    public boolean esVip(Long businessId, Long customerId) {
+        if (businessId == null || customerId == null) {
             return false;
         }
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado: " + negocioId));
-        ClienteEntity cliente = new ClienteEntity();
-        cliente.setClienteId(clienteId);
-        return negocioClienteRepository.findByNegocioAndCliente(negocio, cliente)
-                .map(NegocioClienteEntity::getEsVip)
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found: " + businessId));
+        CustomerEntity customer = new CustomerEntity();
+        customer.setCustomerId(customerId);
+        return businessCustomerRepository.findByBusinessAndCustomer(business, customer)
+                .map(BusinessCustomerEntity::getEsVip)
                 .orElse(Boolean.FALSE);
     }
 
-    private static class ClienteStats {
-        final ClienteEntity cliente;
-        final Set<Long> comprasIds = new HashSet<>();
-        BigDecimal totalGastado = BigDecimal.ZERO;
+    private static class CustomerStats {
+        final CustomerEntity customer;
+        final Set<Long> purchaseIds = new HashSet<>();
+        BigDecimal totalSpent = BigDecimal.ZERO;
 
-        ClienteStats(ClienteEntity cliente) {
-            this.cliente = cliente;
+        CustomerStats(CustomerEntity customer) {
+            this.customer = customer;
         }
     }
 }

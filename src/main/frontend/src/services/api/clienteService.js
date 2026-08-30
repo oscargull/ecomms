@@ -1,43 +1,42 @@
 import { apiClient } from './baseApi';
 
 export const clienteService = {
-  getMyCliente: () => apiClient.get('/clientes/my-cliente'),
+  getMyCliente: () => apiClient.get('/customers/my-customer'),
 
   updateLocation: (clienteId, latitud, longitud, direccionCompleta, ciudad, codigoPostal, pais) => {
     const payload = { 
-      latitud, 
-      longitud
+      latitude: latitud, 
+      longitude: longitud
     };
     
     // Add address fields if provided
-    if (direccionCompleta) payload.direccionCompleta = direccionCompleta;
-    if (ciudad) payload.ciudad = ciudad;
-    if (codigoPostal) payload.codigoPostal = codigoPostal;
-    if (pais) payload.pais = pais;
+    if (direccionCompleta) payload.fullAddress = direccionCompleta;
+    if (ciudad) payload.city = ciudad;
+    if (codigoPostal) payload.postalCode = codigoPostal;
+    if (pais) payload.country = pais;
     
     console.log('clienteService.updateLocation payload:', payload);
     
-    return apiClient.post(`/clientes/${clienteId}/localizacion`, payload);
+    return apiClient.post(`/customers/${clienteId}/location`, payload);
   },
 
   // -------- Favoritos (wishlist) --------
 
-  getFavoritos: () => apiClient.get('/clientes/favoritos'),
+  getFavoritos: () => apiClient.get('/customers/favorites'),
 
   addToFavoritos: (productoId) =>
-    apiClient.post(`/clientes/favoritos/${encodeURIComponent(productoId)}`),
+    apiClient.post(`/customers/favorites/${encodeURIComponent(productoId)}`),
 
   removeFromFavoritos: (productoId) =>
-    apiClient.delete(`/clientes/favoritos/${encodeURIComponent(productoId)}`),
+    apiClient.delete(`/customers/favorites/${encodeURIComponent(productoId)}`),
 
   isFavorito: (productoId) =>
-    apiClient.get(`/clientes/favoritos/${encodeURIComponent(productoId)}/exists`),
+    apiClient.get(`/customers/favorites/${encodeURIComponent(productoId)}/exists`),
 
   // -------- Compras / Mis pedidos --------
 
-  getMisCompras: () => apiClient.get('/compras/mis-compras'),
+  getMisCompras: () => apiClient.get('/purchases/my-purchases'),
 
   getResumenEntrega: (compraId) =>
-    apiClient.get(`/compras/${encodeURIComponent(compraId)}/resumen-entrega`),
+    apiClient.get(`/purchases/${encodeURIComponent(compraId)}/summary-delivery`),
 };
-

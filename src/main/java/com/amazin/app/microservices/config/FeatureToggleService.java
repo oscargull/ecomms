@@ -10,8 +10,8 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * Servicio genérico de toggles para microservicios (AI Utils, Chatbot, Router, etc.).
- * Comentario en español: usa base de datos y caché para comprobar si un servicio está habilitado.
+ * Service genérico de toggles para microservices (AI Utils, Chatbot, Router, etc.).
+ * Comment en español: usa database y caché para check si un service está habilitado.
  */
 @Service
 @RequiredArgsConstructor
@@ -21,13 +21,13 @@ public class FeatureToggleService {
     private final ServiceConfigRepository serviceConfigRepository;
 
     @Cacheable(value = "serviceConfig", key = "#serviceName")
-    public boolean estaServicioHabilitado(String serviceName) {
+    public boolean estaServiceHabilitado(String serviceName) {
         Optional<ServiceConfigEntity> configOpt = serviceConfigRepository.findById(serviceName);
         return configOpt.map(ServiceConfigEntity::isEnabled).orElse(true);
     }
 
     @CacheEvict(value = "serviceConfig", key = "#serviceName")
-    public ServiceConfigEntity alternarServicio(String serviceName, boolean enabled, String modifiedBy) {
+    public ServiceConfigEntity toggleService(String serviceName, boolean enabled, String modifiedBy) {
         ServiceConfigEntity config = serviceConfigRepository
                 .findById(serviceName)
                 .orElseGet(() -> {

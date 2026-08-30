@@ -9,8 +9,8 @@ import java.io.Serializable;
 import java.util.Map;
 
 /**
- * Mensaje de notificación que se publica en el canal Redis
- * Utilizado para enviar notificaciones push a través de n8n u otros sistemas
+ * Message de notificación que se publica en el canal Redis
+ * Utilizado para send notifications push a través de n8n u other sistemas
  */
 @Data
 @Builder
@@ -19,7 +19,7 @@ import java.util.Map;
 public class NotificationMessage implements Serializable {
     
     private String userId;
-    private String fcmToken;  // Token FCM del usuario para enviar la notificación
+    private String fcmToken;  // Token FCM del user para send la notificación
     private String title;
     private String body;
     private Map<String, String> data;

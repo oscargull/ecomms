@@ -1,6 +1,6 @@
-package com.amazin.app.producto.service;
+package com.amazin.app.product.service;
 
-import com.amazin.app.producto.model.ProductoEmbeddingDTO;
+import com.amazin.app.product.model.ProductEmbeddingDTO;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -39,35 +39,35 @@ public class EmbeddingService {
 	/**
 	 * Generate embedding for a product by calling the Python microservice.
 	 * 
-	 * @param productoEmbeddingDTO Product data for embedding generation
+	 * @param productEmbeddingDTO Product data for embedding generation
 	 * @return List of floats representing the embedding (1536 dimensions)
 	 * @throws RuntimeException if the embedding generation fails
 	 */
-	public List<Double> generarEmbedding(ProductoEmbeddingDTO productoEmbeddingDTO) {
+	public List<Double> generateEmbedding(ProductEmbeddingDTO productEmbeddingDTO) {
 		try {
 			String url = embeddingServiceUrl + "/generate-embedding";
 
 			// Build request body matching ProductRequest structure
 			Map<String, Object> requestBody = new HashMap<>();
-			requestBody.put("titulo", productoEmbeddingDTO.getTitulo());
-			if (productoEmbeddingDTO.getDescripcion() != null) {
-				requestBody.put("descripcion", productoEmbeddingDTO.getDescripcion());
+			requestBody.put("title", productEmbeddingDTO.getTitle());
+			if (productEmbeddingDTO.getDescription() != null) {
+				requestBody.put("description", productEmbeddingDTO.getDescription());
 			}
-			if (productoEmbeddingDTO.getCategoria() != null) {
-				requestBody.put("categoria", productoEmbeddingDTO.getCategoria());
+			if (productEmbeddingDTO.getCategory() != null) {
+				requestBody.put("category", productEmbeddingDTO.getCategory());
 			}
-			if (productoEmbeddingDTO.getMarca() != null) {
-				requestBody.put("marca", productoEmbeddingDTO.getMarca());
+			if (productEmbeddingDTO.getBrand() != null) {
+				requestBody.put("brand", productEmbeddingDTO.getBrand());
 			}
-			if (productoEmbeddingDTO.getPrecio() != null) {
-				requestBody.put("precio", productoEmbeddingDTO.getPrecio().doubleValue());
+			if (productEmbeddingDTO.getPrice() != null) {
+				requestBody.put("price", productEmbeddingDTO.getPrice().doubleValue());
 			}
 
 			HttpHeaders headers = new HttpHeaders();
 			headers.setContentType(MediaType.APPLICATION_JSON);
 			HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
 
-			logger.info("Calling embedding service for product: {}", productoEmbeddingDTO.getTitulo());
+			logger.info("Calling embedding service for product: {}", productEmbeddingDTO.getTitle());
 			ResponseEntity<Map> response = restTemplate.postForEntity(
 					url,
 					request,
@@ -103,13 +103,13 @@ public class EmbeddingService {
 	 * @return double array representing the embedding (1536 dimensions)
 	 * @throws RuntimeException if the embedding generation fails
 	 */
-	public double[] generarEmbeddingDesdeTexto(String queryText) {
+	public double[] generateEmbeddingFromText(String queryText) {
 		try {
 			String url = embeddingServiceUrl + "/generate-embedding";
 
 			// Build request body for text query
 			Map<String, Object> requestBody = new HashMap<>();
-			requestBody.put("titulo", queryText);
+			requestBody.put("title", queryText);
 			// For text queries, we use the query as the title
 
 			HttpHeaders headers = new HttpHeaders();

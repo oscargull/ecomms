@@ -1,11 +1,11 @@
-package com.amazin.app.negocio.service;
+package com.amazin.app.business.service;
 
-import com.amazin.app.negocio.model.NegocioEntity;
-import com.amazin.app.negocio.dto.NegocioStatsDTO;
-import com.amazin.app.negocio.repository.NegocioRepository;
-import com.amazin.app.transaccion.compra.model.CompraEntity;
-import com.amazin.app.transaccion.compra.model.CompraItemEntity;
-import com.amazin.app.transaccion.compra.repository.CompraItemRepository;
+import com.amazin.app.business.model.BusinessEntity;
+import com.amazin.app.business.dto.BusinessStatsDTO;
+import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.model.PurchaseItemEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseItemRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -14,77 +14,77 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
-public class NegocioEstadisticasService {
+public class BusinessStatisticsService {
 
-    private final NegocioRepository negocioRepository;
-    private final CompraItemRepository compraItemRepository;
+    private final BusinessRepository businessRepository;
+    private final PurchaseItemRepository purchaseItemRepository;
 
-    public NegocioEstadisticasService(NegocioRepository negocioRepository,
-                                      CompraItemRepository compraItemRepository) {
-        this.negocioRepository = negocioRepository;
-        this.compraItemRepository = compraItemRepository;
+    public BusinessStatisticsService(BusinessRepository businessRepository,
+                                      PurchaseItemRepository purchaseItemRepository) {
+        this.businessRepository = businessRepository;
+        this.purchaseItemRepository = purchaseItemRepository;
     }
 
-    public NegocioStatsDTO obtenerEstadisticas(Long negocioId) {
-        NegocioEntity negocio = negocioRepository.findById(negocioId)
-                .orElseThrow(() -> new IllegalArgumentException("Negocio no encontrado: " + negocioId));
+    public BusinessStatsDTO getStatistics(Long businessId) {
+        BusinessEntity business = businessRepository.findById(businessId)
+                .orElseThrow(() -> new IllegalArgumentException("Business no found: " + businessId));
 
-        List<CompraItemEntity> items = compraItemRepository.findByNegocio_NegocioId(negocio.getNegocioId());
+        List<PurchaseItemEntity> items = purchaseItemRepository.findByBusiness_BusinessId(business.getBusinessId());
 
-        BigDecimal ventasTotales = BigDecimal.ZERO;
-        BigDecimal ventasUltimos30Dias = BigDecimal.ZERO;
-        Map<String, Long> pedidosPorEstado = new HashMap<>();
-        Map<Long, Map<String, Object>> topProductosMap = new HashMap<>();
-        Set<Long> pedidosUnicos = new HashSet<>();
+        BigDecimal totalSales = BigDecimal.ZERO;
+        BigDecimal salesLast30Days = BigDecimal.ZERO;
+        Map<String, Long> ordersByStatus = new HashMap<>();
+        Map<Long, Map<String, Object>> topProductsMap = new HashMap<>();
+        Set<Long> uniqueOrders = new HashSet<>();
 
         LocalDateTime hace30Dias = LocalDateTime.now().minusDays(30);
 
-        for (CompraItemEntity item : items) {
-            CompraEntity compra = item.getCompra();
-            if (compra == null) continue;
+        for (PurchaseItemEntity item : items) {
+            PurchaseEntity purchase = item.getPurchase();
+            if (purchase == null) continue;
 
-            pedidosUnicos.add(compra.getCompraId());
+            uniqueOrders.add(purchase.getPurchaseId());
 
-            BigDecimal subtotal = item.getPrecioSubtotal() != null
-                    ? item.getPrecioSubtotal()
-                    : item.getPrecioUnitario() != null
-                        ? item.getPrecioUnitario().multiply(BigDecimal.valueOf(item.getCantidad()))
+            BigDecimal subtotal = item.getSubtotal() != null
+                    ? item.getSubtotal()
+                    : item.getUnitPrice() != null
+                        ? item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
                         : BigDecimal.ZERO;
 
-            ventasTotales = ventasTotales.add(subtotal);
-            if (compra.getFechaCompra() != null && compra.getFechaCompra().isAfter(hace30Dias)) {
-                ventasUltimos30Dias = ventasUltimos30Dias.add(subtotal);
+            totalSales = totalSales.add(subtotal);
+            if (purchase.getPurchaseDate() != null && purchase.getPurchaseDate().isAfter(hace30Dias)) {
+                salesLast30Days = salesLast30Days.add(subtotal);
             }
 
-            String estado = compra.getEstado() != null ? compra.getEstado().name() : "PENDIENTE";
-            pedidosPorEstado.merge(estado, 1L, Long::sum);
+            String status = purchase.getStatus() != null ? purchase.getStatus().name() : "PENDING";
+            ordersByStatus.merge(status, 1L, Long::sum);
 
-            if (item.getProducto() != null) {
-                Long productoId = item.getProducto().getProductoId();
-                Map<String, Object> productoData = topProductosMap.computeIfAbsent(productoId, id -> {
-                    Map<String, Object> nuevo = new HashMap<>();
-                    nuevo.put("productoId", productoId);
-                    nuevo.put("titulo", item.getProducto().getTitulo());
-                    nuevo.put("cantidadVendida", 0L);
-                    nuevo.put("ingresoTotal", BigDecimal.ZERO);
-                    return nuevo;
+            if (item.getProduct() != null) {
+                Long productId = item.getProduct().getProductId();
+                Map<String, Object> productData = topProductsMap.computeIfAbsent(productId, id -> {
+                    Map<String, Object> entry = new HashMap<>();
+                    entry.put("productId", productId);
+                    entry.put("title", item.getProduct().getTitle());
+                    entry.put("soldQuantity", 0L);
+                    entry.put("totalRevenue", BigDecimal.ZERO);
+                    return entry;
                 });
-                productoData.put("cantidadVendida", ((Long) productoData.get("cantidadVendida")) + item.getCantidad());
-                productoData.put("ingresoTotal", ((BigDecimal) productoData.get("ingresoTotal")).add(subtotal));
+                productData.put("soldQuantity", ((Long) productData.get("soldQuantity")) + item.getQuantity());
+                productData.put("totalRevenue", ((BigDecimal) productData.get("totalRevenue")).add(subtotal));
             }
         }
 
-        List<Map<String, Object>> topProductos = topProductosMap.values().stream()
-                .sorted(Comparator.comparing(p -> (Long) p.get("cantidadVendida"), Comparator.reverseOrder()))
+        List<Map<String, Object>> topProducts = topProductsMap.values().stream()
+                .sorted(Comparator.comparing(p -> (Long) p.get("soldQuantity"), Comparator.reverseOrder()))
                 .limit(5)
                 .collect(Collectors.toList());
 
-        NegocioStatsDTO dto = new NegocioStatsDTO();
-        dto.setVentasTotales(ventasTotales);
-        dto.setVentasUltimos30Dias(ventasUltimos30Dias);
-        dto.setPedidosTotales((long) pedidosUnicos.size());
-        dto.setPedidosPorEstado(pedidosPorEstado);
-        dto.setTopProductos(topProductos);
+        BusinessStatsDTO dto = new BusinessStatsDTO();
+        dto.setTotalSales(totalSales);
+        dto.setSalesLast30Days(salesLast30Days);
+        dto.setTotalOrders((long) uniqueOrders.size());
+        dto.setOrdersByStatus(ordersByStatus);
+        dto.setTopProducts(topProducts);
         return dto;
     }
 }
