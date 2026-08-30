@@ -1,0 +1,104 @@
+src/main/angular/public/i18n/en.json
+  h_90deb99e01b6a1 5-9
+src/main/angular/public/i18n/es.json
+  h_90deb99e01b6a1 5-9
+src/main/angular/src/app/app.routes.server.ts
+  h_90deb99e01b6a1 4-9
+src/main/angular/src/app/app.routes.ts
+  h_90deb99e01b6a1 4,31,38,44,48,61-62
+src/main/angular/src/app/core/guards/guest.guard.ts
+  h_90deb99e01b6a1 1-18
+src/main/angular/src/app/core/services/api/chat-api.service.ts
+  h_90deb99e01b6a1 16-18,34,38,41-42
+src/main/angular/src/app/core/services/api/order-api.service.ts
+  h_90deb99e01b6a1 8-11,27,31,33
+src/main/angular/src/app/core/services/api/product-api.service.ts
+  h_90deb99e01b6a1 8-11,13,29,33,35
+src/main/angular/src/app/core/services/api/user-api.service.ts
+  h_90deb99e01b6a1 8,11,13-26,42,52,57-62
+src/main/angular/src/app/core/services/state/auth.service.ts
+  h_90deb99e01b6a1 2-3,5,8-9,11-12,26-32,39-40,45-47,49-71,75-79,83-94
+src/main/angular/src/app/core/services/state/cart.service.ts
+  h_90deb99e01b6a1 5-8,22,25,44,52,57,67-68,73
+src/main/angular/src/app/core/websocket/delivery.ws.service.ts
+  h_90deb99e01b6a1 6-8
+src/main/angular/src/app/features/auth/login/login.component.ts
+  h_90deb99e01b6a1 1,5,15-63,67-80,83,85,87-92,95-103,105-156,160-162,164-170,173-198
+src/main/angular/src/app/features/auth/register/register.component.ts
+  h_90deb99e01b6a1 1,5,15-109,113-126,129,131,133-138,141-160,162-203,207-220,223-249
+src/main/angular/src/app/features/marketplace/product-detail/product-detail.component.ts
+  h_90deb99e01b6a1 17-19
+src/main/angular/src/app/features/welcome/welcome.page.ts
+  h_90deb99e01b6a1 14,31-37
+src/main/angular/src/app/shared/components/cards/business-card/business-card.component.ts
+  h_90deb99e01b6a1 5-8,21-22,25-27
+src/main/angular/src/app/shared/components/cards/order-card/order-card.component.ts
+  h_90deb99e01b6a1 15-17,21-22
+src/main/angular/src/app/shared/components/cards/product-card/product-card.component.ts
+  h_90deb99e01b6a1 15-16,19-21,24
+src/main/angular/src/app/shared/directives/role.directive.ts
+  h_90deb99e01b6a1 1-26
+src/main/resources/static/3rdpartylicenses.txt
+  h_90deb99e01b6a1 329-386,413-469
+src/main/resources/static/browser/browse/index.html
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/browser/chunk-IMPBB4AK.js
+  h_90deb99e01b6a1 1
+src/main/resources/static/browser/chunk-LGFMJRZR.js
+  h_90deb99e01b6a1 1
+src/main/resources/static/browser/i18n/en.json
+  h_90deb99e01b6a1 2-9
+src/main/resources/static/browser/i18n/es.json
+  h_90deb99e01b6a1 2-8
+src/main/resources/static/browser/index.csr.html
+  h_90deb99e01b6a1 3-16
+src/main/resources/static/browser/index.html
+  h_90deb99e01b6a1 2-15,17
+src/main/resources/static/browser/main-3PA3QX7Z.js
+  h_90deb99e01b6a1 1-440
+src/main/resources/static/browser/map/index.html
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/browser/stats/index.html
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/browser/styles-3DRVHIJ4.css
+  h_90deb99e01b6a1 1
+src/main/resources/static/prerendered-routes.json
+  h_90deb99e01b6a1 11
+src/main/resources/static/server/angular-app-manifest.mjs
+  h_90deb99e01b6a1 16-19,36-39,88-94
+src/main/resources/static/server/assets-chunks/browse_index_html.mjs
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/server/assets-chunks/index_csr_html.mjs
+  h_90deb99e01b6a1 3-16
+src/main/resources/static/server/assets-chunks/index_html.mjs
+  h_90deb99e01b6a1 2-15,17
+src/main/resources/static/server/assets-chunks/index_server_html.mjs
+  h_90deb99e01b6a1 3-14,16-17
+src/main/resources/static/server/assets-chunks/map_index_html.mjs
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/server/assets-chunks/stats_index_html.mjs
+  h_90deb99e01b6a1 2-15
+src/main/resources/static/server/assets-chunks/styles-3DRVHIJ4_css.mjs
+  h_90deb99e01b6a1 1-2
+src/main/resources/static/server/chunk-UOECII4I.mjs
+  h_90deb99e01b6a1 1-2
+src/main/resources/static/server/index.server.html
+  h_90deb99e01b6a1 3-14,16-17
+src/main/resources/static/server/main.server.mjs
+  h_90deb99e01b6a1 2-5,7,9,11-16,18-24,29-42,46,51-61,63-71,75-81,104-540
+src/main/resources/static/server/polyfills.server.mjs
+  h_90deb99e01b6a1 3-4,6-7,9,11
+src/main/resources/static/server/server.mjs
+  h_90deb99e01b6a1 3,5-11,14,19-20,22,33,43,53,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "a5456f422325faf1b73239e00f014a1ce983c308",
+  "prompts": {},
+  "humans": {
+    "h_90deb99e01b6a1": {
+      "author": "og <oscar@gullon.org>"
+    }
+  }
+}
