@@ -2,10 +2,10 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface Business {
-  id: string;
-  nombre: string;
-  direccion?: string;
-  imagenUrl?: string;
+  business_id: string;
+  name: string;
+  address?: string;
+  image_url?: string;
   rating?: number;
 }
 
@@ -18,13 +18,13 @@ export interface Business {
   imports: [CommonModule],
   template: `
     <div class="business-card" (click)="select.emit(business)">
-      <div class="business-image" *ngIf="business.imagenUrl">
-        <img [src]="business.imagenUrl" [alt]="business.nombre" />
+      <div class="business-image" *ngIf="business.image_url">
+        <img [src]="business.image_url" [alt]="business.name" />
       </div>
       <div class="business-info">
-        <h4 class="business-name">{{ business.nombre }}</h4>
-        <p class="business-address" *ngIf="business.direccion">
-          <i class="icon-location"></i> {{ business.direccion }}
+        <h4 class="business-name">{{ business.name }}</h4>
+        <p class="business-address" *ngIf="business.address">
+          <i class="icon-location"></i> {{ business.address }}
         </p>
         <div class="business-rating" *ngIf="business.rating">
           <span class="stars">{{ '★'.repeat(Math.round(business.rating)) }}</span>

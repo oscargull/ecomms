@@ -2,10 +2,10 @@ import { Injectable, signal, computed } from '@angular/core';
 
 export interface CartItem {
   productId: string;
-  nombre: string;
-  precio: number;
-  cantidad: number;
-  imagenUrl?: string;
+  title: string;
+  price: number;
+  quantity: number;
+  imageUrl?: string;
 }
 
 /**
@@ -19,10 +19,10 @@ export class CartService {
   // State
   readonly items = signal<CartItem[]>([]);
   readonly itemCount = computed(() =>
-    this.items().reduce((sum, item) => sum + item.cantidad, 0)
+    this.items().reduce((sum, item) => sum + item.quantity, 0)
   );
   readonly total = computed(() =>
-    this.items().reduce((sum, item) => sum + item.precio * item.cantidad, 0)
+    this.items().reduce((sum, item) => sum + item.price * item.quantity, 0)
   );
 
   constructor() {
@@ -41,7 +41,7 @@ export class CartService {
     localStorage.setItem('cart', JSON.stringify(this.items()));
   }
 
-  addItem(item: Omit<CartItem, 'cantidad'>): void {
+  addItem(item: Omit<CartItem, 'quantity'>): void {
     const current = this.items();
     const existing = current.find((i) => i.productId === item.productId);
 
@@ -49,12 +49,12 @@ export class CartService {
       this.items.update((items) =>
         items.map((i) =>
           i.productId === item.productId
-            ? { ...i, cantidad: i.cantidad + 1 }
+            ? { ...i, quantity: i.quantity + 1 }
             : i
         )
       );
     } else {
-      this.items.update((items) => [...items, { ...item, cantidad: 1 }]);
+      this.items.update((items) => [...items, { ...item, quantity: 1 }]);
     }
     this.save();
   }
@@ -64,13 +64,13 @@ export class CartService {
     this.save();
   }
 
-  updateQuantity(productId: string, cantidad: number): void {
-    if (cantidad <= 0) {
+  updateQuantity(productId: string, quantity: number): void {
+    if (quantity <= 0) {
       this.removeItem(productId);
       return;
     }
     this.items.update((items) =>
-      items.map((i) => (i.productId === productId ? { ...i, cantidad } : i))
+      items.map((i) => (i.productId === productId ? { ...i, quantity } : i))
     );
     this.save();
   }

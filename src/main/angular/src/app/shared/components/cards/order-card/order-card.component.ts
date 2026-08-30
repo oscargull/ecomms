@@ -12,14 +12,14 @@ import { Order } from '../../../../core/services/api/order-api.service';
   template: `
     <div class="order-card">
       <div class="order-header">
-        <span class="order-id">#{{ order.id | slice:0:8 }}</span>
-        <span class="order-status" [class]="'status-' + order.estado.toLowerCase()">
-          {{ order.estado }}
+        <span class="order-id">#{{ order.order_id | slice:0:8 }}</span>
+        <span class="order-status" [class]="'status-' + order.status.toLowerCase()">
+          {{ order.status }}
         </span>
       </div>
       <div class="order-body">
-        <p class="order-date">{{ order.fecha | date:'medium' }}</p>
-        <p class="order-total">Total: \${{ order.total | number:'1.2-2' }}</p>
+        <p class="order-date">{{ order.order_date | date:'medium' }}</p>
+        <p class="order-total">Total: \${{ order.total_price | number:'1.2-2' }}</p>
       </div>
     </div>
   `,

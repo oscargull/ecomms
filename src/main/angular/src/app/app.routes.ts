@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
+import { guestGuard } from './core/guards/guest.guard';
 
 // Layouts
 import { GuestLayoutComponent } from './layouts/guest-layout/guest-layout.component';
@@ -27,23 +28,24 @@ import { StatsPageComponent } from './features/public-stats/stats-page/stats-pag
 import { MainMapComponent } from './features/map/components/main-map.component';
 
 export const routes: Routes = [
-  // Public routes (guest layout)
+  // Public routes (guest layout) — accessible to everyone
   {
     path: '',
     component: GuestLayoutComponent,
     children: [
       { path: '', component: WelcomePage },
       { path: 'browse', component: BrowseComponent },
-      // { path: 'product/:id', component: ProductDetailComponent },
+      { path: 'product/:id', component: ProductDetailComponent },
       { path: 'stats', component: StatsPageComponent },
       { path: 'map', component: MainMapComponent },
     ]
   },
 
-  // Auth routes (minimal layout)
+  // Auth routes (minimal layout) — only for guests
   {
     path: '',
     component: AuthLayoutComponent,
+    canActivate: [guestGuard],
     children: [
       { path: 'login', component: LoginComponent },
       { path: 'register', component: RegisterComponent },
@@ -56,6 +58,8 @@ export const routes: Routes = [
     component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
+      { path: 'home', component: WelcomePage },
+
       // Marketplace
       { path: 'cart', component: CartComponent },
       { path: 'checkout', component: CheckoutComponent },

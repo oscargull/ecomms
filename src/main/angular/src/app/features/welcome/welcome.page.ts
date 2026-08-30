@@ -11,7 +11,7 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslocoModule, LangToggleComponent],
+  imports: [CommonModule, RouterLink, TranslocoModule, ButtonComponent, LangToggleComponent],
   template: /*html*/`
     <ng-container *transloco="let t">
       <div class="min-h-screen bg-gray-50">
@@ -28,10 +28,13 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
             {{ t('welcome.subtitle') }}
           </p>
 
-          <ButtonComponent routerLink="/browse" class="mt-8 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-            {{ t('welcome.cta') }}
-          </ButtonComponent>
-          <button routerLink="/browse" class="mt-8 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+          <app-button variant="primary" routerLink="/login" class="mt-8">
+            {{ t('welcome.auth.login') }}
+          </app-button>
+          <app-button variant="secondary" routerLink="/signup" class="mt-8 ml-4">
+            {{ t('welcome.auth.signup') }}
+          </app-button>
+          <button routerLink="/browse" class="mt-8 ml-4 rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
             {{ t('welcome.cta') }}
           </button>
         </section>

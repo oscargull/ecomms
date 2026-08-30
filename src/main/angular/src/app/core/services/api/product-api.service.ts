@@ -5,12 +5,12 @@ import { catchError } from 'rxjs/operators';
 import { BaseApiService } from './base-api.service';
 
 export interface Product {
-  id: string;
-  nombre: string;
-  descripcion?: string;
-  precio: number;
+  code: string;
+  title: string;
+  description?: string;
+  price: number;
   stock: number;
-  imagenUrl?: string;
+  imageUrl?: string;
 }
 
 /**
@@ -26,13 +26,13 @@ export class ProductApiService extends BaseApiService {
 
   getProducts(): Observable<Product[]> {
     return this.http
-      .get<Product[]>(`${this.baseUrl}/productos`, { headers: this.getHeaders() })
+      .get<Product[]>(`${this.baseUrl}/products`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 
-  getProductById(id: string): Observable<Product> {
+  getProductByCode(code: string): Observable<Product> {
     return this.http
-      .get<Product>(`${this.baseUrl}/productos/${id}`, { headers: this.getHeaders() })
+      .get<Product>(`${this.baseUrl}/products/${code}`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 }

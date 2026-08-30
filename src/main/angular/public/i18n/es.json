@@ -2,6 +2,10 @@
   "welcome": {
     "title": "Bienvenido a Amazin",
     "subtitle": "Compra y vende en tu comunidad local",
-    "cta": "Explorar"
+    "cta": "Explorar",
+    "auth": {
+      "login": "Iniciar sesión",
+      "signup": "Registrarse"
+    }
   }
 }

@@ -3,9 +3,9 @@ import { Subject, Observable, of } from 'rxjs';
 import { catchError, filter, map } from 'rxjs/operators';
 
 export interface DeliveryUpdate {
-  pedidoId: string;
-  estado: string;
-  ubicacion?: { lat: number; lng: number };
+  purchaseId: string;
+  status: string;
+  location?: { lat: number; lng: number };
   timestamp: string;
 }
 

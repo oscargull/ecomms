@@ -5,11 +5,25 @@ import { catchError } from 'rxjs/operators';
 import { BaseApiService } from './base-api.service';
 
 export interface User {
-  id: string;
+  user_id: string;
   username: string;
   email: string;
+  name: string;
   roles: string[];
-  negocioId?: string;
+  businessId?: string;
+}
+
+export interface RegisterData {
+  username: string;
+  email: string;
+  name: string;
+  password: string;
+  roles?: string[];
+}
+
+export interface AuthStatus {
+  isAuthenticated: boolean;
+  role: string;
 }
 
 /**
@@ -25,7 +39,7 @@ export class UserApiService extends BaseApiService {
 
   getMe(): Observable<User> {
     return this.http
-      .get<User>(`${this.baseUrl}/usuarios/me`, { headers: this.getHeaders() })
+      .get<User>(`${this.baseUrl}/me`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 
@@ -35,9 +49,15 @@ export class UserApiService extends BaseApiService {
       .pipe(catchError(this.handleError));
   }
 
-  register(userData: Partial<User> & { password: string }): Observable<User> {
+  register(userData: RegisterData): Observable<User> {
     return this.http
       .post<User>(`${this.baseUrl}/register`, userData)
+      .pipe(catchError(this.handleError));
+  }
+
+  getAuthStatus(): Observable<AuthStatus> {
+    return this.http
+      .get<AuthStatus>(`${this.baseUrl}/auth/status`)
       .pipe(catchError(this.handleError));
   }
 }

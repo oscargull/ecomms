@@ -12,16 +12,16 @@ import { StockBadgeComponent } from '../../ui/stock-badge/stock-badge.component'
   imports: [CommonModule, StockBadgeComponent],
   template: `
     <div class="product-card" (click)="onCardClick()">
-      <div class="product-image" *ngIf="product.imagenUrl">
-        <img [src]="product.imagenUrl" [alt]="product.nombre" />
+      <div class="product-image" *ngIf="product.imageUrl">
+        <img [src]="product.imageUrl" [alt]="product.title" />
       </div>
       <div class="product-info">
-        <h4 class="product-name">{{ product.nombre }}</h4>
-        <p class="product-description" *ngIf="product.descripcion">
-          {{ product.descripcion | slice:0:100 }}{{ product.descripcion.length > 100 ? '...' : '' }}
+        <h4 class="product-name">{{ product.title }}</h4>
+        <p class="product-description" *ngIf="product.description">
+          {{ product.description | slice:0:100 }}{{ product.description.length > 100 ? '...' : '' }}
         </p>
         <div class="product-footer">
-          <span class="product-price">\${{ product.precio | number:'1.2-2' }}</span>
+          <span class="product-price">\${{ product.price | number:'1.2-2' }}</span>
           <app-stock-badge [stock]="product.stock"></app-stock-badge>
         </div>
       </div>

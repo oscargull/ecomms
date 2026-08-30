@@ -5,10 +5,10 @@ import { catchError } from 'rxjs/operators';
 import { BaseApiService } from './base-api.service';
 
 export interface Order {
-  id: string;
-  estado: string;
-  total: number;
-  fecha: string;
+  order_id: string;
+  status: string;
+  total_price: number;
+  order_date: string;
 }
 
 /**
@@ -24,13 +24,13 @@ export class OrderApiService extends BaseApiService {
 
   getMyOrders(): Observable<Order[]> {
     return this.http
-      .get<Order[]>(`${this.baseUrl}/pedidos/mis-pedidos`, { headers: this.getHeaders() })
+      .get<Order[]>(`${this.baseUrl}/purchases/my-purchases`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 
-  getIncomingOrders(): Observable<Order[]> {
+  getIncomingOrders(businessId: string): Observable<Order[]> {
     return this.http
-      .get<Order[]>(`${this.baseUrl}/pedidos/entrantes`, { headers: this.getHeaders() })
+      .get<Order[]>(`${this.baseUrl}/orders/business/${businessId}`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 }

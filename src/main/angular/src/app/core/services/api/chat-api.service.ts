@@ -13,7 +13,9 @@ export interface ChatMessage {
 
 export interface ChatResponse {
   message: string;
-  structuredData?: any;
+  agent_used?: string;
+  structured_data?: any;
+  requires_backend_action?: boolean;
 }
 
 /**
@@ -29,15 +31,15 @@ export class ChatApiService extends BaseApiService {
 
   getMessages(): Observable<ChatMessage[]> {
     return this.http
-      .get<ChatMessage[]>(`${this.baseUrl}/chat/messages`, { headers: this.getHeaders() })
+      .get<ChatMessage[]>(`${this.baseUrl}/chat`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 
-  sendMessage(message: string, role: string, uiContext: any): Observable<ChatResponse> {
+  sendMessage(message: string, userRole: string, context: any): Observable<ChatResponse> {
     return this.http
       .post<ChatResponse>(
-        `${this.baseUrl}/chat/message`,
-        { message, role, uiContext },
+        `${this.baseUrl}/chat`,
+        { message, userRole, context },
         { headers: this.getHeaders() }
       )
       .pipe(catchError(this.handleError));

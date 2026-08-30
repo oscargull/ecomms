@@ -14,9 +14,9 @@ import { CommonModule } from '@angular/common';
         <!-- Product image gallery -->
       </div>
       <div class="product-info">
-        <h1>{{ product?.nombre }}</h1>
-        <p class="price">\${{ product?.precio }}</p>
-        <p class="description">{{ product?.descripcion }}</p>
+        <h1>{{ product?.title }}</h1>
+        <p class="price">\${{ product?.price }}</p>
+        <p class="description">{{ product?.description }}</p>
         <button (click)="addToCart()">Add to Cart</button>
       </div>
     </div>
