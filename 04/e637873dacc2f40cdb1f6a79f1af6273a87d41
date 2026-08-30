@@ -1,0 +1,59 @@
+src/main/angular/src/app/app.routes.ts
+  s_685d03f5902b65::t_f388071a68c818 5,71-75
+src/main/angular/src/app/core/guards/store.guard.ts
+  s_685d03f5902b65::t_c1ffec872fc9b1 1-14
+src/main/angular/src/app/core/services/api/user-api.service.ts
+  s_685d03f5902b65::t_66b9b9960154a5 28-32,67-72
+src/main/angular/src/app/core/services/state/auth.service.ts
+  s_685d03f5902b65::t_b5c7a6e3887715 2,24,27,40-43,55-58,72-75,92,96-106,114
+src/main/angular/src/app/features/auth/login/login.component.ts
+  s_685d03f5902b65::t_1296ea0a115a01 181
+src/main/angular/src/app/features/auth/register/register.component.ts
+  s_685d03f5902b65::t_29efc5137c7b80 240
+src/main/java/com/amazin/app/business/controller/BusinessController.java
+  s_685d03f5902b65::t_98a4a62b8a34d2 21,56,67-69,113-115,129-131,144,166-168,175-177,188,215,229,248,257
+src/main/java/com/amazin/app/business/dto/SetupRequest.java
+  s_685d03f5902b65::t_83893ac581ac24 34
+src/main/java/com/amazin/app/business/model/BusinessEntity.java
+  s_685d03f5902b65::t_04b4ef6e48283d 26-27
+src/main/java/com/amazin/app/business/service/AdminBusinessService.java
+  s_685d03f5902b65::t_9d626dc146164d 64
+src/main/java/com/amazin/app/business/service/BusinessService.java
+  s_685d03f5902b65::t_5f45aa1a4e08e0 7,37,151-156,201,204,239,242,248-251
+src/main/java/com/amazin/app/common/auth/AuthService.java
+  s_685d03f5902b65::t_c047c440fcc4ad 124-126,131-132
+src/main/java/com/amazin/app/common/auth/dto/SignupRequest.java
+  s_685d03f5902b65::t_3ee28cbeebed30 29
+src/main/java/com/amazin/app/common/security/BusinessOwnershipGuard.java
+  s_685d03f5902b65::t_34dc5184f711e6 1-72
+src/main/java/com/amazin/app/config/SecurityConfig.java
+  s_685d03f5902b65::t_0831225c76dd4e 135-136,152-153,156,159,167
+src/main/java/com/amazin/app/customer/service/CustomerServiceImpl.java
+  s_685d03f5902b65::t_e3e2cc7fad9120 185
+src/main/java/com/amazin/app/supplier/controller/SupplierController.java
+  s_685d03f5902b65::t_6c588be7526898 8,41-43,131-133
+src/main/java/com/amazin/app/transaction/order/controller/OrderController.java
+  s_685d03f5902b65::t_8fc916cfc697f7 11-12,42-44,77-81,95-99,115-119,151-155,177-178,242
+src/main/java/com/amazin/app/transaction/order/controller/OrderDeliveryController.java
+  s_685d03f5902b65::t_d483b777dcded4 6-7,26-28,33,76
+src/main/java/com/amazin/app/transaction/purchase/controller/PurchaseController.java
+  s_685d03f5902b65::t_76241e55d85484 121
+src/main/java/com/amazin/app/user/service/AdminUserService.java
+  s_685d03f5902b65::t_1541cac28321fc 20,92,158-160,164-166,170-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "04e637873dacc2f40cdb1f6a79f1af6273a87d41",
+  "prompts": {},
+  "sessions": {
+    "s_685d03f5902b65": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a05309-9513-71f3-8479-8db8c713c1d6",
+        "model": "unknown"
+      },
+      "human_author": "og <oscar@gullon.org>"
+    }
+  }
+}
