@@ -1,0 +1,35 @@
+src/main/frontend/src/services/api/compraService.js
+  s_f6b50a7e8a6abb::t_e736a4cd5c9a07 4,6,8
+src/main/frontend/src/services/api/adminService.js
+  s_f6b50a7e8a6abb::t_013274aeaeb6a0 10-13,16-17,19,23-25,27,29
+src/main/frontend/src/services/api/productService.js
+  s_f6b50a7e8a6abb::t_23c1e445b161b8 5-6,8-11,16,26,38,56,140,151,162,172,182-185
+src/main/frontend/src/services/api/negocioService.js
+  s_f6b50a7e8a6abb::t_7a985221e2028a 4-9,11,14-18,20-22,24
+src/main/frontend/src/services/api/deliveryService.js
+  s_f6b50a7e8a6abb::t_87a8a3cbcffe88 5-10,18,28
+src/main/frontend/src/services/api/pagosService.js
+  s_f6b50a7e8a6abb::t_85d2b00d26d3e0 4-6
+src/main/frontend/src/services/api/proveedorService.js
+  s_f6b50a7e8a6abb::t_388e374e916e78 4-8,12,14,17
+src/main/frontend/src/services/api/pedidoService.js
+  s_f6b50a7e8a6abb::t_bbcebd856379f1 4-7,9-15
+src/main/frontend/src/services/api/clienteService.js
+  s_f6b50a7e8a6abb::t_049688465b453f 4,8-9,13-16,20,25,28,31,34,38,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "1d61771138d3572c0806562924763030041a135b",
+  "prompts": {},
+  "sessions": {
+    "s_f6b50a7e8a6abb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a05219-0fc4-7fd1-b262-4ad77bd59aa8",
+        "model": "unknown"
+      },
+      "human_author": "og <oscar@gullon.org>"
+    }
+  }
+}
