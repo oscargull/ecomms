@@ -1,0 +1,11 @@
+{
+  "welcome": {
+    "title": "Welcome to Amazin",
+    "subtitle": "Buy and sell from your local community",
+    "cta": "Start Exploring",
+    "auth": {
+      "login": "Log In",
+      "signup": "Sign Up"
+    }
+  }
+}
