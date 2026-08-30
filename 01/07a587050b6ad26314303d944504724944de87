@@ -1,0 +1,16 @@
+pom.xml
+  h_90deb99e01b6a1 33-44
+src/main/java/com/amazin/app/ai/embeddings/EmbeddingConfig.java
+  h_90deb99e01b6a1 40,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "0107a587050b6ad26314303d944504724944de87",
+  "prompts": {},
+  "humans": {
+    "h_90deb99e01b6a1": {
+      "author": "og <oscar@gullon.org>"
+    }
+  }
+}
