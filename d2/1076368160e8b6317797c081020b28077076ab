@@ -1,0 +1,14 @@
+.gitignore
+  h_90deb99e01b6a1 161-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "d21076368160e8b6317797c081020b28077076ab",
+  "prompts": {},
+  "humans": {
+    "h_90deb99e01b6a1": {
+      "author": "og <oscar@gullon.org>"
+    }
+  }
+}
