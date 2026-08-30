@@ -5,6 +5,7 @@ import com.amazin.app.supplier.model.SupplierDTO;
 import com.amazin.app.supplier.model.SupplierMapper;
 import com.amazin.app.supplier.service.SupplierService;
 import com.amazin.app.business.service.BusinessSuppliersService;
+import com.amazin.app.common.security.BusinessOwnershipGuard;
 import com.amazin.app.product.model.ProductDTO;
 import com.amazin.app.product.service.OpenFoodFactsService;
 import jakarta.validation.Valid;
@@ -36,6 +37,9 @@ public class SupplierController {
 
     @Autowired
     private BusinessSuppliersService businessSuppliersService;
+
+    @Autowired
+    private BusinessOwnershipGuard ownershipGuard;
 
     @PostMapping
     public ResponseEntity<?> saveSupplier(@Valid @RequestBody SupplierDTO supplierDTO) {
@@ -124,6 +128,9 @@ public class SupplierController {
 
     @GetMapping("/business/{businessId}")
     public ResponseEntity<List<SupplierDTO>> listByBusiness(@PathVariable Long businessId) {
+        if (!ownershipGuard.canAccessBusiness(businessId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         List<SupplierEntity> suppliers = businessSuppliersService.getSuppliersByBusiness(businessId);
         List<SupplierDTO> suppliersDTO = suppliers.stream()
             .map(supplierMapper::toDTO)
@@ -186,4 +193,3 @@ public class SupplierController {
         };
     }
 }
-

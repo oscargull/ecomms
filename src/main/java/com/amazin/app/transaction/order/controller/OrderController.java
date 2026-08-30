@@ -8,6 +8,8 @@ import com.amazin.app.transaction.order.model.OrderItemEntity;
 import com.amazin.app.transaction.order.model.OrderItemMapper;
 import com.amazin.app.transaction.order.repository.OrderItemRepository;
 import com.amazin.app.transaction.order.service.OrderService;
+import com.amazin.app.common.security.BusinessOwnershipGuard;
+import org.springframework.security.access.AccessDeniedException;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,6 +38,9 @@ public class OrderController {
 
     @Autowired
     private OrderItemRepository orderItemRepository;
+
+    @Autowired
+    private BusinessOwnershipGuard ownershipGuard;
 
     @PostMapping
     public ResponseEntity<?> saveOrder(@Valid @RequestBody OrderDTO orderDTO) {
@@ -69,6 +74,11 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getOrder(@PathVariable Long id) {
+        try {
+            ownershipGuard.requireOrderOwner(id);
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Optional<OrderEntity> order = orderService.getById(id);
         if (order.isPresent()) {
             return ResponseEntity.ok(orderMapper.toDTO(order.get()));
@@ -82,6 +92,11 @@ public class OrderController {
 
     @PutMapping("/{id}")
     public ResponseEntity<?> updateOrder(@PathVariable Long id, @Valid @RequestBody OrderDTO orderDTO) {
+        try {
+            ownershipGuard.requireOrderOwner(id);
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Optional<OrderEntity> orderExisting = orderService.getById(id);
         if (orderExisting.isPresent()) {
             OrderEntity orderEntity = orderMapper.toEntity(orderDTO);
@@ -97,6 +112,11 @@ public class OrderController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteOrder(@PathVariable Long id) {
+        try {
+            ownershipGuard.requireOrderOwner(id);
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Optional<OrderEntity> order = orderService.getById(id);
         if (order.isPresent()) {
             orderService.deleteOrder(id);
@@ -128,6 +148,11 @@ public class OrderController {
 
     @GetMapping("/business/{businessId}")
     public ResponseEntity<List<OrderDTO>> listByBusiness(@PathVariable Long businessId) {
+        try {
+            ownershipGuard.requireBusinessOwner(businessId);
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         List<OrderEntity> orders = orderService.listByBusiness(businessId);
         List<OrderDTO> ordersDTO = orders.stream()
             .map(orderMapper::toDTO)
@@ -149,6 +174,8 @@ public class OrderController {
     public ResponseEntity<?> createOrderWithItems(
             @Valid @RequestBody Map<String, Object> request) {
         try {
+            Object businessIdValue = ((Map<String, Object>) request.get("order")).get("businessId");
+            ownershipGuard.requireBusinessOwner(Long.valueOf(businessIdValue.toString()));
             // extract datos del order
             @SuppressWarnings("unchecked")
             Map<String, Object> orderData = (Map<String, Object>) request.get("order");
@@ -212,6 +239,7 @@ public class OrderController {
             @PathVariable Long id,
             @RequestBody Map<String, Object> request) {
         try {
+            ownershipGuard.requireOrderOwner(id);
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> itemsData = (List<Map<String, Object>>) request.get("items");
             List<OrderItemDTO> itemsReceiveds = itemsData.stream()
@@ -275,4 +303,3 @@ public class OrderController {
         return dto;
     }
 }
-

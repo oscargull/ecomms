@@ -4,6 +4,7 @@ import com.amazin.app.location.model.LocationEntity;
 import com.amazin.app.business.model.BusinessEntity;
 import com.amazin.app.business.dto.SetupRequest;
 import com.amazin.app.business.repository.BusinessRepository;
+import com.amazin.app.customer.service.CustomerService;
 import com.amazin.app.user.model.RoleEntity;
 import com.amazin.app.user.model.UserEntity;
 import com.amazin.app.user.repository.RoleRepository;
@@ -33,6 +34,7 @@ public class BusinessService implements BusinessServiceInterface {
     private final DashboardEventService dashboardEventService;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CustomerService customerService;
 
     @Override
     public BusinessEntity createBusiness(BusinessEntity business) {
@@ -146,6 +148,12 @@ public class BusinessService implements BusinessServiceInterface {
         // Get business
         BusinessEntity business = repository.findById(businessId)
             .orElseThrow(() -> new RuntimeException("Business no found: " + businessId));
+        if (repository.findByUser(user).isPresent()) {
+            throw new IllegalArgumentException("El user ya tiene un business asignado.");
+        }
+        if (business.getUser() != null && business.getUser().getUser_id() != user.getUser_id()) {
+            throw new IllegalArgumentException("El business ya tiene un user asignado.");
+        }
 
         // Associate business with user
         business.setUser(user);
@@ -190,15 +198,10 @@ public class BusinessService implements BusinessServiceInterface {
                 newUser.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
             }
 
-            Set<RoleEntity> roles = new LinkedHashSet<>();
-            // Rol por defecto para users de business
-            ensureRole(roles, "SELLER");
-            if (request.getRoles() != null) {
-                request.getRoles().forEach(roleName -> ensureRole(roles, roleName));
-            }
-            newUser.setRoles(roles);
+            newUser.setRoles(resolveUserRoles());
 
             existingUser = userRepository.save(newUser);
+            customerService.createCustomerFromUser(existingUser);
             business.setUser(existingUser);
             repository.save(business);
         }
@@ -233,31 +236,19 @@ public class BusinessService implements BusinessServiceInterface {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setActive(Boolean.TRUE);
 
-        Set<RoleEntity> roles = user.getRoles() != null ? user.getRoles() : new LinkedHashSet<>();
-        ensureRole(roles, "SELLER");
-        if (request.getRoles() != null) {
-            request.getRoles().forEach(roleName -> ensureRole(roles, roleName));
-        }
-        user.setRoles(roles);
+        user.setRoles(resolveUserRoles());
 
         UserEntity saved = userRepository.save(user);
+        customerService.createCustomerFromUser(saved);
         business.setUser(saved);
         repository.save(business);
         return saved;
     }
 
-    private void ensureRole(Set<RoleEntity> roles, String roleName) {
-        if (!StringUtils.hasText(roleName)) {
-            return;
-        }
-        String normalized = roleName.trim().toUpperCase(Locale.ROOT);
-        boolean alreadyPresent = roles.stream().anyMatch(role -> normalized.equalsIgnoreCase(role.getName()));
-        if (alreadyPresent) {
-            return;
-        }
-        RoleEntity roleEntity = roleRepository.findByName(normalized)
-                .orElseThrow(() -> new IllegalArgumentException("Rol no found: " + normalized));
-        roles.add(roleEntity);
+    private Set<RoleEntity> resolveUserRoles() {
+        RoleEntity userRole = roleRepository.findByName("USER")
+                .orElseThrow(() -> new IllegalStateException("Rol USER no encontrado"));
+        return new LinkedHashSet<>(Set.of(userRole));
     }
 
     private BigDecimal toBigDecimal(Object value) {
@@ -271,4 +262,3 @@ public class BusinessService implements BusinessServiceInterface {
         }
     }
 }
-

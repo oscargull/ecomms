@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { storeGuard } from './core/guards/store.guard';
 
 // Layouts
 import { GuestLayoutComponent } from './layouts/guest-layout/guest-layout.component';
@@ -67,11 +68,11 @@ export const routes: Routes = [
       { path: 'favorites', component: FavoritesComponent },
 
       // Store management
-      { path: 'my-store', component: MyStoreComponent },
-      { path: 'inventory', component: InventoryComponent },
-      { path: 'orders-incoming', component: OrdersIncomingComponent },
-      { path: 'customers', component: CustomersComponent },
-      { path: 'analytics', component: AnalyticsComponent },
+      { path: 'my-store', component: MyStoreComponent, canActivate: [storeGuard] },
+      { path: 'inventory', component: InventoryComponent, canActivate: [storeGuard] },
+      { path: 'orders-incoming', component: OrdersIncomingComponent, canActivate: [storeGuard] },
+      { path: 'customers', component: CustomersComponent, canActivate: [storeGuard] },
+      { path: 'analytics', component: AnalyticsComponent, canActivate: [storeGuard] },
 
       // Admin only
       { path: 'admin', component: AdminDashboardComponent, canActivate: [adminGuard] },

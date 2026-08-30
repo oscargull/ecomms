@@ -23,8 +23,8 @@ public class BusinessEntity {
     @Column(name = "business_id")
     private Long businessId;
 
-    @ManyToOne(optional = true)
-    @JoinColumn(name = "user_id", nullable = true)
+    @OneToOne(optional = true)
+    @JoinColumn(name = "user_id", nullable = true, unique = true)
     private UserEntity user;
 
     @Column(name = "name", nullable = false, length = 100, unique = true)
@@ -184,4 +184,3 @@ public class BusinessEntity {
         OSM, USER
     }
 }
-

@@ -132,8 +132,8 @@ public class SecurityConfig {
                                 "/api/products/openfoodfacts/stream/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/openfoodfacts/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/search-embeddings").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
-                        .requestMatchers("/api/products/**").hasAnyRole("SELLER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/products/**").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/api/products/**").hasAnyRole("USER", "ADMIN")
 
                         // Admin AI feature toggle (must be authenticated, any role)
                         .requestMatchers(HttpMethod.POST, "/api/admin/ai/features/data-beautifying").authenticated()
@@ -149,16 +149,14 @@ public class SecurityConfig {
                         // Endpoint dedicado para AgentAuto - completamente público
                         .requestMatchers(HttpMethod.POST, "/api/delivery/agentauto/**").permitAll()
                         // Permitir acceso a deliveries activas de Redis para customers authenticateds
-                        .requestMatchers(HttpMethod.GET, "/api/delivery/redis/active").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
-                        .requestMatchers("/api/delivery/**").hasAnyRole("CUSTOMER", "USER", "SELLER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/delivery/redis/active").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/api/delivery/**").hasAnyRole("USER", "ADMIN")
 
                         // Delivery endpoints for orders (back-office)
-                        .requestMatchers("/api/orders/delivery/**").hasAnyRole("SELLER", "ADMIN")
+                        .requestMatchers("/api/orders/delivery/**").hasAnyRole("USER", "ADMIN")
                         
                         // Seller endpoints (seller or admin) - MUST come before general businesses GET
-                        .requestMatchers("/api/orders/**", "/api/suppliers/**"
-                                 
-                                ).hasAnyRole("SELLER", "ADMIN")
+                        .requestMatchers("/api/orders/**", "/api/suppliers/**").hasAnyRole("USER", "ADMIN")
                         
                         // Customer/Sales endpoints
                         // Endpoints públicos para AgentAuto
@@ -166,7 +164,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/purchases/items/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/purchases/checkout").permitAll()
                         // Endpoints de purchase del customer (customer, user o admin)
-                        .requestMatchers("/api/purchases/**", "/api/customers/**").hasAnyRole("CUSTOMER", "USER", "ADMIN")
+                        .requestMatchers("/api/purchases/**", "/api/customers/**").hasAnyRole("USER", "ADMIN")
                         
                         // Chat endpoint - público para permitir uso desde la landing (Welcome) sin login.
                         // IMPORTANTE: si en el futuro se añaden acciones sensibles aquí,
@@ -199,4 +197,3 @@ public class SecurityConfig {
     }
 
 }
-

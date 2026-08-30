@@ -61,7 +61,7 @@ public class AdminBusinessService {
 
     /**
      * Brand un business pending como approved, activándolo y marcándolo como verified.
-     * Si el business no tiene un user asociado, crea uno automáticamente con rol SELLER.
+     * El propietario se vincula a través del flujo de configuración del business.
      * Se utiliza desde el panel de administración cuando se aprueba una request de store.
      */
     public void approvePendingBusiness(Long businessId) {
@@ -147,4 +147,3 @@ public class AdminBusinessService {
     }
 
 }
-

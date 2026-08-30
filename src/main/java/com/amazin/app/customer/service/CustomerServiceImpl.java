@@ -182,8 +182,7 @@ public class CustomerServiceImpl implements CustomerService {
             .orElseThrow(() -> new IllegalArgumentException("Customer not found para el user: " + username));
     }
 
-    // crea automáticamente un perfil de Customer cuando un user se registra con rol CUSTOMER
-    // similar a como createBusinessFromPOI funciona para users SELLER
+    // crea automáticamente un perfil de Customer para cada usuario registrado
     @Override
     public void createCustomerFromUser(UserEntity user) {
         // verify si el customer ya existe para este user
@@ -209,4 +208,3 @@ public class CustomerServiceImpl implements CustomerService {
         customerRepository.save(customer);
     }
 }
-

@@ -18,6 +18,7 @@ import com.amazin.app.product.model.ProductMapper;
 import com.amazin.app.product.model.ProductDTO;
 import com.amazin.app.product.service.ProductService;
 import com.amazin.app.product.service.OpenFoodFactsService;
+import com.amazin.app.common.security.BusinessOwnershipGuard;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -52,6 +53,7 @@ public class BusinessController {
     private final ProductService productService;
     private final OpenFoodFactsService openFoodFactsService;
     private final AdminBusinessService adminBusinessService;
+    private final BusinessOwnershipGuard ownershipGuard;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<BusinessDTO> listBusinesses(){
@@ -62,6 +64,9 @@ public class BusinessController {
 
     @GetMapping("/pending")
     public ResponseEntity<List<PendingBusinessDTO>> listBusinessesPending() {
+        if (!ownershipGuard.isAdmin()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         return ResponseEntity.ok(adminBusinessService.listPending());
     }
 
@@ -105,6 +110,9 @@ public class BusinessController {
 
     @GetMapping("/{id}/inventory")
     public ResponseEntity<?> getInventoryByBusiness(@PathVariable Long id) {
+        if (!ownershipGuard.canAccessBusiness(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         List<ProductEntity> inventory = businessInventoryService.getInventoryByBusiness(id);
         List<ProductDTO> inventoryDTO = inventory.stream()
                 .map(productMapper::toDTO)
@@ -118,6 +126,9 @@ public class BusinessController {
      */
     @GetMapping("/{id}/customers")
     public ResponseEntity<List<BusinessCustomerDTO>> getCustomersByBusiness(@PathVariable Long id) {
+        if (!ownershipGuard.canAccessBusiness(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         List<BusinessCustomerDTO> customers = businessCustomersService.getCustomersByBusiness(id);
         return ResponseEntity.ok(customers);
     }
@@ -130,6 +141,7 @@ public class BusinessController {
                                            @PathVariable Long customerId,
                                            @RequestBody Map<String, Object> payload) {
         try {
+            ownershipGuard.requireBusinessOwner(businessId);
             Object vipValue = payload.get("vip");
             boolean vip = vipValue != null && Boolean.parseBoolean(vipValue.toString());
             businessCustomersService.establecerVip(businessId, customerId, vip);
@@ -151,12 +163,18 @@ public class BusinessController {
      */
     @GetMapping("/{id}/statistics")
     public ResponseEntity<BusinessStatsDTO> getBusinessStatistics(@PathVariable Long id) {
+        if (!ownershipGuard.canAccessBusiness(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         BusinessStatsDTO stats = businessStatisticsService.getStatistics(id);
         return ResponseEntity.ok(stats);
     }
 
     @GetMapping("/{id}/inventory/on-sale")
     public ResponseEntity<?> getInventoryOnSaleByBusiness(@PathVariable Long id) {
+        if (!ownershipGuard.canAccessBusiness(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         List<ProductEntity> products = businessInventoryService.getInventoryOnSaleByBusiness(id);
         List<ProductDTO> productsDTO = products.stream()
                 .map(productMapper::toDTO)
@@ -167,6 +185,7 @@ public class BusinessController {
     @PostMapping("/{businessId}/inventory/on-sale")
     public ResponseEntity<?> setProductsOnSale(@PathVariable Long businessId, @RequestBody Map<String, Object> request) {
         try {
+            ownershipGuard.requireBusinessOwner(businessId);
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> products = (List<Map<String, Object>>) request.get("products");
             if (products == null || products.isEmpty()) {
@@ -193,6 +212,7 @@ public class BusinessController {
     @DeleteMapping("/{businessId}/inventory/on-sale/{productId}")
     public ResponseEntity<?> deleteProductFromSale(@PathVariable Long businessId, @PathVariable Long productId) {
         try {
+            ownershipGuard.requireBusinessOwner(businessId);
             businessInventoryService.setProductOnSale(businessId, productId, false, null);
             return ResponseEntity.ok(Map.of("success", true, "message", "Product deleted de la sale successfully"));
         } catch (Exception e) {
@@ -206,6 +226,7 @@ public class BusinessController {
                                                  @PathVariable Long productId,
                                                  @RequestBody Map<String, Object> request) {
         try {
+            ownershipGuard.requireBusinessOwner(businessId);
             boolean onOffer = request.get("onOffer") != null && Boolean.parseBoolean(request.get("onOffer").toString());
             java.math.BigDecimal discountedPrice = null;
             if (request.get("discountedPrice") != null) {
@@ -224,6 +245,7 @@ public class BusinessController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBusinessAPI(@PathVariable Long id) {
+        ownershipGuard.requireBusinessOwner(id);
         businessService.deleteBusiness(id);
         return ResponseEntity.noContent().build();
     }
@@ -232,6 +254,7 @@ public class BusinessController {
     public ResponseEntity<?> addSupplierToBusiness(@PathVariable Long businessId,
                                                    @PathVariable Long supplierId) {
         try {
+            ownershipGuard.requireBusinessOwner(businessId);
             businessSuppliersService.addSupplierToBusiness(businessId, supplierId);
             return ResponseEntity.ok(Map.of("success", true, "message", "Supplier added al business successfully"));
         } catch (Exception e) {
@@ -464,4 +487,3 @@ public class BusinessController {
         return null;
     }
 }
-

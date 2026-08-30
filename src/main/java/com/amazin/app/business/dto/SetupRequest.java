@@ -31,6 +31,5 @@ public class SetupRequest {
     @Size(max = 100, message = "El email debe tener máximo 100 caracteres")
     private String email;
 
-    private List<String> roles; // Opcional: lista de roles como ["SELLER", "USER"]
+    private List<String> roles;
 }
-

@@ -118,7 +118,7 @@ public class PurchaseController {
 
     /**
      * Devuelve las purchases asociadas al customer authenticated.
-     * Útil para la vista "Mis Orders" del rol CUSTOMER.
+     * Útil para la vista "Mis Orders" de cualquier usuario autenticado.
      */
     @GetMapping("/my-purchases")
     public ResponseEntity<?> getMyPurchases(Authentication authentication) {
@@ -495,4 +495,3 @@ public class PurchaseController {
         return "CHK-" + UUID.randomUUID();
     }*/
 }
-

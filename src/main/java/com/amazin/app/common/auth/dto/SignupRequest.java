@@ -26,6 +26,6 @@ public class SignupRequest {
     @Size(max = 100, message = "El email debe tener máximo 100 caracteres")
     private String email;
 
-    private List<String> roles; // Optional: list of role names like ["USER", "CUSTOMER"]
+    private List<String> roles;
 
 }

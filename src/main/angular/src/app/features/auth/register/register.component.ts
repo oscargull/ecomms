@@ -232,14 +232,12 @@ export class RegisterComponent {
     this.error = '';
 
     const { username, nombre, email, password: pw } = this.registerForm.value;
-    const roles = ['USER', 'CUSTOMER'];
 
     this.authService.register({
       username: username!,
       name: nombre!,
       email: email!,
-      password: pw!,
-      roles
+      password: pw!
     }).subscribe({
       next: () => this.router.navigate(['/home']),
       error: (err) => {

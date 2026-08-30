@@ -3,6 +3,8 @@ package com.amazin.app.transaction.order.controller;
 import com.amazin.app.transaction.order.model.OrderEntity;
 import com.amazin.app.transaction.order.repository.OrderRepository;
 import com.amazin.app.transaction.order.service.OrderService;
+import com.amazin.app.common.security.BusinessOwnershipGuard;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +23,14 @@ public class OrderDeliveryController {
     
     @Autowired
     private OrderRepository orderRepository;
+
+    @Autowired
+    private BusinessOwnershipGuard ownershipGuard;
     
     @PostMapping("/{orderId}/start")
     public ResponseEntity<?> startDelivery(@PathVariable Long orderId) {
         try {
+            ownershipGuard.requireOrderOwner(orderId);
             OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
             
@@ -67,6 +73,7 @@ public class OrderDeliveryController {
     @GetMapping("/{orderId}/status")
     public ResponseEntity<?> getDeliveryStatus(@PathVariable Long orderId) {
         try {
+            ownershipGuard.requireOrderOwner(orderId);
             OrderEntity order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
             
@@ -92,4 +99,3 @@ public class OrderDeliveryController {
         }
     }
 }
-

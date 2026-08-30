@@ -54,8 +54,6 @@ public class DatabaseSeeder implements CommandLineRunner {
 
 		createRoleIfNotExists("ADMIN");
 		createRoleIfNotExists("USER");
-		createRoleIfNotExists("CUSTOMER");
-		createRoleIfNotExists("SELLER");
 
 		System.out.println("Roles seeded successfully");
 	}

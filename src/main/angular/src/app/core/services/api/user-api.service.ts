@@ -10,7 +10,6 @@ export interface User {
   email: string;
   name: string;
   roles: string[];
-  businessId?: string;
 }
 
 export interface RegisterData {
@@ -24,6 +23,11 @@ export interface RegisterData {
 export interface AuthStatus {
   isAuthenticated: boolean;
   role: string;
+}
+
+export interface OwnedBusiness {
+  business_id: string;
+  name: string;
 }
 
 /**
@@ -58,6 +62,12 @@ export class UserApiService extends BaseApiService {
   getAuthStatus(): Observable<AuthStatus> {
     return this.http
       .get<AuthStatus>(`${this.baseUrl}/auth/status`)
+      .pipe(catchError(this.handleError));
+  }
+
+  getMyBusiness(): Observable<OwnedBusiness> {
+    return this.http
+      .get<OwnedBusiness>(`${this.baseUrl}/businesses/my-business`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 }

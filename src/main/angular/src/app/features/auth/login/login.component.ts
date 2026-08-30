@@ -178,18 +178,7 @@ export class LoginComponent {
     const { username, password } = this.loginForm.value;
     this.authService.login(username!, password!).subscribe({
       next: () => {
-        const user = this.authService.user();
-        if (user?.roles) {
-          if (user.roles.includes('ADMIN')) {
-            this.router.navigate(['/home']);
-          } else if (user.roles.includes('SELLER')) {
-            this.router.navigate(['/vendedor/mi-tienda']);
-          } else {
-            this.router.navigate(['/home']);
-          }
-        } else {
-          this.router.navigate(['/home']);
-        }
+        this.router.navigate(['/home']);
       },
       error: (err) => {
         this.loading = false;

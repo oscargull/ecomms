@@ -17,6 +17,7 @@ import org.springframework.util.StringUtils;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 // service de utilidades de administración sobre users
@@ -88,12 +89,7 @@ public class AdminUserService {
         entity.setPassword(passwordEncoder.encode(entity.getPassword()));
         applyRolesFromDto(entity, dto);
 
-        boolean isSeller = dto.getRoles() != null
-                && dto.getRoles().stream().anyMatch(role -> "SELLER".equalsIgnoreCase(role));
-        if (isSeller && dto.getActive() == null) {
-            // Comment en español: dejamos al seller inactive hasta que la store complete su onboarding.
-            entity.setActive(Boolean.FALSE);
-        } else if (entity.getActive() == null) {
+        if (entity.getActive() == null) {
             entity.setActive(Boolean.TRUE);
         }
         if (entity.getIsPremium() == null) {
@@ -159,13 +155,21 @@ public class AdminUserService {
 
     private void applyRolesFromDto(UserEntity entity, UserDTO dto) {
         if (dto.getRoles() == null || dto.getRoles().isEmpty()) {
+            RoleEntity userRole = roleRepository.findByName("USER")
+                    .orElseThrow(() -> new IllegalArgumentException("Rol no found: USER"));
+            entity.setRoles(new LinkedHashSet<>(Set.of(userRole)));
             return;
         }
         LinkedHashSet<RoleEntity> roles = dto.getRoles().stream()
+                .map(String::trim)
+                .map(String::toUpperCase)
+                .filter(name -> name.equals("USER") || name.equals("ADMIN"))
                 .map(name -> roleRepository.findByName(name)
                         .orElseThrow(() -> new IllegalArgumentException("Rol no found: " + name)))
                 .collect(Collectors.toCollection(LinkedHashSet::new));
+        if (roles.isEmpty()) {
+            throw new IllegalArgumentException("Roles permitidos: USER, ADMIN");
+        }
         entity.setRoles(roles);
     }
 }
-

@@ -121,32 +121,15 @@ public class AuthService {
             user.setName(signupRequest.getName());
             user.setEmail(signupRequest.getEmail());
 
-            // Set roles from signup request (default to USER if no roles provided)
-            List<String> requestedRoles = signupRequest.getRoles();
-            if (requestedRoles == null || requestedRoles.isEmpty()) {
-                requestedRoles = java.util.Arrays.asList("USER");
-            }
-
-            // Find and add roles
-            Set<RoleEntity> rolesToAdd = new HashSet<>();
-            for (String roleName : requestedRoles) {
-                RoleEntity role = roleRepository.findByName(roleName.toUpperCase())
-                    .orElseThrow(() -> new RuntimeException("Role " + roleName + " not found. Available roles: ADMIN, USER, CUSTOMER, SELLER"));
-                rolesToAdd.add(role);
-            }
-            user.setRoles(rolesToAdd);
+            RoleEntity userRole = roleRepository.findByName("USER")
+                .orElseThrow(() -> new IllegalStateException("Role USER not found"));
+            user.setRoles(Set.of(userRole));
 
             // Save user
             UserEntity savedUser = userRepository.save(user);
 
-            // Automatically create Customer profile if user has CUSTOMER role
-            boolean hasCustomerRole = savedUser.getRoles().stream()
-                .anyMatch(role -> "CUSTOMER".equalsIgnoreCase(role.getName()));
-            
-            if (hasCustomerRole) {
-                logger.info("Creating customer profile for user: {}", savedUser.getUsername());
-                customerService.createCustomerFromUser(savedUser);
-            }
+            logger.info("Creating customer profile for user: {}", savedUser.getUsername());
+            customerService.createCustomerFromUser(savedUser);
 
             // Publish evento de registration para el dashboard
             try {
