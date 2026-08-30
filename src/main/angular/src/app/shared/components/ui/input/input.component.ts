@@ -1,48 +1,49 @@
-import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { Component, Input, Output, EventEmitter, forwardRef, ChangeDetectionStrategy } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { cn } from '../../../utils/cn';
 
-/**
- * Reusable input component with form control support
- */
 @Component({
   selector: 'app-input',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
       useExisting: forwardRef(() => InputComponent),
-      multi: true
-    }
+      multi: true,
+    },
   ],
   template: `
-    <div class="form-group">
-      <label *ngIf="label" [for]="id">{{ label }}</label>
-      <input
-        [id]="id"
-        [type]="type"
-        [placeholder]="placeholder"
-        [value]="value"
-        [disabled]="disabled"
-        (input)="onInput($event)"
-        (blur)="onTouched()"
-        class="form-control"
-      />
-    </div>
-  `
+    <input
+      [id]="id"
+      [type]="type"
+      [placeholder]="placeholder"
+      [value]="value"
+      [disabled]="disabled"
+      [class]="inputClasses"
+      (input)="onInput($event)"
+      (blur)="onTouched()"
+    />
+  `,
 })
 export class InputComponent implements ControlValueAccessor {
   @Input() id = '';
-  @Input() label = '';
   @Input() type: 'text' | 'email' | 'password' | 'number' = 'text';
   @Input() placeholder = '';
+  @Input() disabled = false;
+  @Input() class = '';
 
   value = '';
-  disabled = false;
 
   onChange: (value: string) => void = () => {};
   onTouched: () => void = () => {};
+
+  get inputClasses(): string {
+    return cn(
+      'flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+      this.class,
+    );
+  }
 
   onInput(event: Event): void {
     const target = event.target as HTMLInputElement;

@@ -1,4 +1,5 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface CartItem {
   productId: string;
@@ -25,8 +26,12 @@ export class CartService {
     this.items().reduce((sum, item) => sum + item.price * item.quantity, 0)
   );
 
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
+
   constructor() {
-    // Load from localStorage on init
+    // Load from localStorage on init (browser only)
+    if (!this.isBrowser) return;
     const saved = localStorage.getItem('cart');
     if (saved) {
       try {
@@ -38,6 +43,7 @@ export class CartService {
   }
 
   private save(): void {
+    if (!this.isBrowser) return;
     localStorage.setItem('cart', JSON.stringify(this.items()));
   }
 
@@ -77,6 +83,8 @@ export class CartService {
 
   clearCart(): void {
     this.items.set([]);
-    localStorage.removeItem('cart');
+    if (this.isBrowser) {
+      localStorage.removeItem('cart');
+    }
   }
 }

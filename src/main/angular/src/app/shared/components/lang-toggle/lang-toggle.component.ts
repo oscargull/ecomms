@@ -1,53 +1,61 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { TranslocoService } from '@jsverse/transloco';
+import { ChangeDetectionStrategy, Component, inject, PLATFORM_ID, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
+import { cn } from '../../utils/cn';
 
-/**
- * Language toggle component using Material button toggle
- * Allows switching between available languages
- */
+/** Switches between the application's supported languages. */
 @Component({
   selector: 'app-lang-toggle',
   standalone: true,
-  imports: [CommonModule, MatButtonToggleModule],
-  template: /*html*/`
-    <mat-button-toggle-group
-      [value]="activeLang"
-      (change)="onLangChange($event.value)"
-      aria-label="Language selection"
+  template: /*html*/ `
+    <div
+      role="group"
+      [attr.aria-label]="'common.language' | transloco"
+      class="inline-flex rounded-lg border border-border bg-card p-0.5"
     >
-      <mat-button-toggle value="en">EN</mat-button-toggle>
-      <mat-button-toggle value="es">ES</mat-button-toggle>
-    </mat-button-toggle-group>
+      @for (language of languages; track language) {
+        <button
+          type="button"
+          [class]="
+            cn(
+              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+              language === activeLang()
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            )
+          "
+          [attr.aria-pressed]="language === activeLang()"
+          (click)="onLangChange(language)"
+        >
+          {{ language.toUpperCase() }}
+        </button>
+      }
+    </div>
   `,
-  styles: [/*css*/`
-    :host {
-      display: inline-block;
-    }
-
-    mat-button-toggle-group {
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    mat-button-toggle {
-      min-width: 48px;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-  `],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  imports: [TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LangToggleComponent {
-  activeLang: string;
+  protected readonly cn = cn;
+  readonly languages = ['en', 'es'] as const;
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly document = inject(DOCUMENT);
+  private readonly translocoService = inject(TranslocoService);
+  readonly activeLang = signal(this.translocoService.getActiveLang());
 
-  constructor(private readonly translocoService: TranslocoService) {
-    this.activeLang = this.translocoService.getActiveLang();
+  constructor() {
+    this.setDocumentLanguage(this.activeLang());
   }
 
   onLangChange(lang: string): void {
-    this.activeLang = lang;
+    this.activeLang.set(lang);
     this.translocoService.setActiveLang(lang);
+    this.setDocumentLanguage(lang);
+  }
+
+  private setDocumentLanguage(lang: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.documentElement.setAttribute('lang', lang);
+    }
   }
 }

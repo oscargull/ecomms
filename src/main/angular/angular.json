@@ -26,7 +26,6 @@
               }
             ],
             "styles": [
-              "src/material-theme.scss",
               "src/styles.css",
               "node_modules/leaflet/dist/leaflet.css"
             ],
@@ -66,7 +65,8 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "allowedHosts": ["localhost"]
+            "allowedHosts": ["localhost"],
+            "proxyConfig": "proxy.conf.json"
           },
           "configurations": {
             "production": {

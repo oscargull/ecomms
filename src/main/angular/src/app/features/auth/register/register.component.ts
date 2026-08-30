@@ -1,249 +1,174 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { TranslocoModule } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/state/auth.service';
+import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
+import { InputComponent } from '../../../shared/components/ui/input/input.component';
+import { LabelComponent } from '../../../shared/components/ui/label/label.component';
+import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '../../../shared/components/ui/alert/alert.component';
 
-/**
- * User registration page
- */
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  template: `
-    <div class="auth-container">
-      <div class="auth-card">
-        <h2>Crear cuenta de cliente</h2>
-        <p class="subtitle">Comienza a comprar</p>
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    TranslocoModule,
+    ButtonComponent,
+    InputComponent,
+    LabelComponent,
+    AlertComponent,
+    AlertTitleComponent,
+    AlertDescriptionComponent,
+  ],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="w-full max-w-sm">
+        <div class="rounded-xl border border-border bg-card p-8 shadow-lg">
+          <h2 class="text-xl font-bold text-card-foreground">
+            {{ t('auth.register.title') }}
+          </h2>
+          <p class="mt-1 text-sm text-muted-foreground">
+            {{ t('auth.register.subtitle') }}
+          </p>
 
-        <form class="auth-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
           @if (error) {
-            <div class="alert alert-danger" role="alert">{{ error }}</div>
+            <app-alert variant="destructive" class="mt-4">
+              <app-alert-title>{{ t('auth.register.error') }}</app-alert-title>
+              <app-alert-description>{{ error }}</app-alert-description>
+            </app-alert>
           }
 
-          <div class="mb-3">
-            <label for="username" class="form-label">
-              Nombre de usuario <span class="text-danger">*</span>
-            </label>
-            <input
-              formControlName="username"
-              type="text"
-              id="username"
-              class="form-control"
-              placeholder="Mínimo 5 caracteres"
-              [disabled]="loading"
-            />
-          </div>
+          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
+            <div class="space-y-2">
+              <app-label for="username">
+                {{ t('auth.register.username') }} <span class="text-destructive">*</span>
+              </app-label>
+              <app-input
+                id="username"
+                type="text"
+                formControlName="username"
+                [placeholder]="t('auth.register.usernamePlaceholder')"
+              />
+            </div>
 
-          <div class="mb-3">
-            <label for="nombre" class="form-label">Nombre completo</label>
-            <input
-              formControlName="nombre"
-              type="text"
-              id="nombre"
-              class="form-control"
-              placeholder="Opcional"
-              [disabled]="loading"
-            />
-          </div>
+            <div class="space-y-2">
+              <app-label for="nombre">{{ t('auth.register.fullName') }}</app-label>
+              <app-input
+                id="nombre"
+                type="text"
+                formControlName="nombre"
+                [placeholder]="t('auth.register.fullNamePlaceholder')"
+              />
+            </div>
 
-          <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
-            <input
-              formControlName="email"
-              type="email"
-              id="email"
-              class="form-control"
-              placeholder="Opcional"
-              [disabled]="loading"
-            />
-          </div>
+            <div class="space-y-2">
+              <app-label for="email">{{ t('auth.register.email') }}</app-label>
+              <app-input
+                id="email"
+                type="email"
+                formControlName="email"
+                [placeholder]="t('auth.register.emailPlaceholder')"
+              />
+            </div>
 
-          <div class="mb-3">
-            <label for="password" class="form-label">
-              Contraseña <span class="text-danger">*</span>
-            </label>
-            <input
-              formControlName="password"
-              type="password"
-              id="password"
-              class="form-control"
-              placeholder="Mínimo 6 caracteres"
-              [disabled]="loading"
-            />
-          </div>
+            <div class="space-y-2">
+              <app-label for="password">
+                {{ t('auth.register.password') }} <span class="text-destructive">*</span>
+              </app-label>
+              <app-input
+                id="password"
+                type="password"
+                formControlName="password"
+                [placeholder]="t('auth.register.passwordPlaceholder')"
+              />
+            </div>
 
-          <div class="mb-3">
-            <label for="confirmPassword" class="form-label">
-              Confirmar contraseña <span class="text-danger">*</span>
-            </label>
-            <input
-              formControlName="confirmPassword"
-              type="password"
-              id="confirmPassword"
-              class="form-control"
-              placeholder="Confirma tu contraseña"
-              [disabled]="loading"
-            />
-          </div>
+            <div class="space-y-2">
+              <app-label for="confirmPassword">
+                {{ t('auth.register.confirmPassword') }} <span class="text-destructive">*</span>
+              </app-label>
+              <app-input
+                id="confirmPassword"
+                type="password"
+                formControlName="confirmPassword"
+                [placeholder]="t('auth.register.confirmPasswordPlaceholder')"
+              />
+            </div>
 
-          <button type="submit" class="btn btn-primary w-100" [disabled]="registerForm.invalid || loading">
-            @if (loading) {
-              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-              Registrando...
-            } @else {
-              Registrarse
-            }
-          </button>
+            <app-button
+              variant="primary"
+              type="submit"
+              [disabled]="form.invalid || loading"
+            >
+              @if (loading) {
+                <svg class="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                {{ t('auth.register.submitting') }}
+              } @else {
+                {{ t('auth.register.submit') }}
+              }
+            </app-button>
+          </form>
 
-          <div class="auth-link">
-            <p class="mb-2">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
-            <p class="mb-0">
-              <a routerLink="/register-tienda" class="text-primary">
-                ¿Tienes una tienda? Regístrala aquí
+          <div class="mt-6 space-y-2 text-center text-sm text-muted-foreground">
+            <p>
+              {{ t('auth.register.hasAccount') }}
+              <a routerLink="/login" class="font-medium text-primary hover:underline">
+                {{ t('auth.register.loginLink') }}
+              </a>
+            </p>
+            <p>
+              <a routerLink="/register-tienda" class="font-medium text-primary hover:underline">
+                {{ t('auth.register.storeLink') }}
               </a>
             </p>
           </div>
-        </form>
+        </div>
       </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .auth-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 80vh;
-      padding: 2rem;
-    }
-    .auth-card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 2.5rem;
-      width: 100%;
-      max-width: 420px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-    }
-    h2 {
-      margin: 0 0 4px;
-      color: #1a1a2e;
-      text-align: center;
-    }
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 24px;
-    }
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .mb-3 { margin-bottom: 1rem; }
-    .form-label {
-      display: block;
-      margin-bottom: 4px;
-      font-weight: 500;
-      font-size: 14px;
-      color: #333;
-    }
-    .text-danger { color: #d32f2f; }
-    .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 15px;
-      box-sizing: border-box;
-      &:focus { outline: none; border-color: #6c63ff; box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
-      &:disabled { opacity: 0.6; }
-    }
-    .alert-danger {
-      background: #fef2f2;
-      color: #d32f2f;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-    .btn-primary {
-      background: #6c63ff;
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      &:hover:not(:disabled) { background: #5a52e0; }
-      &:disabled { opacity: 0.6; cursor: not-allowed; }
-    }
-    .w-100 { width: 100%; }
-    .auth-link {
-      text-align: center;
-      margin-top: 20px;
-      font-size: 14px;
-      color: #666;
-    }
-    .auth-link a { color: #6c63ff; text-decoration: none; }
-    .auth-link a:hover { text-decoration: underline; }
-    .text-primary { color: #6c63ff; }
-    .spinner-border-sm {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .me-2 { margin-right: 8px; }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegisterComponent {
-  private authService = inject(AuthService);
-  private router = inject(Router);
-  private fb = inject(FormBuilder);
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
-  registerForm = this.fb.group({
+  protected readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(20)]],
     nombre: [''],
     email: [''],
     password: ['', [Validators.required, Validators.minLength(6)]],
-    confirmPassword: ['', Validators.required]
+    confirmPassword: ['', Validators.required],
   });
 
-  loading = false;
-  error = '';
+  protected error = '';
+  protected loading = false;
 
-  onSubmit(): void {
-    if (this.registerForm.invalid) return;
+  protected onSubmit(): void {
+    if (this.form.invalid) return;
 
-    const { password, confirmPassword } = this.registerForm.value;
+    const { username, nombre, email, password, confirmPassword } = this.form.getRawValue();
+
     if (password !== confirmPassword) {
-      this.error = 'Las contraseñas no coinciden';
+      this.error = 'Passwords do not match.';
       return;
     }
 
     this.loading = true;
     this.error = '';
 
-    const { username, nombre, email, password: pw } = this.registerForm.value;
-
-    this.authService.register({
-      username: username!,
-      name: nombre!,
-      email: email!,
-      password: pw!
-    }).subscribe({
-      next: () => this.router.navigate(['/home']),
+    this.authService.register({ username, name: nombre, email, password }).subscribe({
+      next: () => {
+        this.loading = false;
+      },
       error: (err) => {
         this.loading = false;
-        this.error = err?.error?.message || 'Error al registrarse. Inténtalo de nuevo.';
-      }
+        this.error = err?.error?.message || '';
+      },
     });
   }
 }

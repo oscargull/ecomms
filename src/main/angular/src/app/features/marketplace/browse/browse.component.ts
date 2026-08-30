@@ -1,31 +1,36 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { GridContainerComponent } from '../../../shared/components/layout-helpers/grid-container/grid-container.component';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Business } from '../../../core/services/api/business-api.service';
+import { StoreMapComponent } from '../../../shared/components/map/store-map/store-map.component';
+import { SidebarComponent } from '../../browse/components/sidebar/sidebar.component';
 
-/**
- * Product/Store browsing marketplace page
- */
 @Component({
   selector: 'app-browse',
   standalone: true,
-  imports: [CommonModule, GridContainerComponent],
-  template: `
-    <div class="browse-page">
-      <div class="filters">
-        <!-- Search, category filters -->
-      </div>
-      <app-grid-container [columns]="4">
-        <!-- Product cards -->
-      </app-grid-container>
+  imports: [StoreMapComponent, SidebarComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: /*html*/ `
+    <div class="relative h-screen w-full overflow-hidden">
+      <app-store-map
+        [(showDeliveries)]="showDeliveries"
+        [(storeSelected)]="selectedStore"
+        [showDeliveryControls]="true"
+        (businessesChanged)="businesses.set($event)"
+      />
+
+      <app-browse-sidebar
+        [businesses]="businesses()"
+        [isOpen]="sidebarOpen()"
+        [deliveriesEnabled]="showDeliveries()"
+        (toggle)="sidebarOpen.set(!$event)"
+        (deliveriesVisible)="showDeliveries.set($event)"
+        (storeSelected)="selectedStore.set($event)"
+      />
     </div>
   `,
-  styles: [`
-    .browse-page {
-      padding: 20px 0;
-    }
-    .filters {
-      margin-bottom: 24px;
-    }
-  `]
 })
-export class BrowseComponent {}
+export class BrowseComponent {
+  readonly businesses = signal<Business[]>([]);
+  readonly selectedStore = signal<Business | null>(null);
+  readonly sidebarOpen = signal(true);
+  readonly showDeliveries = signal(false);
+}

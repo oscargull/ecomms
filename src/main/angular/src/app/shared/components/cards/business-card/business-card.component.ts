@@ -1,79 +1,41 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 
 export interface Business {
-  business_id: string;
+  business_id: number;
   name: string;
   address?: string;
   image_url?: string;
   rating?: number;
 }
 
-/**
- * Business/Tienda card component
- */
 @Component({
   selector: 'app-business-card',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="business-card" (click)="select.emit(business)">
-      <div class="business-image" *ngIf="business.image_url">
-        <img [src]="business.image_url" [alt]="business.name" />
-      </div>
-      <div class="business-info">
-        <h4 class="business-name">{{ business.name }}</h4>
-        <p class="business-address" *ngIf="business.address">
-          <i class="icon-location"></i> {{ business.address }}
-        </p>
-        <div class="business-rating" *ngIf="business.rating">
-          <span class="stars">{{ '★'.repeat(Math.round(business.rating)) }}</span>
-          <span class="rating-value">{{ business.rating | number:'1.1-1' }}</span>
-        </div>
+  imports: [DecimalPipe],
+  template: /*html*/ `
+    <div
+      class="cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-md"
+      (click)="select.emit(business)"
+    >
+      @if (business.image_url) {
+        <img [src]="business.image_url" [alt]="business.name" class="h-36 w-full object-cover" />
+      }
+      <div class="space-y-2 p-4">
+        <h4 class="text-base font-semibold text-card-foreground">{{ business.name }}</h4>
+        @if (business.address) {
+          <p class="text-sm text-muted-foreground">{{ business.address }}</p>
+        }
+        @if (business.rating) {
+          <div class="flex items-center gap-2">
+            <span class="text-yellow-500">{{ '★'.repeat(Math.round(business.rating)) }}</span>
+            <span class="text-sm text-muted-foreground">{{ business.rating | number:'1.1-1' }}</span>
+          </div>
+        }
       </div>
     </div>
   `,
-  styles: [`
-    .business-card {
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: box-shadow 0.2s;
-    }
-    .business-card:hover {
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-    .business-image img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-    }
-    .business-info {
-      padding: 16px;
-    }
-    .business-name {
-      margin: 0 0 8px;
-      font-size: 16px;
-    }
-    .business-address {
-      color: #666;
-      font-size: 14px;
-      margin: 0 0 8px;
-    }
-    .business-rating {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .stars {
-      color: #ffc107;
-    }
-    .rating-value {
-      color: #666;
-      font-size: 14px;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BusinessCardComponent {
   @Input() business!: Business;

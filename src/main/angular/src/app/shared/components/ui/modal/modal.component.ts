@@ -1,51 +1,43 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
-/**
- * Reusable modal/dialog component
- */
 @Component({
   selector: 'app-modal',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="modal-backdrop" *ngIf="isOpen" (click)="onBackdropClick()">
-      <div class="modal-content" (click)="$event.stopPropagation()">
-        <div class="modal-header" *ngIf="title">
-          <h3>{{ title }}</h3>
-          <button class="close-btn" (click)="close.emit()">&times;</button>
-        </div>
-        <div class="modal-body">
-          <ng-content></ng-content>
-        </div>
-        <div class="modal-footer" *ngIf="showFooter">
-          <ng-content select="[footer]"></ng-content>
+  template: /*html*/ `
+    @if (isOpen) {
+      <div
+        class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50"
+        (click)="onBackdropClick()"
+      >
+        <div
+          class="w-full min-w-[300px] max-w-[90vw] max-h-[90vh] overflow-auto rounded-xl border border-border bg-card shadow-xl"
+          (click)="$event.stopPropagation()"
+        >
+          @if (title) {
+            <div class="flex items-center justify-between border-b border-border px-6 py-4">
+              <h3 class="text-lg font-semibold text-card-foreground">{{ title }}</h3>
+              <button
+                type="button"
+                (click)="close.emit()"
+                class="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                &times;
+              </button>
+            </div>
+          }
+          <div class="p-6">
+            <ng-content></ng-content>
+          </div>
+          @if (showFooter) {
+            <div class="border-t border-border px-6 py-4">
+              <ng-content select="[footer]"></ng-content>
+            </div>
+          }
         </div>
       </div>
-    </div>
+    }
   `,
-  styles: [`
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-    .modal-content {
-      background: white;
-      border-radius: 8px;
-      min-width: 300px;
-      max-width: 90vw;
-      max-height: 90vh;
-      overflow: auto;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent {
   @Input() isOpen = false;

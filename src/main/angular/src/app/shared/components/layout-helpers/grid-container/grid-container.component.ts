@@ -1,45 +1,28 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
-/**
- * Responsive grid container for cards/items
- */
 @Component({
   selector: 'app-grid-container',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="grid-container" [class]="'cols-' + columns"
-         [style.gap.px]="gap">
+  template: /*html*/ `
+    <div [class]="gridClasses">
       <ng-content></ng-content>
     </div>
   `,
-  styles: [`
-    .grid-container {
-      display: grid;
-    }
-    .cols-1 { grid-template-columns: 1fr; }
-    .cols-2 { grid-template-columns: repeat(2, 1fr); }
-    .cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .cols-4 { grid-template-columns: repeat(4, 1fr); }
-    .cols-5 { grid-template-columns: repeat(5, 1fr); }
-    .cols-6 { grid-template-columns: repeat(6, 1fr); }
-
-    @media (max-width: 1200px) {
-      .cols-5, .cols-6 { grid-template-columns: repeat(4, 1fr); }
-    }
-    @media (max-width: 992px) {
-      .cols-4, .cols-5, .cols-6 { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 768px) {
-      .cols-3, .cols-4, .cols-5, .cols-6 { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 576px) {
-      .cols-2, .cols-3, .cols-4, .cols-5, .cols-6 { grid-template-columns: 1fr; }
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GridContainerComponent {
   @Input() columns: 1 | 2 | 3 | 4 | 5 | 6 = 3;
   @Input() gap = 16;
+
+  get gridClasses(): string {
+    const colMap: Record<number, string> = {
+      1: 'grid-cols-1',
+      2: 'grid-cols-1 sm:grid-cols-2',
+      3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+      4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+      5: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5',
+      6: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6',
+    };
+    return `grid ${colMap[this.columns] || colMap[3]}`;
+  }
 }

@@ -1,43 +1,27 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
 
-/**
- * Store analytics and insights page
- */
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="analytics-page">
-      <h2>Store Analytics</h2>
-      <div class="charts-grid">
-        <div class="chart-card">
-          <h4>Sales Overview</h4>
-          <!-- Sales chart -->
-        </div>
-        <div class="chart-card">
-          <h4>Top Products</h4>
-          <!-- Top products list -->
+  imports: [TranslocoModule],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="space-y-6">
+        <h2 class="text-2xl font-bold text-foreground">{{ t('store.analytics') }}</h2>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <h4 class="mb-4 font-semibold text-card-foreground">Sales Overview</h4>
+            <!-- Sales chart -->
+          </div>
+          <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <h4 class="mb-4 font-semibold text-card-foreground">Top Products</h4>
+            <!-- Top products list -->
+          </div>
         </div>
       </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .analytics-page {
-      padding: 20px 0;
-    }
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
-    .chart-card {
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnalyticsComponent {}

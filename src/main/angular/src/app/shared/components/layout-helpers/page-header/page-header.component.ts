@@ -1,48 +1,24 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
-/**
- * Page header component with title and actions
- */
 @Component({
   selector: 'app-page-header',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <header class="page-header">
-      <div class="header-content">
-        <h1 class="page-title">{{ title }}</h1>
-        <p class="page-subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+  template: /*html*/ `
+    <header class="flex items-start justify-between border-b border-border pb-6">
+      <div>
+        <h1 class="text-2xl font-semibold text-foreground">{{ title }}</h1>
+        @if (subtitle) {
+          <p class="mt-2 text-base text-muted-foreground">{{ subtitle }}</p>
+        }
       </div>
-      <div class="header-actions" *ngIf="hasActions">
-        <ng-content select="[actions]"></ng-content>
-      </div>
+      @if (hasActions) {
+        <div class="flex gap-3">
+          <ng-content select="[actions]"></ng-content>
+        </div>
+      }
     </header>
   `,
-  styles: [`
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 24px 0;
-      border-bottom: 1px solid #e0e0e0;
-      margin-bottom: 24px;
-    }
-    .page-title {
-      margin: 0;
-      font-size: 28px;
-      font-weight: 600;
-    }
-    .page-subtitle {
-      margin: 8px 0 0;
-      color: #666;
-      font-size: 16px;
-    }
-    .header-actions {
-      display: flex;
-      gap: 12px;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageHeaderComponent {
   @Input() title = '';

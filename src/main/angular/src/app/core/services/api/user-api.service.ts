@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { BaseApiService } from './base-api.service';
 
@@ -65,9 +65,11 @@ export class UserApiService extends BaseApiService {
       .pipe(catchError(this.handleError));
   }
 
-  getMyBusiness(): Observable<OwnedBusiness> {
+  getMyBusiness(): Observable<OwnedBusiness | null> {
     return this.http
-      .get<OwnedBusiness>(`${this.baseUrl}/businesses/my-business`, { headers: this.getHeaders() })
-      .pipe(catchError(this.handleError));
+      .get<OwnedBusiness | null>(`${this.baseUrl}/businesses/my-business`, { headers: this.getHeaders() })
+      .pipe(
+        catchError(() => of(null))
+      );
   }
 }

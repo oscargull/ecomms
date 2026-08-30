@@ -1,6 +1,7 @@
 package com.amazin.app.product.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,6 +24,7 @@ public class ProductDTO {
     private String category; // categories (first category or comma-separated)
     private String imageUrl; // image_url or image_small_url
     private String brand; // brands (comma-separated)
+    @JsonIgnore
     private double[] embedding; // Vector of doubles (1536 dimensions) - nullable
     /*private String quantity; // quantity
     private String nutriScore; // nutriscore_grade (A, B, C, D, E)

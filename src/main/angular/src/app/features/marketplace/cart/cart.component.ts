@@ -1,40 +1,36 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 
-/**
- * Shopping cart page
- */
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="cart-page">
-      <h2>Shopping Cart</h2>
-      <div class="cart-items">
-        <!-- Cart item list -->
+  imports: [TranslocoModule, ButtonComponent],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="mx-auto max-w-2xl space-y-6">
+        <h2 class="text-2xl font-bold text-foreground">{{ t('cart.title') }}</h2>
+
+        <div class="space-y-4">
+          <!-- Cart items slot -->
+        </div>
+
+        <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-semibold text-foreground">{{ t('cart.total') }}</span>
+            <span class="text-xl font-bold text-primary">\${{ total() }}</span>
+          </div>
+          <app-button variant="primary" class="mt-4 w-full" (onClick)="checkout()">
+            {{ t('cart.checkout') }}
+          </app-button>
+        </div>
       </div>
-      <div class="cart-summary">
-        <p>Total: \${{ total() }}</p>
-        <button (click)="checkout()">Proceed to Checkout</button>
-      </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .cart-page {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-    .cart-summary {
-      margin-top: 24px;
-      padding: 20px;
-      background: #f5f5f5;
-      border-radius: 8px;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartComponent {
-  total() {
+  total(): number {
     return 0; // TODO: Get from CartService
   }
 

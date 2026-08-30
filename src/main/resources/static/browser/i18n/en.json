@@ -1,11 +1,301 @@
 {
+  "common": {
+    "language": "Language",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "search": "Search",
+    "noResults": "No results found",
+    "stock": {
+      "in": "In stock",
+      "low": "Low stock",
+      "out": "Out of stock"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Log In",
+      "subtitle": "Access your Amazin account",
+      "username": "Username or Email",
+      "usernamePlaceholder": "Enter your username or email",
+      "password": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Log In",
+      "submitting": "Logging in...",
+      "noAccount": "Don't have an account?",
+      "signupLink": "Sign up here",
+      "forgotPassword": "Forgot your password?",
+      "error": "Login failed"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Start shopping locally",
+      "username": "Username",
+      "usernamePlaceholder": "Min. 5 characters",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Optional",
+      "email": "Email",
+      "emailPlaceholder": "Optional",
+      "password": "Password",
+      "passwordPlaceholder": "Min. 6 characters",
+      "confirmPassword": "Confirm Password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "submit": "Sign Up",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "storeLink": "Have a store? Register it here",
+      "error": "Registration failed",
+      "passwordMismatch": "Passwords do not match"
+    }
+  },
   "welcome": {
     "title": "Welcome to Amazin",
     "subtitle": "Buy and sell from your local community",
+    "description": "Amazin is a community marketplace where neighbors connect to buy, sell, and trade. Discover unique items from people in your area, negotiate directly, and support local commerce — all in one place.",
     "cta": "Start Exploring",
     "auth": {
       "login": "Log In",
       "signup": "Sign Up"
     }
+  },
+  "home": {
+    "title": "Home",
+    "subtitle": "Welcome back! Here's what's happening.",
+    "browse": "Browse Marketplace",
+    "browseDesc": "Discover products from local stores.",
+    "orders": "My Orders",
+    "ordersDesc": "Track your recent purchases.",
+    "favorites": "Favorites",
+    "favoritesDesc": "Items you've saved for later.",
+    "viewMap": "Map",
+    "viewCatalog": "Catalog"
+  },
+  "browse": {
+    "title": "Browse",
+    "sidebar": {
+      "search": "Search stores...",
+      "storesTab": "Stores",
+      "productsTab": "Products",
+      "productsComingSoon": "Product catalog coming soon",
+      "showDeliveries": "Show active deliveries",
+      "noStores": "No stores found nearby"
+    },
+    "map": {
+      "activeDeliveries": "Active Deliveries",
+      "testDelivery": "Test",
+      "detectingPoi": "Detecting location...",
+      "deliveryProgress": "Delivery in progress",
+      "distance": "Distance",
+      "estimatedTime": "Estimated time",
+      "startPoint": "Starting point",
+      "order": "Order"
+    },
+    "store": {
+      "viewMore": "View more",
+      "address": "Address",
+      "phone": "Phone",
+      "website": "Website",
+      "rating": "Rating",
+      "openingHours": "Opening hours",
+      "catalog": "Product catalog",
+      "searchProducts": "Search products...",
+      "allCategories": "All categories",
+      "noProducts": "No products available",
+      "close": "Close"
+    },
+    "poi": {
+      "shop": "Shop",
+      "service": "Service",
+      "tourism": "Tourism",
+      "office": "Office",
+      "address": "Address",
+      "phone": "Phone",
+      "website": "Website",
+      "hours": "Opening hours",
+      "cuisine": "Cuisine",
+      "source": "OpenStreetMap data"
+    },
+    "chat": {
+      "title": "Support Chat",
+      "minimize": "Minimize chat",
+      "open": "Open chat",
+      "placeholder": "Type your message...",
+      "loading": "Loading messages...",
+      "empty": "No messages yet. Send the first one!",
+      "send": "Send"
+    }
+  },
+  "cart": {
+    "title": "Shopping Cart",
+    "empty": "Your cart is empty",
+    "total": "Total",
+    "checkout": "Proceed to Checkout",
+    "remove": "Remove"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "address": "Delivery Address",
+    "addressPlaceholder": "Enter your address",
+    "payment": "Payment Method",
+    "paymentPlaceholder": "Select payment method",
+    "placeOrder": "Place Order",
+    "processing": "Processing..."
+  },
+  "orders": {
+    "title": "My Orders",
+    "empty": "No orders yet",
+    "orderId": "Order",
+    "status": {
+      "pending": "Pending",
+      "inProgress": "In Progress",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    }
+  },
+  "favorites": {
+    "title": "Favorites",
+    "empty": "No favorites yet"
+  },
+  "store": {
+    "myStore": "My Store",
+    "inventory": "Inventory",
+    "incomingOrders": "Incoming Orders",
+    "customers": "Customers",
+    "analytics": "Analytics",
+    "addProduct": "Add Product",
+    "settings": "Store Settings"
+  },
+  "admin": {
+    "dashboard": "Admin Dashboard",
+    "totalUsers": "Total Users",
+    "activeStores": "Active Stores",
+    "ordersToday": "Orders Today"
+  },
+  "stats": {
+    "title": "Community Stats",
+    "productsListed": "Products Listed",
+    "activeStores": "Active Stores",
+    "ordersCompleted": "Orders Completed",
+    "trending": "Trending"
+  },
+  "chat": {
+    "title": "Assistant",
+    "placeholder": "Type a message...",
+    "send": "Send"
+  },
+  "product": {
+    "addToCart": "Add to Cart",
+    "description": "Description",
+    "price": "Price",
+    "inStock": "In Stock",
+    "outOfStock": "Out of Stock"
+  },
+  "uiShowcase": {
+    "devOnly": "Development only",
+    "title": "UI component showcase",
+    "toggleTheme": "Toggle theme",
+    "sections": {
+      "badges": "Badges",
+      "card": "Card",
+      "alert": "Alert",
+      "primitives": "Primitives",
+      "typography": "Typography"
+    },
+    "badges": {
+      "default": "Default",
+      "secondary": "Secondary",
+      "destructive": "Destructive",
+      "outline": "Outline"
+    },
+    "card": {
+      "title": "Community marketplace",
+      "description": "A lightweight card for product and store content.",
+      "content": "Cards provide a consistent surface for related content and actions."
+    },
+    "alert": {
+      "title": "Heads up",
+      "description": "Use alerts for timely, contextual status information.",
+      "destructiveTitle": "Something went wrong",
+      "destructiveDescription": "Destructive alerts highlight actions or results that need attention."
+    },
+    "label": "Store name",
+    "inputPlaceholder": "Amazin Market",
+    "typography": {
+      "heading": "Typography scales with the content",
+      "lead": "Lead text introduces a section and supports scanning.",
+      "muted": "Muted text de-emphasizes supporting details."
+    }
+  },
+  "nav": {
+    "logo": "Amazin",
+    "toggleSidebar": "Toggle sidebar",
+    "notifications": "Notifications",
+    "cart": "Cart",
+    "profile": "Profile",
+    "panel": "Panel",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "sidebar": {
+    "navigation": "Main navigation",
+    "toggle": "Toggle sidebar",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "sections": {
+      "actions": "Actions",
+      "store": "Store",
+      "suppliers": "Suppliers",
+      "account": "Account"
+    },
+    "items": {
+      "home": "Home",
+      "homeDesc": "Main dashboard",
+      "cart": "Cart",
+      "cartDesc": "Shopping cart",
+      "orders": "My Orders",
+      "ordersDesc": "Track purchases",
+      "favorites": "Favorites",
+      "favoritesDesc": "Saved items",
+      "myStore": "My Store",
+      "myStoreDesc": "Manage your store",
+      "inventory": "Inventory",
+      "inventoryDesc": "Stock management",
+      "analytics": "Analytics",
+      "analyticsDesc": "Sales and reports",
+      "suppliers": "Suppliers",
+      "suppliersDesc": "Manage suppliers",
+      "settings": "Settings",
+      "settingsDesc": "Preferences",
+      "help": "Help",
+      "helpDesc": "Get support"
+    }
+  },
+  "catalog": {
+    "searchPlaceholder": "Search products by name, description, or category",
+    "category": "Category",
+    "sort": "Sort",
+    "allCategories": "All categories",
+    "sortName": "Name",
+    "sortPrice": "Price",
+    "search": "Search",
+    "noResults": "No products found",
+    "loading": "Loading products..."
+  },
+  "settings": {
+    "title": "Settings",
+    "comingSoon": "Account preferences are coming soon."
+  },
+  "suppliers": {
+    "title": "Suppliers",
+    "comingSoon": "Supplier management is coming soon."
+  },
+  "help": {
+    "title": "Help",
+    "comingSoon": "Support resources are coming soon."
   }
 }

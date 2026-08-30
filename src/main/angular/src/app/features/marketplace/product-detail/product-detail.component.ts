@@ -1,38 +1,29 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
 
-/**
- * Individual product detail page
- */
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="product-detail-page">
-      <div class="product-images">
-        <!-- Product image gallery -->
+  imports: [TranslocoModule, ButtonComponent],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-2">
+        <div class="aspect-square overflow-hidden rounded-xl border border-border bg-muted">
+          <!-- Product image gallery -->
+        </div>
+        <div class="space-y-4">
+          <h1 class="text-2xl font-bold text-foreground">{{ product?.title }}</h1>
+          <p class="text-2xl font-semibold text-primary">\${{ product?.price }}</p>
+          <p class="text-muted-foreground">{{ product?.description }}</p>
+          <app-button variant="primary" (onClick)="addToCart()">
+            {{ t('product.addToCart') }}
+          </app-button>
+        </div>
       </div>
-      <div class="product-info">
-        <h1>{{ product?.title }}</h1>
-        <p class="price">\${{ product?.price }}</p>
-        <p class="description">{{ product?.description }}</p>
-        <button (click)="addToCart()">Add to Cart</button>
-      </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .product-detail-page {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 40px;
-    }
-    .price {
-      font-size: 24px;
-      color: #2196F3;
-      font-weight: 600;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailComponent {
   @Input() id!: string;

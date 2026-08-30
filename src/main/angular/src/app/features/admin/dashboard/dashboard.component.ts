@@ -1,68 +1,33 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
 
-/**
- * Admin-only dashboard with platform management
- */
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <div class="admin-dashboard">
-      <h2>Admin Dashboard</h2>
-      <div class="admin-stats">
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.users }}</span>
-          <span class="stat-label">Total Users</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.stores }}</span>
-          <span class="stat-label">Active Stores</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ stats.orders }}</span>
-          <span class="stat-label">Orders Today</span>
+  imports: [TranslocoModule],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="space-y-8">
+        <h2 class="text-2xl font-bold text-foreground">{{ t('admin.dashboard') }}</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+            <span class="block text-3xl font-semibold text-primary">{{ stats.users }}</span>
+            <span class="text-sm text-muted-foreground">{{ t('admin.totalUsers') }}</span>
+          </div>
+          <div class="rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+            <span class="block text-3xl font-semibold text-primary">{{ stats.stores }}</span>
+            <span class="text-sm text-muted-foreground">{{ t('admin.activeStores') }}</span>
+          </div>
+          <div class="rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+            <span class="block text-3xl font-semibold text-primary">{{ stats.orders }}</span>
+            <span class="text-sm text-muted-foreground">{{ t('admin.ordersToday') }}</span>
+          </div>
         </div>
       </div>
-      <div class="admin-actions">
-        <!-- User management, moderation, system settings -->
-      </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .admin-dashboard {
-      padding: 20px 0;
-    }
-    .admin-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 32px;
-    }
-    .stat-card {
-      background: white;
-      padding: 24px;
-      border-radius: 8px;
-      text-align: center;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .stat-value {
-      display: block;
-      font-size: 32px;
-      font-weight: 600;
-      color: #2196F3;
-    }
-    .stat-label {
-      color: #666;
-      font-size: 14px;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminDashboardComponent {
-  stats = {
-    users: 0,
-    stores: 0,
-    orders: 0
-  };
+  stats = { users: 0, stores: 0, orders: 0 };
 }

@@ -1,43 +1,23 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
+import { BadgeComponent, BadgeVariant } from '../badge/badge.component';
 
-/**
- * Stock status badge component
- */
 @Component({
   selector: 'app-stock-badge',
   standalone: true,
-  imports: [CommonModule],
-  template: `
-    <span class="badge" [class]="badgeClass">
-      {{ label }}
-    </span>
-  `,
-  styles: [`
-    .badge {
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-    .in-stock { background: #d4edda; color: #155724; }
-    .low-stock { background: #fff3cd; color: #856404; }
-    .out-of-stock { background: #f8d7da; color: #721c24; }
-  `]
+  imports: [BadgeComponent, TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<app-badge [variant]="variant()">{{ labelKey() | transloco }}</app-badge>`,
 })
 export class StockBadgeComponent {
-  @Input() stock = 0;
-  @Input() threshold = 10;
-
-  get badgeClass(): string {
-    if (this.stock <= 0) return 'out-of-stock';
-    if (this.stock <= this.threshold) return 'low-stock';
-    return 'in-stock';
-  }
-
-  get label(): string {
-    if (this.stock <= 0) return 'Sin stock';
-    if (this.stock <= this.threshold) return 'Bajo stock';
-    return 'Disponible';
-  }
+  readonly stock = input(0);
+  readonly threshold = input(10);
+  readonly variant = computed<BadgeVariant>(() => {
+    if (this.stock() <= 0) return 'destructive';
+    return this.stock() <= this.threshold() ? 'secondary' : 'default';
+  });
+  readonly labelKey = computed(() => {
+    if (this.stock() <= 0) return 'common.stock.out';
+    return this.stock() <= this.threshold() ? 'common.stock.low' : 'common.stock.in';
+  });
 }

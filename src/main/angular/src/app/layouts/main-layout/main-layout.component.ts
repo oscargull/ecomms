@@ -1,42 +1,76 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Inject,
+  PLATFORM_ID,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppSidebarComponent } from '../../shared/components/layout/sidebar/app-sidebar.component';
+import { NavbarComponent } from '../../shared/components/layout/navbar/navbar.component';
+import { SheetComponent } from '../../shared/components/ui/sheet/sheet.component';
 
-/**
- * Main authenticated user layout with navigation sidebar
- */
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet],
-  template: `
-    <div class="main-layout">
-      <aside class="sidebar">
-        <nav>
-          <!-- User navigation: Store, Orders, Favorites, etc. -->
-        </nav>
-      </aside>
-      <main class="main-content">
-        <router-outlet></router-outlet>
-      </main>
+  imports: [RouterOutlet, AppSidebarComponent, NavbarComponent, SheetComponent],
+  template: /*html*/ `
+    <div class="flex h-dvh overflow-hidden bg-background">
+      @if (!isMobile()) {
+        <app-sidebar [expanded]="sidebarOpen()" (toggle)="sidebarOpen.set(!$event)" />
+      }
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <app-navbar (toggleSidebar)="toggleSidebar()" />
+        <main class="min-h-0 flex-1 overflow-y-auto">
+          <router-outlet />
+        </main>
+      </div>
     </div>
+
+    @if (isMobile() && sidebarOpen()) {
+      <app-sheet [open]="sidebarOpen()" [ariaLabel]="'sidebar.navigation'" (closed)="sidebarOpen.set(false)">
+        <app-sidebar variant="mobile" [expanded]="true" (toggle)="sidebarOpen.set(false)" (navigated)="sidebarOpen.set(false)" />
+      </app-sheet>
+    }
   `,
-  styles: [`
-    .main-layout {
-      display: flex;
-      min-height: 100vh;
-    }
-    .sidebar {
-      width: 260px;
-      background: #1a1a2e;
-      color: white;
-      padding: 20px;
-    }
-    .main-content {
-      flex: 1;
-      padding: 24px;
-      background: #f5f5f5;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MainLayoutComponent {}
+export class MainLayoutComponent {
+  protected readonly sidebarOpen = signal(false);
+  protected readonly isMobile = signal(true);
+  private readonly isBrowser: boolean;
+
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    breakpointObserver: BreakpointObserver,
+    destroyRef: DestroyRef,
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+
+    if (this.isBrowser) {
+      const stored = localStorage.getItem('amazin.sidebar.expanded');
+      if (stored !== null) this.sidebarOpen.set(stored === 'true');
+      this.isMobile.set(window.innerWidth < 768);
+
+      breakpointObserver
+        .observe('(max-width: 767px)')
+        .pipe(takeUntilDestroyed(destroyRef))
+        .subscribe((state: BreakpointState) => this.isMobile.set(state.matches));
+
+      effect(() => {
+        if (!this.isMobile()) localStorage.setItem('amazin.sidebar.expanded', String(this.sidebarOpen()));
+      });
+    }
+  }
+
+  protected toggleSidebar(): void {
+    this.sidebarOpen.update(open => !open);
+  }
+}

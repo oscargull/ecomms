@@ -1,0 +1,93 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { BaseApiService } from './base-api.service';
+
+export interface Business {
+  business_id: number;
+  name: string;
+  type?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  phone?: string;
+  website?: string;
+  rating?: number;
+  total_ratings?: number;
+  image_url?: string;
+  opening_hours?: string;
+  delivery_radius_km?: number;
+  delivery_extra_cost_outside_radius?: number;
+  location?: {
+    fullAddress?: string;
+    latitude?: number;
+    longitude?: number;
+    city?: string;
+    postalCode?: string;
+  };
+}
+
+export interface InventoryItem {
+  product_id?: number;
+  productId?: number;
+  code?: string;
+  sku?: string;
+  title?: string;
+  nombre?: string;
+  description?: string;
+  category?: string;
+  brand?: string;
+  price?: number;
+  precioVenta?: number;
+  precioCoste?: number;
+  imageUrl?: string;
+  imagen?: string;
+  stock?: number;
+  tags?: string[];
+}
+
+/**
+ * Business API service - handles all business/store-related HTTP calls
+ */
+@Injectable({
+  providedIn: 'root'
+})
+export class BusinessApiService extends BaseApiService {
+  constructor(http: HttpClient) {
+    super(http);
+  }
+
+  getAll(): Observable<Business[]> {
+    return this.http
+      .get<Business[]>(`${this.baseUrl}/businesses`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  getById(id: number): Observable<Business> {
+    return this.http
+      .get<Business>(`${this.baseUrl}/businesses/${id}`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  getNearby(lat: number, lng: number, radioKm: number = 5): Observable<Business[]> {
+    return this.http
+      .get<Business[]>(`${this.baseUrl}/businesses/nearby`, {
+        headers: this.getHeaders(),
+        params: { lat: lat.toString(), lng: lng.toString(), radioKm: radioKm.toString() }
+      })
+      .pipe(catchError(this.handleError));
+  }
+
+  getInventory(id: number): Observable<InventoryItem[]> {
+    return this.http
+      .get<InventoryItem[]>(`${this.baseUrl}/businesses/${id}/inventory`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  getInventoryOnSale(id: number): Observable<InventoryItem[]> {
+    return this.http
+      .get<InventoryItem[]>(`${this.baseUrl}/businesses/${id}/inventory/on-sale`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+}

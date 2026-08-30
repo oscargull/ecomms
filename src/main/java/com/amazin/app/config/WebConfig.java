@@ -10,10 +10,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    //forward no encontradas a index.html
+    // Forward SPA routes without a static file to the CSR shell (not the
+    // prerendered root page, which carries serialized state for route '')
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/{path:[^\\.]*}").setViewName("forward:/browser/index.html");
+        registry.addViewController("/{path:[^\\.]*}").setViewName("forward:/browser/index.csr.html");
     }
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

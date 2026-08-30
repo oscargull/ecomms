@@ -32,18 +32,32 @@ export class AuthService {
     return 'USER';
   });
 
-  // Check auth on app startup
-  init(): void {
-    const token = localStorage.getItem('token');
-    if (token) {
-      this.userApi.getMe().subscribe({
-        next: (user) => {
-          this.user.set(this.mapUser(user));
-          this.loadBusiness();
-        },
-        error: () => this.clearSession()
-      });
+  /**
+   * Restore the session from the stored token. Returns an observable that
+   * completes once the auth state is settled, so the app initializer can
+   * block the router's initial navigation until guards see the real state
+   * (otherwise reloading a protected route redirects to /login).
+   */
+  init(): Observable<void> {
+    if (typeof localStorage === 'undefined') {
+      // No localStorage on the server: nothing to restore.
+      return of(void 0);
     }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      return of(void 0);
+    }
+
+    return this.userApi.getMe().pipe(
+      tap((user) => {
+        this.user.set(this.mapUser(user));
+      }),
+      switchMap(() => this.loadBusiness()),
+      catchError(() => {
+        this.clearSession();
+        return of(void 0);
+      })
+    );
   }
 
   login(username: string, password: string): Observable<void> {
@@ -56,11 +70,7 @@ export class AuthService {
         this.user.set(this.mapUser(user));
         return this.loadBusiness();
       }),
-      map(() => void 0),
-      catchError((err) => {
-        this.clearSession();
-        throw err;
-      })
+      map(() => void 0)
     );
   }
 
@@ -95,11 +105,7 @@ export class AuthService {
 
   private loadBusiness(): Observable<void> {
     return this.userApi.getMyBusiness().pipe(
-      tap((business) => this.businessId.set(business.business_id)),
-      catchError(() => {
-        this.businessId.set(null);
-        return of(undefined);
-      }),
+      tap((business) => this.businessId.set(business?.business_id ?? null)),
       map(() => void 0)
     );
   }

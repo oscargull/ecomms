@@ -340,8 +340,7 @@ public class BusinessController {
                 BusinessDTO dto = businessMapper.toDTO(business.get());
                 return ResponseEntity.ok(dto);
             } else {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("error", "No se encontró un business asignado a este user"));
+                return ResponseEntity.ok(null);
             }
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

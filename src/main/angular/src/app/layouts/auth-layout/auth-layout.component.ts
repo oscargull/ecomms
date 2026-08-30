@@ -1,38 +1,16 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { FloatingToolbarComponent } from '../../shared/components/floating-toolbar/floating-toolbar.component';
 
-/**
- * Minimal layout for auth pages (login, register)
- */
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet],
+  imports: [RouterOutlet, FloatingToolbarComponent],
   template: `
-    <div class="auth-layout">
-      <div class="auth-container">
-        <router-outlet></router-outlet>
-      </div>
+    <app-floating-toolbar [showHome]="true" />
+    <div class="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <router-outlet />
     </div>
   `,
-  styles: [`
-    .auth-layout {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-      padding: 20px;
-    }
-    .auth-container {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      border-radius: 12px;
-      padding: 40px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-    }
-  `]
 })
 export class AuthLayoutComponent {}

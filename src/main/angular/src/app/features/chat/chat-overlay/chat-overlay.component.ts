@@ -1,153 +1,88 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
+import { TranslocoModule } from '@jsverse/transloco';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
 }
 
-/**
- * AI Chat assistant overlay component
- */
 @Component({
   selector: 'app-chat-overlay',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
-  template: `
-    <div class="chat-overlay" [class.open]="isOpen()">
-      <button class="chat-toggle" (click)="toggle()">
-        {{ isOpen() ? '✕' : '💬' }}
-      </button>
+  imports: [ReactiveFormsModule, TranslocoModule],
+  template: /*html*/ `
+    <ng-container *transloco="let t">
+      <div class="fixed bottom-5 right-5 z-50">
+        <button
+          type="button"
+          (click)="toggle()"
+          class="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+        >
+          {{ isOpen() ? '✕' : '💬' }}
+        </button>
 
-      <div class="chat-panel" *ngIf="isOpen()">
-        <div class="chat-header">
-          <h4>AI Assistant</h4>
-        </div>
+        @if (isOpen()) {
+          <div class="absolute bottom-16 right-0 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl">
+            <div class="rounded-t-xl bg-primary px-4 py-3 text-primary-foreground">
+              <h4 class="m-0 text-sm font-semibold">{{ t('chat.title') }}</h4>
+            </div>
 
-        <div class="chat-messages">
-          <div *ngFor="let msg of messages()"
-               class="message"
-               [class.user]="msg.role === 'user'"
-               [class.assistant]="msg.role === 'assistant'">
-            {{ msg.content }}
+            <div class="flex-1 overflow-y-auto p-4">
+              @for (msg of messages(); track msg) {
+                <div
+                  class="mb-2 max-w-[80%] rounded-lg px-3 py-2 text-sm"
+                  [class]="msg.role === 'user'
+                    ? 'ml-auto bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'"
+                >
+                  {{ msg.content }}
+                </div>
+              }
+            </div>
+
+            <form [formGroup]="chatForm" (ngSubmit)="sendMessage()" class="flex gap-2 border-t border-border p-3">
+              <input
+                formControlName="message"
+                [placeholder]="t('chat.placeholder')"
+                (keyup.enter)="sendMessage()"
+                class="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+              <button
+                type="submit"
+                class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                {{ t('chat.send') }}
+              </button>
+            </form>
           </div>
-        </div>
-
-        <form [formGroup]="chatForm" (ngSubmit)="sendMessage()">
-          <input formControlName="message"
-                 placeholder="Ask about products, orders..."
-                 (keyup.enter)="sendMessage()" />
-          <button type="submit">Send</button>
-        </form>
+        }
       </div>
-    </div>
+    </ng-container>
   `,
-  styles: [`
-    .chat-overlay {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 1000;
-    }
-    .chat-toggle {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: none;
-      background: #2196F3;
-      color: white;
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .chat-panel {
-      position: absolute;
-      bottom: 70px;
-      right: 0;
-      width: 350px;
-      height: 500px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-      display: flex;
-      flex-direction: column;
-    }
-    .chat-header {
-      padding: 16px;
-      background: #1a1a2e;
-      color: white;
-      border-radius: 12px 12px 0 0;
-    }
-    .chat-header h4 {
-      margin: 0;
-    }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-    }
-    .message {
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      max-width: 80%;
-    }
-    .message.user {
-      background: #2196F3;
-      color: white;
-      margin-left: auto;
-    }
-    .message.assistant {
-      background: #f0f0f0;
-    }
-    form {
-      padding: 12px;
-      border-top: 1px solid #e0e0e0;
-      display: flex;
-      gap: 8px;
-    }
-    input {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-    }
-    button[type="submit"] {
-      padding: 10px 16px;
-      background: #2196F3;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  `]
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChatOverlayComponent {
+  private readonly fb = inject(FormBuilder);
+
   isOpen = signal(false);
   messages = signal<ChatMessage[]>([
-    { role: 'assistant', content: 'Hi! I can help you find products or check your orders.' }
+    { role: 'assistant', content: 'Hi! I can help you find products or check your orders.' },
   ]);
 
-  chatForm;
-
-  constructor(private fb: FormBuilder) {
-    this.chatForm = this.fb.group({
-      message: ['']
-    });
-  }
+  protected readonly chatForm = this.fb.nonNullable.group({
+    message: [''],
+  });
 
   toggle(): void {
-    this.isOpen.update(v => !v);
+    this.isOpen.update((v) => !v);
   }
 
   sendMessage(): void {
     const text = this.chatForm.value.message?.trim();
     if (!text) return;
 
-    this.messages.update(m => [...m, { role: 'user', content: text }]);
+    this.messages.update((m) => [...m, { role: 'user', content: text }]);
     this.chatForm.reset();
-
-    // TODO: Send to ChatApiService and get response
   }
 }
