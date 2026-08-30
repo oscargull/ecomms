@@ -1,7 +1,6 @@
 package com.amazin.app.ai.embeddings;
 
 import io.micrometer.observation.ObservationRegistry;
-import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.openai.OpenAiEmbeddingModel;
 import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
@@ -38,7 +37,7 @@ public class EmbeddingConfig {
 	 */
 	@Bean
 	@Primary
-	public EmbeddingModel openAiEmbeddingModel(OpenAiApi openAiApi) {
+	public OpenAiEmbeddingModel openAiEmbeddingModel(OpenAiApi openAiApi) {
 		return new OpenAiEmbeddingModel(openAiApi);
 	}
 
@@ -50,7 +49,7 @@ public class EmbeddingConfig {
 	 * @return configured OllamaEmbeddingModel
 	 */
 	@Bean
-	public EmbeddingModel ollamaEmbeddingModel(OllamaApi ollamaApi) {
+	public OllamaEmbeddingModel ollamaEmbeddingModel(OllamaApi ollamaApi) {
 		OllamaEmbeddingOptions options = OllamaEmbeddingOptions.builder()
 				.model(ollamaEmbeddingModel)
 				.keepAlive("5m")
