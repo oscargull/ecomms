@@ -19,23 +19,23 @@ services:
   #     redis:
   #       condition: service_healthy
 
-  db:
-    image: postgres:16.9
-    container_name: db
-    environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
-    ports:
-      - "5433:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    volumes:
-      - db_data:/var/lib/postgresql/data
+ # db:
+ #   image: postgres:16.9
+ #   container_name: db
+ #   environment:
+ #     POSTGRES_USER: ${DB_USER}
+ #     POSTGRES_PASSWORD: ${DB_PASSWORD}
+ #     POSTGRES_DB: ${DB_NAME}
+ #   ports:
+ #     - "5433:5432"
+ #   healthcheck:
+ #     test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+ #     interval: 5s
+ #     timeout: 5s
+ #     retries: 5
+ #     start_period: 10s
+ #   volumes:
+ #     - db_data:/var/lib/postgresql/data
 
 #  mariadb:
 #    image: mariadb:latest
@@ -93,6 +93,6 @@ services:
 
 
 volumes:
-  db_data:
+  #db_data:
   n8n_data:
   redis_data:
