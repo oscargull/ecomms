@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/state/auth.service';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -139,6 +139,7 @@ import { HlmAlertImports } from '@spartan-ng/helm/alert';
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   protected readonly form = this.fb.nonNullable.group({
     username: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(20)]],
@@ -167,6 +168,7 @@ export class RegisterComponent {
     this.authService.register({ username, name: nombre, email, password }).subscribe({
       next: () => {
         this.loading = false;
+        this.router.navigate(['/home']);
       },
       error: (err) => {
         this.loading = false;
