@@ -1,14 +1,18 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LeafletMapComponent } from '../../../shared/components/map/leaflet-map/leaflet-map.component';
 import { PoiDetectorDirective } from '../../../shared/components/map/leaflet-map/poi-detector.directive';
 import { PoiDetailsComponent } from '../../../shared/components/map/poi-details/poi-details.component';
 import { PoiResult } from '../../../features/map/services/poi-detection.service';
-import { BusinessApiService } from '../../../core/services/api/business-api.service';
+import { Business, BusinessApiService } from '../../../core/services/api/business-api.service';
 import { AuthService } from '../../../core/services/state/auth.service';
+import { ProductsOnSaleTabComponent } from './products-on-sale-tab.component';
+import { SuppliersTabComponent } from './suppliers-tab.component';
+import { StoreSettingsTabComponent } from './store-settings-tab.component';
 
 /** Maps OpenStreetMap tags to a backend BusinessType. */
 function mapOSMTagsToTipo(tags: Record<string, string>): string {
@@ -64,23 +68,68 @@ function extractAddress(tags: Record<string, string>): string | undefined {
   return parts.join(', ') || undefined;
 }
 
+type TabId = 'products' | 'suppliers' | 'settings';
+
 @Component({
   selector: 'app-my-store',
   imports: [
     TranslocoModule,
+    HlmBadgeImports,
     HlmCardImports,
     HlmButtonImports,
     HlmDialogImports,
     LeafletMapComponent,
     PoiDetectorDirective,
     PoiDetailsComponent,
+    ProductsOnSaleTabComponent,
+    SuppliersTabComponent,
+    StoreSettingsTabComponent,
   ],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <section class="p-6">
         @if (auth.hasStore()) {
-          <h2 class="text-2xl font-bold text-foreground">{{ t('store.myStore') }}</h2>
-          <p class="mt-2 text-muted-foreground">{{ t('store.ownedSoon') }}</p>
+          <div class="space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 class="text-2xl font-bold text-foreground">{{ business()?.name ?? t('store.myStore') }}</h2>
+                @if (business()?.address) {
+                  <p class="mt-1 text-muted-foreground">{{ business()?.address }}</p>
+                }
+                @if (business()?.rating != null) {
+                  <span hlmBadge variant="secondary" class="mt-2">★ {{ business()?.rating }}</span>
+                }
+              </div>
+            </div>
+
+            <div class="flex gap-1 border-b border-border">
+              @for (tab of tabs; track tab.id) {
+                <button
+                  type="button"
+                  class="border-b-2 px-4 py-2 text-sm font-medium transition-colors"
+                  [class.border-primary]="activeTab() === tab.id"
+                  [class.border-transparent]="activeTab() !== tab.id"
+                  [class.text-primary]="activeTab() === tab.id"
+                  [class.text-muted-foreground]="activeTab() !== tab.id"
+                  (click)="activeTab.set(tab.id)"
+                >
+                  {{ t(tab.key) }}
+                </button>
+              }
+            </div>
+
+            @switch (activeTab()) {
+              @case ('products') {
+                <app-products-on-sale-tab [businessId]="businessId()!" />
+              }
+              @case ('suppliers') {
+                <app-suppliers-tab [businessId]="businessId()!" />
+              }
+              @case ('settings') {
+                <app-store-settings-tab [business]="business()" />
+              }
+            }
+          </div>
         } @else {
           <div class="max-w-2xl">
             <hlm-card>
@@ -134,13 +183,36 @@ function extractAddress(tags: Record<string, string>): string | undefined {
 })
 export class MyStoreComponent {
   protected readonly auth = inject(AuthService);
+  protected readonly business = signal<Business | null>(null);
+  protected readonly activeTab = signal<TabId>('products');
   protected readonly pickerOpen = signal(false);
   protected readonly selectedPoi = signal<PoiResult | null>(null);
   protected readonly saving = signal(false);
   protected readonly error = signal(false);
 
+  protected readonly tabs: { id: TabId; key: string }[] = [
+    { id: 'products', key: 'store.tabs.products' },
+    { id: 'suppliers', key: 'store.tabs.suppliers' },
+    { id: 'settings', key: 'store.tabs.settings' },
+  ];
+
+  protected readonly businessId = computed(() =>
+    this.auth.businessId() ? Number(this.auth.businessId()) : null,
+  );
+
   private readonly businessApi = inject(BusinessApiService);
   private readonly poiDetector = viewChild(PoiDetectorDirective);
+
+  constructor() {
+    effect(() => {
+      const id = this.businessId();
+      if (id == null) {
+        this.business.set(null);
+        return;
+      }
+      this.businessApi.getById(id).subscribe(b => this.business.set(b));
+    });
+  }
 
   protected openPicker(): void {
     this.selectedPoi.set(null);

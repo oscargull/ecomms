@@ -15,6 +15,21 @@ export interface Order {
   order_date: string;
 }
 
+export interface OrderItem {
+  order_item_id?: number;
+  order_id?: number;
+  product_id: number;
+  quantity: number;
+  unit_price?: number;
+  subtotal?: number;
+}
+
+export interface OrderDetails {
+  success?: boolean;
+  order: Order;
+  items: OrderItem[];
+}
+
 export interface DeliveryStatus {
   orderId: number;
   status: 'PENDING' | 'IN_PROGRESS' | 'DELIVERED' | 'FAILED' | string;
@@ -55,6 +70,38 @@ export class OrderApiService extends BaseApiService {
   getDeliveryStatus(orderId: number | string): Observable<DeliveryStatus> {
     return this.http
       .get<DeliveryStatus>(`${this.baseUrl}/orders/delivery/${orderId}/status`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  getOrderDetails(orderId: string | number): Observable<OrderDetails> {
+    return this.http
+      .get<OrderDetails>(`${this.baseUrl}/orders/${orderId}/details`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  receiveOrder(
+    orderId: string | number,
+    items: { productId: number; quantity: number; unitPrice: number }[],
+  ): Observable<{ success: boolean; order: Order }> {
+    return this.http
+      .post<{ success: boolean; order: Order }>(
+        `${this.baseUrl}/orders/${orderId}/receive`,
+        { items },
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  createOrderWithItems(
+    order: { businessId: number; supplierId: number; status?: string; description?: string },
+    items: { productId: number; quantity: number; unitPrice: number }[],
+  ): Observable<{ success: boolean; order: Order }> {
+    return this.http
+      .post<{ success: boolean; order: Order }>(
+        `${this.baseUrl}/orders/with-items`,
+        { order, items },
+        { headers: this.getHeaders() },
+      )
       .pipe(catchError(this.handleError));
   }
 }

@@ -125,4 +125,51 @@ export class BusinessApiService extends BaseApiService {
       .put<Business>(`${this.baseUrl}/businesses/my-business/config`, config, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
+
+  setProductsOnSale(
+    businessId: number,
+    items: { productId: number; salePrice?: number }[],
+  ): Observable<{ success: boolean }> {
+    return this.http
+      .post<{ success: boolean }>(
+        `${this.baseUrl}/businesses/${businessId}/inventory/on-sale`,
+        { products: items },
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  removeProductFromSale(businessId: number, productId: number): Observable<{ success: boolean }> {
+    return this.http
+      .delete<{ success: boolean }>(
+        `${this.baseUrl}/businesses/${businessId}/inventory/on-sale/${productId}`,
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  setProductOnOffer(
+    businessId: number,
+    productId: number,
+    onOffer: boolean,
+    discountedPrice?: number,
+  ): Observable<{ success: boolean }> {
+    return this.http
+      .post<{ success: boolean }>(
+        `${this.baseUrl}/businesses/${businessId}/inventory/offer/${productId}`,
+        { onOffer, discountedPrice },
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
+
+  addSupplier(businessId: number, supplierId: number): Observable<{ success: boolean }> {
+    return this.http
+      .post<{ success: boolean }>(
+        `${this.baseUrl}/businesses/${businessId}/suppliers/${supplierId}`,
+        {},
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
 }

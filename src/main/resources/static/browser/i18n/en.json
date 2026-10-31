@@ -174,7 +174,15 @@
     "customers": "Customers",
     "analytics": "Analytics",
     "addProduct": "Add Product",
-    "settings": "Store Settings",
+    "inventoryEmpty": "No products in inventory yet.",
+    "settings": {
+      "title": "Store settings",
+      "openingHours": "Opening hours",
+      "deliveryRadius": "Delivery radius (km)",
+      "extraCost": "Extra cost outside radius (€)",
+      "save": "Save",
+      "saved": "Saved."
+    },
     "ownedSoon": "Store management is coming soon.",
     "enable": {
       "title": "Enable your store",
@@ -182,6 +190,39 @@
       "pick": "Pick on map",
       "hint": "Click a business on the map to select it.",
       "submit": "Enable store"
+    },
+    "tabs": {
+      "products": "Products on sale",
+      "suppliers": "Suppliers",
+      "settings": "Settings"
+    },
+    "products": {
+      "title": "Products on sale",
+      "empty": "No products on sale yet.",
+      "addFromInventory": "Add from inventory",
+      "salePrice": "Sale price",
+      "offerPrice": "Offer price",
+      "offer": "Offer",
+      "onOffer": "On offer",
+      "remove": "Remove",
+      "applySale": "Add to sale",
+      "inventoryEmpty": "Inventory is empty."
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "empty": "No suppliers yet — add one to place restock orders.",
+      "addSupplier": "Add supplier",
+      "add": "Add",
+      "noMore": "No more suppliers available.",
+      "newOrder": "New order",
+      "searchPlaceholder": "Search OpenFoodFacts products…",
+      "search": "Search",
+      "results": "Search results",
+      "catalog": "Provider catalog",
+      "noProducts": "No products found.",
+      "cart": "Order items",
+      "remove": "Remove",
+      "placeOrder": "Place order"
     }
   },
   "admin": {
@@ -357,7 +398,13 @@
       "b2b": "B2B orders",
       "emptyB2b": "No B2B orders.",
       "start": "🚚 Start Delivery",
-      "deliveredIn": "Delivered in"
+      "deliveredIn": "Delivered in",
+      "viewDetails": "View details",
+      "receive": "Receive",
+      "receiveTitle": "Receive order",
+      "ordered": "Ordered",
+      "received": "Received",
+      "confirmReceive": "Confirm receive"
     }
   },
   "suppliers": {

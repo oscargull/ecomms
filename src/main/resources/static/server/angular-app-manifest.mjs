@@ -101,12 +101,12 @@ export default {
 ],
   entryPointToBrowserMapping: undefined,
   assets: {
-    'index.csr.html': {size: 13571, hash: 'f85d19570b834de314227da6a4577c115666acd4659bc6f75326b841847a47b5', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
-    'index.server.html': {size: 1477, hash: 'b0450e70635052959b2ae104c347060a5f844fc4a8c90d8be58211b74185eff7', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)},
-    'browse/index.html': {size: 26357, hash: '15671f52bae2403975597583006614f2fc2c4d1b349d542885e62b9f5f3f7539', text: () => import('./assets-chunks/browse_index_html.mjs').then(m => m.default)},
-    'index.html': {size: 28071, hash: 'fada964e44b70c1817664b0c539dfcc7f441d1c6b48dc263e4c1d4953cc166d3', text: () => import('./assets-chunks/index_html.mjs').then(m => m.default)},
-    'stats/index.html': {size: 21688, hash: 'fc378de8bd5ccf25df1df30311ee09e7b61849ab1d1a6a15b92e592790afa15a', text: () => import('./assets-chunks/stats_index_html.mjs').then(m => m.default)},
-    'map/index.html': {size: 18745, hash: 'c2b83ff9af26fb231e1fad52cd8a0578900842d6e1daf1ac3bf278d39a146b36', text: () => import('./assets-chunks/map_index_html.mjs').then(m => m.default)},
-    'styles-472MAAOZ.css': {size: 89733, hash: 'NlmFPzRhK90', text: () => import('./assets-chunks/styles-472MAAOZ_css.mjs').then(m => m.default)}
+    'index.csr.html': {size: 13596, hash: '8224790a0dde1fd8282eabbe6a1c4a3ebb37ff65718237a829ae0d38134ace7c', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
+    'index.server.html': {size: 1477, hash: '350fcd65cc9ed4aa0b932faca263d81e3e928c51c85416b1fe3e2f446858c7c3', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)},
+    'index.html': {size: 28097, hash: '6bee005f6e07564d3a94a354fc4c3941f79ee04ed633a02372fd7caa2d2dfc2d', text: () => import('./assets-chunks/index_html.mjs').then(m => m.default)},
+    'browse/index.html': {size: 26383, hash: 'f5c3d871e0c9c90a07991f60d75dc2c8c0b8795c9df2181acb4931bdbf4e9ac1', text: () => import('./assets-chunks/browse_index_html.mjs').then(m => m.default)},
+    'map/index.html': {size: 18771, hash: 'd5b831b5632f1ee5c3675f26d3a72dc296cf023531efbd4ac8dfd4abdb62639c', text: () => import('./assets-chunks/map_index_html.mjs').then(m => m.default)},
+    'stats/index.html': {size: 21714, hash: '5380a6c09740c7e77fc0449960c4e8f468c3e3d7dfd2f0e27fdd5924e59a8b68', text: () => import('./assets-chunks/stats_index_html.mjs').then(m => m.default)},
+    'styles-34NPUZAG.css': {size: 90556, hash: '3buOz+NoEyc', text: () => import('./assets-chunks/styles-34NPUZAG_css.mjs').then(m => m.default)}
   },
 };

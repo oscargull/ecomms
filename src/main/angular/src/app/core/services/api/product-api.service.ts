@@ -68,4 +68,21 @@ export class ProductApiService extends BaseApiService {
       .get<string[]>(`${this.baseUrl}/products/openfoodfacts/categories`)
       .pipe(catchError(this.handleError));
   }
+
+  searchOpenFoodFacts(search = '', pageSize = 20): Observable<Product[]> {
+    const params = new HttpParams({ fromObject: { search, pageSize: pageSize.toString() } });
+    return this.http
+      .get<Product[]>(`${this.baseUrl}/products/openfoodfacts`, { params, headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  saveProduct(product: Partial<Product>): Observable<{ success: boolean; product: Product; message?: string }> {
+    return this.http
+      .post<{ success: boolean; product: Product; message?: string }>(
+        `${this.baseUrl}/products`,
+        product,
+        { headers: this.getHeaders() },
+      )
+      .pipe(catchError(this.handleError));
+  }
 }

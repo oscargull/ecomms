@@ -174,7 +174,15 @@
     "customers": "Clientes",
     "analytics": "Estadísticas",
     "addProduct": "Agregar Producto",
-    "settings": "Configuración de Tienda",
+    "inventoryEmpty": "No hay productos en el inventario todavía.",
+    "settings": {
+      "title": "Ajustes de la tienda",
+      "openingHours": "Horario",
+      "deliveryRadius": "Radio de reparto (km)",
+      "extraCost": "Coste extra fuera de radio (€)",
+      "save": "Guardar",
+      "saved": "Guardado."
+    },
     "ownedSoon": "La gestión de tu tienda llegará pronto.",
     "enable": {
       "title": "Activa tu tienda",
@@ -182,6 +190,39 @@
       "pick": "Elegir en el mapa",
       "hint": "Haz clic en un negocio del mapa para seleccionarlo.",
       "submit": "Activar tienda"
+    },
+    "tabs": {
+      "products": "Productos en venta",
+      "suppliers": "Proveedores",
+      "settings": "Ajustes"
+    },
+    "products": {
+      "title": "Productos en venta",
+      "empty": "Aún no hay productos en venta.",
+      "addFromInventory": "Añadir desde inventario",
+      "salePrice": "Precio de venta",
+      "offerPrice": "Precio de oferta",
+      "offer": "Oferta",
+      "onOffer": "En oferta",
+      "remove": "Quitar",
+      "applySale": "Poner en venta",
+      "inventoryEmpty": "El inventario está vacío."
+    },
+    "suppliers": {
+      "title": "Proveedores",
+      "empty": "Aún no hay proveedores: añade uno para hacer pedidos.",
+      "addSupplier": "Añadir proveedor",
+      "add": "Añadir",
+      "noMore": "No hay más proveedores disponibles.",
+      "newOrder": "Nuevo pedido",
+      "searchPlaceholder": "Buscar productos en OpenFoodFacts…",
+      "search": "Buscar",
+      "results": "Resultados de búsqueda",
+      "catalog": "Catálogo del proveedor",
+      "noProducts": "No se encontraron productos.",
+      "cart": "Artículos del pedido",
+      "remove": "Quitar",
+      "placeOrder": "Realizar pedido"
     }
   },
   "admin": {
@@ -357,7 +398,13 @@
       "b2b": "Pedidos B2B",
       "emptyB2b": "No hay pedidos B2B.",
       "start": "🚚 Iniciar Entrega",
-      "deliveredIn": "Entrega en"
+      "deliveredIn": "Entrega en",
+      "viewDetails": "Ver detalles",
+      "receive": "Recibir",
+      "receiveTitle": "Recibir pedido",
+      "ordered": "Pedido",
+      "received": "Recibido",
+      "confirmReceive": "Confirmar recepción"
     }
   },
   "suppliers": {

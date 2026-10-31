@@ -1,18 +1,30 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
 import {
   DeliveryApiService,
   PurchaseItem,
 } from '../../../core/services/api/delivery-api.service';
-import { OrderApiService, Order } from '../../../core/services/api/order-api.service';
+import { OrderApiService, Order, OrderItem } from '../../../core/services/api/order-api.service';
 import { AuthService } from '../../../core/services/state/auth.service';
 import { RankedRoutesModalComponent } from './ranked-routes-modal.component';
 import { interval, switchMap, takeWhile, timer } from 'rxjs';
 
 @Component({
   selector: 'app-orders-incoming',
-  imports: [TranslocoModule, HlmButtonImports, RankedRoutesModalComponent],
+  imports: [
+    TranslocoModule,
+    DecimalPipe,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmInputImports,
+    HlmLabelImports,
+    RankedRoutesModalComponent,
+  ],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <section class="space-y-8 p-6">
@@ -49,19 +61,24 @@ import { interval, switchMap, takeWhile, timer } from 'rxjs';
               @for (order of orders(); track order.order_id) {
                 <div class="rounded-xl border border-border bg-card p-4">
                   <div class="flex items-center justify-between gap-3">
-                    <div>
-                      <p class="font-semibold text-foreground">#{{ order.order_id }}</p>
+                    <div class="min-w-0">
+                      <p class="font-semibold text-foreground">#{{ order.order_id }} <span class="text-sm font-normal text-muted-foreground">{{ order.status }}</span></p>
                       <p class="text-sm text-muted-foreground">{{ order.order_date }}</p>
                     </div>
-                    @if (order.delivery_status === 'PENDING') {
-                      <button hlmBtn (click)="startDelivery(order)">{{ t('delivery.flow.start') }}</button>
-                    } @else if (order.delivery_status === 'IN_PROGRESS') {
-                      <span class="text-sm font-medium text-primary">
-                        {{ t('delivery.flow.deliveredIn') }} {{ countdown(order.order_id) }}
-                      </span>
-                    } @else {
-                      <span class="text-sm text-muted-foreground">{{ order.delivery_status }}</span>
-                    }
+                    <div class="flex shrink-0 items-center gap-2">
+                      <button hlmBtn variant="outline" size="sm" (click)="openDetails(order)">{{ t('delivery.flow.viewDetails') }}</button>
+                      @if (isReceivable(order)) {
+                        <button hlmBtn size="sm" (click)="openDetails(order)">{{ t('delivery.flow.receive') }}</button>
+                      } @else if (order.delivery_status === 'PENDING') {
+                        <button hlmBtn size="sm" (click)="startDelivery(order)">{{ t('delivery.flow.start') }}</button>
+                      } @else if (order.delivery_status === 'IN_PROGRESS') {
+                        <span class="text-sm font-medium text-primary">
+                          {{ t('delivery.flow.deliveredIn') }} {{ countdown(order.order_id) }}
+                        </span>
+                      } @else {
+                        <span class="text-sm text-muted-foreground">{{ order.delivery_status }}</span>
+                      }
+                    </div>
                   </div>
                 </div>
               }
@@ -73,6 +90,49 @@ import { interval, switchMap, takeWhile, timer } from 'rxjs';
       </section>
 
       <app-ranked-routes-modal [(open)]="routesOpen" [purchaseId]="selectedPurchaseId()" (confirmed)="confirmRoute()" />
+
+      <hlm-dialog [state]="detailsOpen() ? 'open' : 'closed'" (closed)="detailsOpen.set(false)">
+        <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[40rem]">
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('delivery.flow.receiveTitle') }} #{{ selectedOrder()?.order_id }}</h3>
+          </hlm-dialog-header>
+          <div class="max-h-80 space-y-2 overflow-y-auto">
+            @for (item of orderItems(); track item.order_item_id ?? item.product_id) {
+              <div class="flex items-center gap-3 rounded-lg border border-border p-2">
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm text-foreground">#{{ item.product_id }}</p>
+                  <p class="text-xs text-muted-foreground">
+                    {{ t('delivery.flow.ordered') }}: {{ item.quantity }} · {{ item.unit_price ?? 0 | number : '1.2-2' }} €
+                  </p>
+                </div>
+                @if (canReceive()) {
+                  <div class="flex shrink-0 items-center gap-2">
+                    <label hlmLabel class="sr-only">{{ t('delivery.flow.received') }}</label>
+                    <input
+                      hlmInput
+                      type="number"
+                      min="0"
+                      class="w-20"
+                      [value]="receivedQty()[item.order_item_id!] ?? item.quantity"
+                      (change)="setReceived(item, $any($event.target).value)"
+                    />
+                  </div>
+                } @else {
+                  <span class="shrink-0 text-sm text-muted-foreground">×{{ item.quantity }}</span>
+                }
+              </div>
+            }
+          </div>
+          <hlm-dialog-footer>
+            <button hlmBtn variant="outline" (click)="detailsOpen.set(false)">{{ t('common.cancel') }}</button>
+            @if (canReceive()) {
+              <button hlmBtn [disabled]="receiving()" (click)="receive()">
+                {{ receiving() ? t('common.saving') : t('delivery.flow.confirmReceive') }}
+              </button>
+            }
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,6 +143,12 @@ export class OrdersIncomingComponent implements OnInit {
   protected readonly countdowns = signal<Record<string, number>>({});
   protected readonly routesOpen = signal(false);
   protected readonly selectedPurchaseId = signal(1);
+
+  protected readonly detailsOpen = signal(false);
+  protected readonly selectedOrder = signal<Order | null>(null);
+  protected readonly orderItems = signal<OrderItem[]>([]);
+  protected readonly receivedQty = signal<Record<number, number>>({});
+  protected readonly receiving = signal(false);
 
   private readonly auth = inject(AuthService);
   private readonly deliveryApi = inject(DeliveryApiService);
@@ -95,6 +161,54 @@ export class OrdersIncomingComponent implements OnInit {
   }
 
   protected groups = signal<{ purchaseId: number; items: PurchaseItem[] }[]>([]);
+
+  protected isReceivable(order: Order): boolean {
+    return (order.status === 'IN_TRANSIT' || order.status === 'SHIPPED') && order.delivery_status === 'DELIVERED';
+  }
+
+  protected canReceive(): boolean {
+    const order = this.selectedOrder();
+    return !!order && this.isReceivable(order);
+  }
+
+  protected openDetails(order: Order): void {
+    this.selectedOrder.set(order);
+    this.detailsOpen.set(true);
+    this.orderApi.getOrderDetails(order.order_id).subscribe(res => {
+      const list = res?.items || [];
+      this.orderItems.set(list);
+      const qty: Record<number, number> = {};
+      for (const i of list) {
+        if (i.order_item_id != null) qty[i.order_item_id] = i.quantity;
+      }
+      this.receivedQty.set(qty);
+    });
+  }
+
+  protected setReceived(item: OrderItem, value: string): void {
+    const id = item.order_item_id!;
+    this.receivedQty.update(m => ({ ...m, [id]: Math.max(0, Number(value) || 0) }));
+  }
+
+  protected receive(): void {
+    const order = this.selectedOrder();
+    const list = this.orderItems();
+    if (!order || !list.length || this.receiving()) return;
+    this.receiving.set(true);
+    const payload = list.map(i => ({
+      productId: i.product_id,
+      quantity: this.receivedQty()[i.order_item_id!] ?? i.quantity,
+      unitPrice: i.unit_price ?? 0,
+    }));
+    this.orderApi.receiveOrder(order.order_id, payload).subscribe({
+      next: () => {
+        this.receiving.set(false);
+        this.detailsOpen.set(false);
+        this.loadOrders();
+      },
+      error: () => this.receiving.set(false),
+    });
+  }
 
   protected openRoutes(purchaseId: number): void {
     this.selectedPurchaseId.set(purchaseId);
