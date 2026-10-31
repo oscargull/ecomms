@@ -1,11 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [TranslocoModule, ButtonComponent],
+  imports: [TranslocoModule, HlmButtonImports],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <div class="mx-auto max-w-2xl space-y-6">
@@ -20,9 +20,9 @@ import { ButtonComponent } from '../../../shared/components/ui/button/button.com
             <span class="text-lg font-semibold text-foreground">{{ t('cart.total') }}</span>
             <span class="text-xl font-bold text-primary">\${{ total() }}</span>
           </div>
-          <app-button variant="primary" class="mt-4 w-full" (onClick)="checkout()">
+          <button hlmBtn class="mt-4 w-full" (click)="checkout()">
             {{ t('cart.checkout') }}
-          </app-button>
+          </button>
         </div>
       </div>
     </ng-container>

@@ -3,22 +3,12 @@ import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { CartService } from '../../../../core/services/state/cart.service';
 import { AuthService } from '../../../../core/services/state/auth.service';
-import {
-  DropdownMenuItemDirective,
-  DropdownMenuComponent,
-  DropdownMenuTriggerComponent,
-} from '../../ui/dropdown-menu/dropdown-menu.component';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [
-    RouterLink,
-    TranslocoModule,
-    DropdownMenuComponent,
-    DropdownMenuTriggerComponent,
-    DropdownMenuItemDirective,
-  ],
+  imports: [RouterLink, TranslocoModule, HlmDropdownMenuImports],
   template: /*html*/ `
     <header class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-4 text-card-foreground sm:px-6">
       <div class="flex items-center gap-2">
@@ -48,14 +38,22 @@ import {
           }
         </a>
 
-        <app-dropdown-menu>
-          <app-dropdown-menu-trigger [ariaLabel]="'nav.profile' | transloco">
-            👤
-          </app-dropdown-menu-trigger>
-          <a routerLink="/home" appDropdownMenuItem>Panel</a>
-          <a routerLink="/settings" appDropdownMenuItem>Settings</a>
-          <button type="button" appDropdownMenuItem (click)="logout()">Log out</button>
-        </app-dropdown-menu>
+        <button
+          type="button"
+          [hlmDropdownMenuTrigger]="profileMenu"
+          class="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          [attr.aria-label]="'nav.profile' | transloco"
+        >
+          👤
+        </button>
+
+        <ng-template #profileMenu>
+          <div hlmDropdownMenu>
+            <a routerLink="/home" hlmDropdownMenuItem>Panel</a>
+            <a routerLink="/settings" hlmDropdownMenuItem>Settings</a>
+            <button type="button" hlmDropdownMenuItem (triggered)="logout()">Log out</button>
+          </div>
+        </ng-template>
       </div>
     </header>
   `,

@@ -9,19 +9,23 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { ModalComponent } from '../../ui/modal/modal.component';
-import { SkeletonComponent } from '../../ui/skeleton/skeleton.component';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { BusinessApiService, InventoryItem } from '../../../../core/services/api/business-api.service';
 import { getNegocioIconPath } from '../../../../features/map/services/business-marker.service';
 
 @Component({
   selector: 'app-store-detail-modal',
   standalone: true,
-  imports: [DecimalPipe, ModalComponent, SkeletonComponent],
+  imports: [DecimalPipe, HlmDialogImports, HlmSkeletonImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: /*html*/ `
-    <app-modal [isOpen]="true" [title]="store().name || 'Store'" (close)="close.emit()">
-      <div class="space-y-6" style="max-width: 800px;">
+    <hlm-dialog [state]="'open'" (closed)="close.emit()">
+      <hlm-dialog-content *hlmDialogPortal="let ctx" [showCloseButton]="false" class="sm:max-w-4xl">
+        <hlm-dialog-header>
+          <h3 hlmDialogTitle>{{ store().name || 'Store' }}</h3>
+        </hlm-dialog-header>
+        <div class="space-y-6">
         <!-- Store Info -->
         <div class="rounded-lg bg-muted/50 p-4">
           <div class="flex items-start gap-4">
@@ -99,7 +103,7 @@ import { getNegocioIconPath } from '../../../../features/map/services/business-m
         @if (loading()) {
           <div class="space-y-3">
             @for (i of [1,2,3,4]; track i) {
-              <app-skeleton class="h-20 w-full" />
+              <div hlmSkeleton class="h-20 w-full"></div>
             }
           </div>
         } @else if (error()) {
@@ -139,17 +143,12 @@ import { getNegocioIconPath } from '../../../../features/map/services/business-m
             }
           </div>
         }
-      </div>
-
-      <div footer>
-        <button
-          (click)="close.emit()"
-          class="rounded-lg bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80"
-        >
-          Close
-        </button>
-      </div>
-    </app-modal>
+        </div>
+        <hlm-dialog-footer>
+          <button hlmBtn variant="secondary" hlmDialogClose>Close</button>
+        </hlm-dialog-footer>
+      </hlm-dialog-content>
+    </hlm-dialog>
   `,
 })
 export class StoreDetailModalComponent implements OnInit {

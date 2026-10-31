@@ -14,9 +14,9 @@ import {
   ProductApiService,
 } from '../../../core/services/api/product-api.service';
 import { ProductCardComponent } from '../../../shared/components/cards/product-card/product-card.component';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
-import { InputComponent } from '../../../shared/components/ui/input/input.component';
-import { LoadingSpinnerComponent } from '../../../shared/components/ui/loading-spinner/loading-spinner.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 
 type SortBy = 'name' | 'price';
 
@@ -27,9 +27,9 @@ type SortBy = 'name' | 'price';
     FormsModule,
     TranslocoModule,
     ProductCardComponent,
-    ButtonComponent,
-    InputComponent,
-    LoadingSpinnerComponent,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmSpinnerImports,
   ],
   template: /*html*/ `
     <ng-container *transloco="let t">
@@ -38,11 +38,11 @@ type SortBy = 'name' | 'price';
           class="grid gap-3 border-b border-border p-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_180px_180px]"
           (submit)="handleSearch($event)"
         >
-          <app-input
+          <input
+            hlmInput
             type="text"
             [placeholder]="t('catalog.searchPlaceholder')"
             [(ngModel)]="searchTerm"
-            ngModel
             name="search"
           />
           <select
@@ -64,13 +64,14 @@ type SortBy = 'name' | 'price';
             <option value="name">{{ t('catalog.sortName') }}</option>
             <option value="price">{{ t('catalog.sortPrice') }}</option>
           </select>
-          <app-button type="submit" class="lg:col-span-3" [disabled]="loading()">{{ t('catalog.search') }}</app-button>
+          <button hlmBtn type="submit" class="lg:col-span-3" [disabled]="loading()">{{ t('catalog.search') }}</button>
         </form>
 
         <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           @if (loading()) {
-            <div class="py-20">
-              <app-loading-spinner [message]="t('catalog.loading')" />
+            <div class="flex flex-col items-center gap-2 py-20">
+              <hlm-spinner />
+              <p class="text-sm text-muted-foreground">{{ t('catalog.loading') }}</p>
             </div>
           } @else if (visibleProducts().length === 0) {
             <p class="py-20 text-center text-muted-foreground">{{ t('catalog.noResults') }}</p>

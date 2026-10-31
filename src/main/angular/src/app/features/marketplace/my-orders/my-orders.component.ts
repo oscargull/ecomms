@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
-import { BadgeComponent } from '../../../shared/components/ui/badge/badge.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { DeliveryApiService, DeliverySummary } from '../../../core/services/api/delivery-api.service';
 import { OrderApiService } from '../../../core/services/api/order-api.service';
 import { MiniMapComponent } from '../../map/components/mini-map/mini-map.component';
@@ -16,7 +16,7 @@ interface MyPurchase {
 
 @Component({
   selector: 'app-my-orders',
-  imports: [TranslocoModule, DatePipe, DecimalPipe, ButtonComponent, BadgeComponent, MiniMapComponent],
+  imports: [TranslocoModule, DatePipe, DecimalPipe, HlmButtonImports, HlmBadgeImports, MiniMapComponent],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <section class="p-6">
@@ -27,14 +27,14 @@ interface MyPurchase {
               <div class="rounded-xl border border-border bg-card p-4">
                 <div class="flex items-center justify-between gap-3">
                   <span class="font-semibold text-muted-foreground">#{{ order.purchase_id }}</span>
-                  <app-badge>{{ order.status }}</app-badge>
+                  <span hlmBadge>{{ order.status }}</span>
                 </div>
                 <p class="mt-2 text-sm text-muted-foreground">{{ order.purchase_date | date:'medium' }}</p>
                 <p class="text-lg font-semibold text-primary">\${{ order.total_price | number:'1.2-2' }}</p>
                 <div class="mt-3">
-                  <app-button variant="outline" size="sm" (onClick)="toggleSummary(order.purchase_id)">
+                  <button hlmBtn variant="outline" size="sm" (click)="toggleSummary(order.purchase_id)">
                     {{ t('orders.track') }}
-                  </app-button>
+                  </button>
                 </div>
                 @if (expandedId() === order.purchase_id && summaries()[order.purchase_id]; as summary) {
                   <div class="mt-3 rounded-lg border border-border p-3">

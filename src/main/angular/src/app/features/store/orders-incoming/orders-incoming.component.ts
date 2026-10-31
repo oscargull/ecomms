@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   DeliveryApiService,
   PurchaseItem,
@@ -12,7 +12,7 @@ import { interval, switchMap, takeWhile, timer } from 'rxjs';
 
 @Component({
   selector: 'app-orders-incoming',
-  imports: [TranslocoModule, ButtonComponent, RankedRoutesModalComponent],
+  imports: [TranslocoModule, HlmButtonImports, RankedRoutesModalComponent],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <section class="space-y-8 p-6">
@@ -24,13 +24,13 @@ import { interval, switchMap, takeWhile, timer } from 'rxjs';
                 <div class="rounded-xl border border-border bg-card p-4">
                   <div class="flex items-center justify-between">
                     <span class="font-semibold text-foreground">#{{ group.purchaseId }}</span>
-                    <app-button variant="outline" size="sm" (onClick)="openRoutes(group.purchaseId)">{{ t('delivery.flow.viewRoutes') }}</app-button>
+                    <button hlmBtn variant="outline" size="sm" (click)="openRoutes(group.purchaseId)">{{ t('delivery.flow.viewRoutes') }}</button>
                   </div>
                   <ul class="mt-3 space-y-2">
                     @for (item of group.items; track item.purchase_item_id) {
                       <li class="flex items-center justify-between gap-3 rounded-lg border border-border p-2">
                         <span class="min-w-0 truncate text-sm text-foreground">{{ item.product_title || '#' + item.product_id }}</span>
-                        <app-button variant="outline" size="sm" (onClick)="approve(item)">{{ t('delivery.flow.approve') }}</app-button>
+                        <button hlmBtn variant="outline" size="sm" (click)="approve(item)">{{ t('delivery.flow.approve') }}</button>
                       </li>
                     }
                   </ul>
@@ -54,7 +54,7 @@ import { interval, switchMap, takeWhile, timer } from 'rxjs';
                       <p class="text-sm text-muted-foreground">{{ order.order_date }}</p>
                     </div>
                     @if (order.delivery_status === 'PENDING') {
-                      <app-button (onClick)="startDelivery(order)">{{ t('delivery.flow.start') }}</app-button>
+                      <button hlmBtn (click)="startDelivery(order)">{{ t('delivery.flow.start') }}</button>
                     } @else if (order.delivery_status === 'IN_PROGRESS') {
                       <span class="text-sm font-medium text-primary">
                         {{ t('delivery.flow.deliveredIn') }} {{ countdown(order.order_id) }}

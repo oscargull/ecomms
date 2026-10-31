@@ -10,7 +10,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
-import { TooltipDirective } from '../../ui/tooltip/tooltip.directive';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { cn } from '../../../utils/cn';
 
 interface SidebarItem {
@@ -23,7 +23,7 @@ interface SidebarItem {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, TranslocoModule, TooltipDirective],
+  imports: [RouterLink, TranslocoModule, HlmTooltipImports],
   template: /*html*/ `
     <nav [class]="containerClass()" [attr.aria-label]="'sidebar.navigation' | transloco">
       <div class="flex h-16 items-center gap-2 px-3">
@@ -47,7 +47,7 @@ interface SidebarItem {
               (click)="navigate()"
               [class]="itemClass(item.path)"
               [attr.aria-current]="isActive(item.path) ? 'page' : null"
-              [appTooltip]="item.labelKey | transloco"
+              [hlmTooltip]="item.labelKey | transloco"
               [tooltipDisabled]="isExpanded()"
             >
               <span class="grid size-6 shrink-0 place-items-center" aria-hidden="true">{{ item.icon }}</span>

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { LeafletMapComponent } from '../../../shared/components/map/leaflet-map/leaflet-map.component';
 import { DeliveryApiService, RankedRoute } from '../../../core/services/api/delivery-api.service';
 
@@ -9,35 +9,40 @@ const PALETTE = ['#ef4444', '#3b82f6', '#10b981'];
 
 @Component({
   selector: 'app-ranked-routes-modal',
-  imports: [TranslocoModule, ModalComponent, ButtonComponent, LeafletMapComponent],
+  imports: [TranslocoModule, HlmDialogImports, HlmButtonImports, LeafletMapComponent],
   template: /*html*/ `
     <ng-container *transloco="let t">
-      <app-modal [isOpen]="open()" [title]="t('delivery.routes.title')" (close)="open.set(false)">
-        <div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
-          <div class="h-72 min-w-72 rounded-lg border border-border">
-            <app-leaflet-map (mapReady)="onMapReady()" />
-          </div>
-          <div class="space-y-3">
-            @for (route of routes(); track route.routeIndex) {
-              <div class="rounded-lg border border-border p-3" [class.border-primary]="votes()[route.routeIndex] > 0">
-                <p class="font-medium text-foreground">{{ t('delivery.routes.route') }} #{{ route.routeIndex + 1 }}</p>
-                <p class="text-sm text-muted-foreground">
-                  {{ t('delivery.routes.efficiency') }}: {{ route.efficiencyPercentage.toFixed(0) }}% ·
-                  {{ route.durationMinutes.toFixed(0) }} min · {{ route.distanceKm.toFixed(1) }} km
-                </p>
-                <div class="mt-2 flex items-center justify-between">
-                  <span class="text-sm text-muted-foreground">{{ t('delivery.routes.votes') }}: {{ votes()[route.routeIndex] || 0 }}</span>
-                  <app-button variant="outline" size="sm" (onClick)="vote(route.routeIndex)">{{ t('delivery.routes.vote') }}</app-button>
+      <hlm-dialog [state]="open() ? 'open' : 'closed'" (closed)="open.set(false)">
+        <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-3xl">
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('delivery.routes.title') }}</h3>
+          </hlm-dialog-header>
+          <div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
+            <div class="h-72 min-w-72 rounded-lg border border-border">
+              <app-leaflet-map (mapReady)="onMapReady()" />
+            </div>
+            <div class="space-y-3">
+              @for (route of routes(); track route.routeIndex) {
+                <div class="rounded-lg border border-border p-3" [class.border-primary]="votes()[route.routeIndex] > 0">
+                  <p class="font-medium text-foreground">{{ t('delivery.routes.route') }} #{{ route.routeIndex + 1 }}</p>
+                  <p class="text-sm text-muted-foreground">
+                    {{ t('delivery.routes.efficiency') }}: {{ route.efficiencyPercentage.toFixed(0) }}% ·
+                    {{ route.durationMinutes.toFixed(0) }} min · {{ route.distanceKm.toFixed(1) }} km
+                  </p>
+                  <div class="mt-2 flex items-center justify-between">
+                    <span class="text-sm text-muted-foreground">{{ t('delivery.routes.votes') }}: {{ votes()[route.routeIndex] || 0 }}</span>
+                    <button hlmBtn variant="outline" size="sm" (click)="vote(route.routeIndex)">{{ t('delivery.routes.vote') }}</button>
+                  </div>
                 </div>
-              </div>
-            }
+              }
+            </div>
           </div>
-        </div>
-        <div footer class="flex justify-end gap-2">
-          <app-button variant="outline" (onClick)="open.set(false)">{{ t('common.cancel') }}</app-button>
-          <app-button (onClick)="confirm()" [disabled]="!routes().length">{{ t('delivery.routes.confirm') }}</app-button>
-        </div>
-      </app-modal>
+          <hlm-dialog-footer>
+            <button hlmBtn variant="outline" (click)="open.set(false)">{{ t('common.cancel') }}</button>
+            <button hlmBtn (click)="confirm()" [disabled]="!routes().length">{{ t('delivery.routes.confirm') }}</button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

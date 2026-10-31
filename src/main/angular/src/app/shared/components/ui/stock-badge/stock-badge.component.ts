@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import { BadgeComponent, BadgeVariant } from '../badge/badge.component';
+import { HlmBadgeImports, type BadgeVariants } from '@spartan-ng/helm/badge';
 
 @Component({
   selector: 'app-stock-badge',
   standalone: true,
-  imports: [BadgeComponent, TranslocoModule],
+  imports: [HlmBadgeImports, TranslocoModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-badge [variant]="variant()">{{ labelKey() | transloco }}</app-badge>`,
+  template: `<span hlmBadge [variant]="variant()">{{ labelKey() | transloco }}</span>`,
 })
 export class StockBadgeComponent {
   readonly stock = input(0);
   readonly threshold = input(10);
-  readonly variant = computed<BadgeVariant>(() => {
+  readonly variant = computed<BadgeVariants['variant']>(() => {
     if (this.stock() <= 0) return 'destructive';
     return this.stock() <= this.threshold() ? 'secondary' : 'default';
   });

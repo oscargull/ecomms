@@ -1,15 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
-import {
-  CardComponent,
-  CardContentComponent,
-  CardDescriptionComponent,
-  CardFooterComponent,
-  CardHeaderComponent,
-  CardTitleComponent,
-} from '../../../shared/components/ui/card/card.component';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
-import { ModalComponent } from '../../../shared/components/ui/modal/modal.component';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { LeafletMapComponent } from '../../../shared/components/map/leaflet-map/leaflet-map.component';
 import { PoiDetectorDirective } from '../../../shared/components/map/leaflet-map/poi-detector.directive';
 import { PoiDetailsComponent } from '../../../shared/components/map/poi-details/poi-details.component';
@@ -75,14 +68,9 @@ function extractAddress(tags: Record<string, string>): string | undefined {
   selector: 'app-my-store',
   imports: [
     TranslocoModule,
-    CardComponent,
-    CardHeaderComponent,
-    CardTitleComponent,
-    CardDescriptionComponent,
-    CardContentComponent,
-    CardFooterComponent,
-    ButtonComponent,
-    ModalComponent,
+    HlmCardImports,
+    HlmButtonImports,
+    HlmDialogImports,
     LeafletMapComponent,
     PoiDetectorDirective,
     PoiDetailsComponent,
@@ -95,46 +83,51 @@ function extractAddress(tags: Record<string, string>): string | undefined {
           <p class="mt-2 text-muted-foreground">{{ t('store.ownedSoon') }}</p>
         } @else {
           <div class="max-w-2xl">
-            <app-card>
-              <app-card-header>
-                <app-card-title>{{ t('store.enable.title') }}</app-card-title>
-                <app-card-description>{{ t('store.enable.description') }}</app-card-description>
-              </app-card-header>
-              <app-card-content>
+            <hlm-card>
+              <hlm-card-header>
+                <h3 hlmCardTitle>{{ t('store.enable.title') }}</h3>
+                <p hlmCardDescription>{{ t('store.enable.description') }}</p>
+              </hlm-card-header>
+              <div hlmCardContent>
                 @if (error()) {
                   <p class="text-sm text-destructive">{{ t('common.error') }}</p>
                 }
-              </app-card-content>
-              <app-card-footer>
-                <app-button (onClick)="openPicker()" [disabled]="saving()">
+              </div>
+              <hlm-card-footer>
+                <button hlmBtn (click)="openPicker()" [disabled]="saving()">
                   {{ saving() ? t('common.saving') : t('store.enable.pick') }}
-                </app-button>
-              </app-card-footer>
-            </app-card>
+                </button>
+              </hlm-card-footer>
+            </hlm-card>
           </div>
         }
       </section>
 
-      <app-modal [isOpen]="pickerOpen()" [title]="t('store.enable.title')" (close)="closePicker()">
-        <div class="h-72 w-full min-w-72 overflow-hidden rounded-lg border border-border sm:w-[32rem]">
-          <app-leaflet-map (mapReady)="onMapReady($event)">
-            <div appPoiDetector (poiDetected)="onPoiDetected($event)" (poiDismissed)="onPoiDismissed()"></div>
-          </app-leaflet-map>
-        </div>
-        @if (selectedPoi(); as poi) {
-          <div class="mt-3 flex justify-center">
-            <app-poi-details [poi]="poi" />
+      <hlm-dialog [state]="pickerOpen() ? 'open' : 'closed'" (closed)="closePicker()">
+        <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-[32rem]">
+          <hlm-dialog-header>
+            <h3 hlmDialogTitle>{{ t('store.enable.title') }}</h3>
+          </hlm-dialog-header>
+          <div class="h-72 w-full min-w-72 overflow-hidden rounded-lg border border-border sm:w-[32rem]">
+            <app-leaflet-map (mapReady)="onMapReady($event)">
+              <div appPoiDetector (poiDetected)="onPoiDetected($event)" (poiDismissed)="onPoiDismissed()"></div>
+            </app-leaflet-map>
           </div>
-        } @else {
-          <p class="mt-3 text-sm text-muted-foreground">{{ t('store.enable.hint') }}</p>
-        }
-        <div footer class="flex justify-end gap-2">
-          <app-button variant="outline" (onClick)="closePicker()">{{ t('common.cancel') }}</app-button>
-          <app-button [disabled]="!selectedPoi() || saving()" (onClick)="confirm()">
-            {{ saving() ? t('common.saving') : t('store.enable.submit') }}
-          </app-button>
-        </div>
-      </app-modal>
+          @if (selectedPoi(); as poi) {
+            <div class="mt-3 flex justify-center">
+              <app-poi-details [poi]="poi" />
+            </div>
+          } @else {
+            <p class="mt-3 text-sm text-muted-foreground">{{ t('store.enable.hint') }}</p>
+          }
+          <hlm-dialog-footer>
+            <button hlmBtn variant="outline" (click)="closePicker()">{{ t('common.cancel') }}</button>
+            <button hlmBtn [disabled]="!selectedPoi() || saving()" (click)="confirm()">
+              {{ saving() ? t('common.saving') : t('store.enable.submit') }}
+            </button>
+          </hlm-dialog-footer>
+        </hlm-dialog-content>
+      </hlm-dialog>
     </ng-container>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

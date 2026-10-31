@@ -14,12 +14,12 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppSidebarComponent } from '../../shared/components/layout/sidebar/app-sidebar.component';
 import { NavbarComponent } from '../../shared/components/layout/navbar/navbar.component';
-import { SheetComponent } from '../../shared/components/ui/sheet/sheet.component';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterOutlet, AppSidebarComponent, NavbarComponent, SheetComponent],
+  imports: [RouterOutlet, AppSidebarComponent, NavbarComponent, HlmSheetImports],
   template: /*html*/ `
     <div class="flex h-dvh overflow-hidden bg-background">
       @if (!isMobile()) {
@@ -34,11 +34,15 @@ import { SheetComponent } from '../../shared/components/ui/sheet/sheet.component
       </div>
     </div>
 
-    @if (isMobile() && sidebarOpen()) {
-      <app-sheet [open]="sidebarOpen()" [ariaLabel]="'sidebar.navigation'" (closed)="sidebarOpen.set(false)">
+    <hlm-sheet
+      side="left"
+      [state]="isMobile() && sidebarOpen() ? 'open' : 'closed'"
+      (closed)="sidebarOpen.set(false)"
+    >
+      <hlm-sheet-content *hlmSheetPortal="let ctx" [showCloseButton]="false" class="w-72">
         <app-sidebar variant="mobile" [expanded]="true" (toggle)="sidebarOpen.set(false)" (navigated)="sidebarOpen.set(false)" />
-      </app-sheet>
-    }
+      </hlm-sheet-content>
+    </hlm-sheet>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

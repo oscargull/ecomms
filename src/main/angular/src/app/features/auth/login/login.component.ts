@@ -3,10 +3,10 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/state/auth.service';
-import { ButtonComponent } from '../../../shared/components/ui/button/button.component';
-import { InputComponent } from '../../../shared/components/ui/input/input.component';
-import { LabelComponent } from '../../../shared/components/ui/label/label.component';
-import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '../../../shared/components/ui/alert/alert.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
 
 @Component({
   selector: 'app-login',
@@ -15,12 +15,10 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
     ReactiveFormsModule,
     RouterLink,
     TranslocoModule,
-    ButtonComponent,
-    InputComponent,
-    LabelComponent,
-    AlertComponent,
-    AlertTitleComponent,
-    AlertDescriptionComponent,
+    HlmButtonImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmAlertImports,
   ],
   template: /*html*/ `
     <ng-container *transloco="let t">
@@ -34,16 +32,17 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
           </p>
 
           @if (error) {
-            <app-alert variant="destructive" class="mt-4">
-              <app-alert-title>{{ t('auth.login.error') }}</app-alert-title>
-              <app-alert-description>{{ error }}</app-alert-description>
-            </app-alert>
+            <hlm-alert variant="destructive" class="mt-4">
+              <h4 hlmAlertTitle>{{ t('auth.login.error') }}</h4>
+              <div hlmAlertDescription>{{ error }}</div>
+            </hlm-alert>
           }
 
           <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
             <div class="space-y-2">
-              <app-label for="username">{{ t('auth.login.username') }}</app-label>
-              <app-input
+              <label hlmLabel for="username">{{ t('auth.login.username') }}</label>
+              <input
+                hlmInput
                 id="username"
                 type="text"
                 formControlName="username"
@@ -52,8 +51,9 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
             </div>
 
             <div class="space-y-2">
-              <app-label for="password">{{ t('auth.login.password') }}</app-label>
-              <app-input
+              <label hlmLabel for="password">{{ t('auth.login.password') }}</label>
+              <input
+                hlmInput
                 id="password"
                 type="password"
                 formControlName="password"
@@ -61,8 +61,8 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
               />
             </div>
 
-            <app-button
-              variant="primary"
+            <button
+              hlmBtn
               type="submit"
               [disabled]="form.invalid || loading"
             >
@@ -75,7 +75,7 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
               } @else {
                 {{ t('auth.login.submit') }}
               }
-            </app-button>
+            </button>
           </form>
 
           <div class="mt-6 space-y-2 text-center text-sm text-muted-foreground">

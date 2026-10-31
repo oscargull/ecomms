@@ -4,12 +4,12 @@ import { RouterLink } from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Subject, takeUntil } from 'rxjs';
-import { ButtonComponent } from '../../shared/components/ui/button/button.component';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslocoModule, ButtonComponent],
+  imports: [CommonModule, RouterLink, TranslocoModule, HlmButtonImports],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <div class="flex min-h-screen flex-col items-center justify-center bg-background px-4">
@@ -34,15 +34,15 @@ import { ButtonComponent } from '../../shared/components/ui/button/button.compon
 
           <!-- Actions -->
           <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <app-button variant="primary" routerLink="/login">
+            <a hlmBtn routerLink="/login">
               {{ t('welcome.auth.login') }}
-            </app-button>
-            <app-button variant="outline" routerLink="/register">
+            </a>
+            <a hlmBtn variant="outline" routerLink="/register">
               {{ t('welcome.auth.signup') }}
-            </app-button>
-            <app-button variant="ghost" routerLink="/browse">
+            </a>
+            <a hlmBtn variant="ghost" routerLink="/browse">
               {{ t('welcome.cta') }}
-            </app-button>
+            </a>
           </div>
         </section>
       </div>

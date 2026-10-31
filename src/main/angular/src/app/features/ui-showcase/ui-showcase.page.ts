@@ -1,31 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { LucideMoon, LucideSun } from '@lucide/angular';
-import {
-  AlertComponent,
-  AlertDescriptionComponent,
-  AlertTitleComponent,
-} from '../../shared/components/ui/alert/alert.component';
-import {
-  AvatarComponent,
-  AvatarFallbackComponent,
-  AvatarImageComponent,
-} from '../../shared/components/ui/avatar/avatar.component';
-import { BadgeComponent } from '../../shared/components/ui/badge/badge.component';
-import {
-  CardComponent,
-  CardContentComponent,
-  CardDescriptionComponent,
-  CardFooterComponent,
-  CardHeaderComponent,
-  CardTitleComponent,
-} from '../../shared/components/ui/card/card.component';
-import { KbdComponent } from '../../shared/components/ui/kbd/kbd.component';
-import { LabelComponent } from '../../shared/components/ui/label/label.component';
-import { SeparatorComponent } from '../../shared/components/ui/separator/separator.component';
-import { SkeletonComponent } from '../../shared/components/ui/skeleton/skeleton.component';
+import { HlmAlertImports } from '@spartan-ng/helm/alert';
+import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
+import { HlmCardImports } from '@spartan-ng/helm/card';
+import { HlmKbdImports } from '@spartan-ng/helm/kbd';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTypographyImports } from '@spartan-ng/helm/typography';
 import { StockBadgeComponent } from '../../shared/components/ui/stock-badge/stock-badge.component';
-import { TypographyComponent } from '../../shared/components/ui/typography/typography.component';
 import { ThemePreference } from '../../shared/theme/theme.types';
 import { ThemeService } from '../../shared/theme/theme.service';
 import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-toggle.component';
@@ -38,25 +23,16 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
     LucideSun,
     LucideMoon,
     LangToggleComponent,
-    AlertComponent,
-    AlertTitleComponent,
-    AlertDescriptionComponent,
-    AvatarComponent,
-    AvatarImageComponent,
-    AvatarFallbackComponent,
-    BadgeComponent,
-    CardComponent,
-    CardHeaderComponent,
-    CardTitleComponent,
-    CardDescriptionComponent,
-    CardContentComponent,
-    CardFooterComponent,
-    KbdComponent,
-    LabelComponent,
-    SeparatorComponent,
-    SkeletonComponent,
+    HlmAlertImports,
+    HlmAvatarImports,
+    HlmBadgeImports,
+    HlmCardImports,
+    HlmKbdImports,
+    HlmLabelImports,
+    HlmSeparatorImports,
+    HlmSkeletonImports,
+    HlmTypographyImports,
     StockBadgeComponent,
-    TypographyComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: /*html*/ `
@@ -88,10 +64,10 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
           <section class="space-y-3">
             <h2 class="text-xl font-semibold">{{ t('uiShowcase.sections.badges') }}</h2>
             <div class="flex flex-wrap items-center gap-2">
-              <app-badge>{{ t('uiShowcase.badges.default') }}</app-badge>
-              <app-badge variant="secondary">{{ t('uiShowcase.badges.secondary') }}</app-badge>
-              <app-badge variant="destructive">{{ t('uiShowcase.badges.destructive') }}</app-badge>
-              <app-badge variant="outline">{{ t('uiShowcase.badges.outline') }}</app-badge>
+              <span hlmBadge>{{ t('uiShowcase.badges.default') }}</span>
+              <span hlmBadge variant="secondary">{{ t('uiShowcase.badges.secondary') }}</span>
+              <span hlmBadge variant="destructive">{{ t('uiShowcase.badges.destructive') }}</span>
+              <span hlmBadge variant="outline">{{ t('uiShowcase.badges.outline') }}</span>
               <app-stock-badge [stock]="20" />
               <app-stock-badge [stock]="5" />
               <app-stock-badge [stock]="0" />
@@ -101,70 +77,70 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
           <section class="space-y-3">
             <h2 class="text-xl font-semibold">{{ t('uiShowcase.sections.card') }}</h2>
             <div class="grid gap-4 md:grid-cols-2">
-              <app-card>
-                <app-card-header>
-                  <app-card-title>{{ t('uiShowcase.card.title') }}</app-card-title>
-                  <app-card-description>{{
+              <hlm-card>
+                <hlm-card-header>
+                  <h3 hlmCardTitle>{{ t('uiShowcase.card.title') }}</h3>
+                  <p hlmCardDescription>{{
                     t('uiShowcase.card.description')
-                  }}</app-card-description>
-                </app-card-header>
-                <app-card-content>{{ t('uiShowcase.card.content') }}</app-card-content>
-                <app-card-footer class="justify-end">
-                  <app-badge>{{ t('uiShowcase.badges.default') }}</app-badge>
-                </app-card-footer>
-              </app-card>
-              <app-card class="justify-center">
-                <app-card-content class="space-y-3">
-                  <app-skeleton class="h-4 w-2/3" />
-                  <app-skeleton class="h-4 w-full" />
-                  <app-skeleton class="h-8 w-1/2" />
-                </app-card-content>
-              </app-card>
+                  }}</p>
+                </hlm-card-header>
+                <div hlmCardContent>{{ t('uiShowcase.card.content') }}</div>
+                <hlm-card-footer class="justify-end">
+                  <span hlmBadge>{{ t('uiShowcase.badges.default') }}</span>
+                </hlm-card-footer>
+              </hlm-card>
+              <hlm-card class="justify-center">
+                <div hlmCardContent class="space-y-3">
+                  <div hlmSkeleton class="h-4 w-2/3"></div>
+                  <div hlmSkeleton class="h-4 w-full"></div>
+                  <div hlmSkeleton class="h-8 w-1/2"></div>
+                </div>
+              </hlm-card>
             </div>
           </section>
 
           <section class="space-y-3">
             <h2 class="text-xl font-semibold">{{ t('uiShowcase.sections.alert') }}</h2>
-            <app-alert>
-              <app-alert-title>{{ t('uiShowcase.alert.title') }}</app-alert-title>
-              <app-alert-description>{{ t('uiShowcase.alert.description') }}</app-alert-description>
-            </app-alert>
-            <app-alert variant="destructive">
-              <app-alert-title>{{ t('uiShowcase.alert.destructiveTitle') }}</app-alert-title>
-              <app-alert-description>{{
+            <hlm-alert>
+              <h4 hlmAlertTitle>{{ t('uiShowcase.alert.title') }}</h4>
+              <div hlmAlertDescription>{{ t('uiShowcase.alert.description') }}</div>
+            </hlm-alert>
+            <hlm-alert variant="destructive">
+              <h4 hlmAlertTitle>{{ t('uiShowcase.alert.destructiveTitle') }}</h4>
+              <div hlmAlertDescription>{{
                 t('uiShowcase.alert.destructiveDescription')
-              }}</app-alert-description>
-            </app-alert>
+              }}</div>
+            </hlm-alert>
           </section>
 
           <section class="space-y-3">
             <h2 class="text-xl font-semibold">{{ t('uiShowcase.sections.primitives') }}</h2>
             <div class="flex flex-wrap items-end gap-6">
               <div class="space-y-2">
-                <app-label for="ui-showcase-field">{{ t('uiShowcase.label') }}</app-label>
+                <label hlmLabel for="ui-showcase-field">{{ t('uiShowcase.label') }}</label>
                 <div class="h-9 rounded-md border border-input bg-card px-3 text-muted-foreground">
                   {{ t('uiShowcase.inputPlaceholder') }}
                 </div>
               </div>
-              <app-avatar>
-                <app-avatar-image src="https://i.pravatar.cc/64" alt="Amazin" />
-              </app-avatar>
-              <app-avatar>
-                <app-avatar-fallback>AM</app-avatar-fallback>
-              </app-avatar>
-              <app-separator class="h-10" orientation="vertical" />
-              <app-kbd>⌘ K</app-kbd>
+              <hlm-avatar>
+                <img hlmAvatarImage src="https://i.pravatar.cc/64" alt="Amazin" />
+              </hlm-avatar>
+              <hlm-avatar>
+                <span hlmAvatarFallback>AM</span>
+              </hlm-avatar>
+              <hlm-separator orientation="vertical" class="h-10" />
+              <kbd hlmKbd>⌘ K</kbd>
             </div>
           </section>
 
           <section class="space-y-3">
             <h2 class="text-xl font-semibold">{{ t('uiShowcase.sections.typography') }}</h2>
             <div class="space-y-2">
-              <app-typography variant="h3">{{ t('uiShowcase.typography.heading') }}</app-typography>
-              <app-typography variant="lead">{{ t('uiShowcase.typography.lead') }}</app-typography>
-              <app-typography variant="muted">{{
+              <h3 hlmH3>{{ t('uiShowcase.typography.heading') }}</h3>
+              <p hlmLead>{{ t('uiShowcase.typography.lead') }}</p>
+              <p hlmMuted>{{
                 t('uiShowcase.typography.muted')
-              }}</app-typography>
+              }}</p>
             </div>
           </section>
         </div>
