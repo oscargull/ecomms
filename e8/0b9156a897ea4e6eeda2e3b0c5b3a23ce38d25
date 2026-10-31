@@ -1,0 +1,128 @@
+src/main/angular/src/app/shared/components/ui/dropdown-menu/dropdown-menu.component.ts
+  s_7a3aadf8fff11d::t_07ddfc4d95c6bc 7,19,67,69,72,81,88,92,96,101-102,104-110,112,117-121,126-127,129-130
+src/main/java/com/amazin/app/business/service/BusinessService.java
+  s_7a3aadf8fff11d::t_7b286e376c0497 143,149-153,155-156,160,167
+src/main/java/com/amazin/app/business/controller/BusinessController.java
+  s_7a3aadf8fff11d::t_7b286e376c0497 316-323,325-327
+src/main/angular/src/app/features/store/my-store/my-store.component.ts
+  s_7a3aadf8fff11d::t_bef459d6b4c0a0 1-72,76-138,140,142-219
+src/main/angular/public/i18n/en.json
+  s_7a3aadf8fff11d::t_3ab4a0e865f4ad 178-184
+  s_7a3aadf8fff11d::t_a6d8a5de7a5af3 8,70,95,156-158,177,185,191-200,314-361
+src/main/angular/public/i18n/es.json
+  s_7a3aadf8fff11d::t_3ab4a0e865f4ad 178-184
+  s_7a3aadf8fff11d::t_325da4defe623a 8,70,95,156-158,177,185,191-200,314-361
+src/main/angular/src/app/core/services/api/business-api.service.ts
+  s_7a3aadf8fff11d::t_e8ab9b4af5bea7 62-64
+  s_7a3aadf8fff11d::t_7ef0c23a74744e 9,51-61,65-66,110-127
+src/main/java/com/amazin/app/business/repository/BusinessRepository.java
+  s_7a3aadf8fff11d::t_7b286e376c0497 8,13
+src/main/java/com/amazin/app/business/model/BusinessEntity.java
+  s_7a3aadf8fff11d::t_7b286e376c0497 26-27
+src/main/angular/src/app/core/services/api/user-api.service.ts
+  s_7a3aadf8fff11d::t_7b286e376c0497 72-75
+src/main/java/com/amazin/app/business/service/BusinessServiceInterface.java
+  s_7a3aadf8fff11d::t_7b286e376c0497 22
+src/main/angular/package-lock.json
+  s_7a3aadf8fff11d::t_abf3fe547769d2 23,3968-3973
+src/main/angular/package.json
+  s_7a3aadf8fff11d::t_f0fed0791ab035 26
+src/main/angular/src/app/app.routes.ts
+  s_7a3aadf8fff11d::t_69a1306a721f43 30,88,99
+src/main/angular/src/app/core/guards/store.guard.ts
+  s_7a3aadf8fff11d::t_0a939a6e702adc 13
+src/main/angular/src/app/core/services/api/customer-api.service.ts
+  s_7a3aadf8fff11d::t_c3af791b02e03c 1-51
+src/main/angular/src/app/core/services/api/delivery-api.service.ts
+  s_7a3aadf8fff11d::t_898e512eadc037 7-18,21-22,25-27,29-30,40-75,104-132
+src/main/angular/src/app/core/services/api/order-api.service.ts
+  s_7a3aadf8fff11d::t_e4122b3b3fe4d3 8-9,11-13,18-25,48-59
+src/main/angular/src/app/core/services/state/auth.service.ts
+  s_7a3aadf8fff11d::t_cbbc59b53aa691 106
+src/main/angular/src/app/core/websocket/delivery.ws.service.ts
+  s_7a3aadf8fff11d::t_853017d37d6cd3 1-4,6-9,11-12,14-16,18,20-21,23-24,26-36,38-41,43-46,48-51,54-63,67-68,70-77
+src/main/angular/src/app/features/admin/dashboard/dashboard.component.ts
+  s_7a3aadf8fff11d::t_820276e35618e1 2,8,27-32
+src/main/angular/src/app/features/admin/entregas/entregas.component.ts
+  s_7a3aadf8fff11d::t_e0e5f6bab3c705 1-40
+src/main/angular/src/app/features/admin/entregas/live-delivery-map.component.ts
+  s_7a3aadf8fff11d::t_7a55e9f3c86169 1-204
+src/main/angular/src/app/features/auth/register/register.component.ts
+  s_7a3aadf8fff11d::t_ed2587c66a7af9 125
+src/main/angular/src/app/features/home/home.component.ts
+  s_7a3aadf8fff11d::t_59a9e163c1bec8 4,9,11,17,24,36-42,55,58-59,77-83
+src/main/angular/src/app/features/map/components/mini-map/mini-map.component.ts
+  s_7a3aadf8fff11d::t_e063365e8aa7cf 1-2,6-9,12,15-16,18-29
+src/main/angular/src/app/features/marketplace/my-orders/my-orders.component.ts
+  s_7a3aadf8fff11d::t_fe8c20086e0ebd 1-15,19-60,62,64-83
+src/main/angular/src/app/features/settings/settings.component.ts
+  s_7a3aadf8fff11d::t_45e470fb9e2a5e 1,4-14,18,22-40,42-46,51-93
+src/main/angular/src/app/features/store/orders-incoming/orders-incoming.component.ts
+  s_7a3aadf8fff11d::t_58c4a7401f6a84 1-11,15-76,78,80-172
+src/main/angular/src/app/features/store/orders-incoming/ranked-routes-modal.component.ts
+  s_7a3aadf8fff11d::t_8b91b030a89d42 1-105
+src/main/angular/src/app/shared/components/cards/order-card/order-card.component.ts
+  s_7a3aadf8fff11d::t_047a0a1cb0ac4c 15
+src/main/angular/src/app/shared/components/map/leaflet-map/delivery-animation.component.ts
+  s_7a3aadf8fff11d::t_a2c6a30e99388b 2,4,6,8-10,13,22-31,39,42,44-45,49,53,56,58,64,68,70-76,78-81,83-90,92-98,101,104-136,138-140,142-144,146-153,155-158,160-171,174-182,185-186
+src/main/angular/src/app/shared/components/map/leaflet-map/map-controls.component.ts
+  s_7a3aadf8fff11d::t_bea4a23bbc9411 2,6-7,13,29,31
+src/main/angular/src/app/shared/components/map/map-picker/map-picker.component.ts
+  s_7a3aadf8fff11d::t_d745187242cb5c 1-116
+src/main/angular/src/app/shared/components/map/store-map/store-map.component.ts
+  s_7a3aadf8fff11d::t_421982c1fb97aa 14,25-26,111-113,124-125,132,136,139-143,200,202,219,225,255
+src/main/angular/src/styles.css
+  s_7a3aadf8fff11d::t_9b05aacf02a4cf 2
+src/main/java/com/amazin/app/customer/model/CustomerEntity.java
+  s_7a3aadf8fff11d::t_1bce25b5834aa1 24-25
+src/main/resources/static/3rdpartylicenses.txt
+  s_7a3aadf8fff11d::t_5216423671ef77 418-624
+src/main/resources/static/browser/browse/index.html
+  s_7a3aadf8fff11d::t_b5e811448f9628 7-8,20
+src/main/resources/static/browser/i18n/en.json
+  s_7a3aadf8fff11d::t_28d3a9defa4bec 8,70,95,156-158,177-185,191-200,314-361
+src/main/resources/static/browser/i18n/es.json
+  s_7a3aadf8fff11d::t_67bb703b78a5a6 8,70,95,156-158,177-185,191-200,314-361
+src/main/resources/static/browser/index.csr.html
+  s_7a3aadf8fff11d::t_79ecc1ee83fbb0 9,20
+src/main/resources/static/browser/index.html
+  s_7a3aadf8fff11d::t_a3134a4e36d48b 7-8,20
+src/main/resources/static/browser/map/index.html
+  s_7a3aadf8fff11d::t_9c4c2383ea93a5 7-8,20
+src/main/resources/static/browser/stats/index.html
+  s_7a3aadf8fff11d::t_24db6b27b06a20 7-8,20
+src/main/resources/static/server/angular-app-manifest.mjs
+  s_7a3aadf8fff11d::t_365d40c7e16b5d 92-95,104-110
+src/main/resources/static/server/assets-chunks/browse_index_html.mjs
+  s_7a3aadf8fff11d::t_9cf2d46d768b87 7-8,20
+src/main/resources/static/server/assets-chunks/index_csr_html.mjs
+  s_7a3aadf8fff11d::t_200e5b9c0d80d3 9,20
+src/main/resources/static/server/assets-chunks/index_html.mjs
+  s_7a3aadf8fff11d::t_76be8623b0cf51 7-8,20
+src/main/resources/static/server/assets-chunks/index_server_html.mjs
+  s_7a3aadf8fff11d::t_526ffdb20c64bf 9,21
+src/main/resources/static/server/assets-chunks/map_index_html.mjs
+  s_7a3aadf8fff11d::t_607170c8cdfeb1 7-8,20
+src/main/resources/static/server/assets-chunks/stats_index_html.mjs
+  s_7a3aadf8fff11d::t_64dbd53cb70279 7-8,20
+src/main/resources/static/server/index.server.html
+  s_7a3aadf8fff11d::t_ae62060338197d 9,21
+src/main/resources/static/server/main.server.mjs
+  s_7a3aadf8fff11d::t_0017e99e8f18a4 2,4-5,7,9,11-12,14-16,18-21,23-24,29,31-42,46,57-61,64-65,68-71,75,77-78,80-81,104-105,244,263-270,279,289-297
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e80b9156a897ea4e6eeda2e3b0c5b3a23ce38d25",
+  "prompts": {},
+  "sessions": {
+    "s_7a3aadf8fff11d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a19248-abf3-7701-aa2f-2a2ed237041a",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
