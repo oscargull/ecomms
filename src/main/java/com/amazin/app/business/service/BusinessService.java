@@ -140,31 +140,31 @@ public class BusinessService implements BusinessServiceInterface {
     }
 
     @Override
-    public void associateBusinessWithUser(String username, Long businessId) {
-        // Get user entity
+    public void addBusinessToUser(String username, Long businessId) {
         UserEntity user = userRepository.findByUsername(username)
             .orElseThrow(() -> new RuntimeException("User no found: " + username));
 
-        // Get business
         BusinessEntity business = repository.findById(businessId)
             .orElseThrow(() -> new RuntimeException("Business no found: " + businessId));
-        if (repository.findByUser(user).isPresent()) {
-            throw new IllegalArgumentException("El user ya tiene un business asignado.");
+
+        if (business.getUser() == null) {
+            business.setUser(user);
+            repository.save(business);
+            return;
         }
-        if (business.getUser() != null && business.getUser().getUser_id() != user.getUser_id()) {
+
+        if (business.getUser().getUser_id() != user.getUser_id()) {
             throw new IllegalArgumentException("El business ya tiene un user asignado.");
         }
 
-        // Associate business with user
-        business.setUser(user);
-        repository.save(business);
+        // El negocio ya pertenece a este usuario: idempotente, no hay que hacer nada.
     }
 
     @Override
     public Optional<BusinessEntity> getBusinessByUser(String username) {
         UserEntity user = userRepository.findByUsername(username)
             .orElseThrow(() -> new RuntimeException("User no found: " + username));
-        return repository.findByUser(user);
+        return repository.findByUser(user).stream().findFirst();
     }
 
     @Override

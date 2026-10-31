@@ -91,18 +91,22 @@ export default {
   },
   {
     "renderMode": 1,
+    "route": "/admin/entregas"
+  },
+  {
+    "renderMode": 1,
     "redirectTo": "/",
     "route": "/**"
   }
 ],
   entryPointToBrowserMapping: undefined,
   assets: {
-    'index.csr.html': {size: 8275, hash: '235b791595ef9c733548d062e86e0323c587ad94b8c5fe0cdb164e9e8b83a3a7', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
-    'index.server.html': {size: 1477, hash: 'ef6720e6df084d1b7dc1580f455cdcaacb20068cf4eacfba06e6ee23e665bd91', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)},
-    'browse/index.html': {size: 20743, hash: 'd8fcbba36ba4e50a409d8aae0d6fe57746a9bffb75b962f45b091d0186122227', text: () => import('./assets-chunks/browse_index_html.mjs').then(m => m.default)},
-    'stats/index.html': {size: 16074, hash: '5f2cab895e022d3708b1e02514e4a5794d363edfb98e87aa7981032478e73edb', text: () => import('./assets-chunks/stats_index_html.mjs').then(m => m.default)},
-    'map/index.html': {size: 13131, hash: '2ac1ee208cad87e7e2d8f7ae42be1243b6842b75967560cd98870682ddeda814', text: () => import('./assets-chunks/map_index_html.mjs').then(m => m.default)},
-    'index.html': {size: 18187, hash: 'd9780e14782c2f533a88278bdad9e86d78d6488526195e29ab7963785556c24e', text: () => import('./assets-chunks/index_html.mjs').then(m => m.default)},
-    'styles-64Q42INR.css': {size: 49947, hash: 'E3I4ky/sDL4', text: () => import('./assets-chunks/styles-64Q42INR_css.mjs').then(m => m.default)}
+    'index.csr.html': {size: 9553, hash: '013ffaad81eaba0cc9b75556ba2eea7aa37566b7973b65c23237cf61ba75a9d9', text: () => import('./assets-chunks/index_csr_html.mjs').then(m => m.default)},
+    'index.server.html': {size: 1477, hash: 'cac2d0ddc80c00eefc3fe679d6b1f5ad3d4d3f1a656812dd220d83e177ba94c1', text: () => import('./assets-chunks/index_server_html.mjs').then(m => m.default)},
+    'stats/index.html': {size: 17412, hash: '85d34d26a23ca35377f868126dc0fe400cd708f1f15c17eb35a6707bd8652b0b', text: () => import('./assets-chunks/stats_index_html.mjs').then(m => m.default)},
+    'index.html': {size: 19525, hash: '9270c40d2383d7633606ddd164543e4d2a1071d29f03aa7210a7aead01dfaf60', text: () => import('./assets-chunks/index_html.mjs').then(m => m.default)},
+    'map/index.html': {size: 14469, hash: 'c9eb4877ab0089784a5561591b08832278954d41effafdf44a0142882fdafe65', text: () => import('./assets-chunks/map_index_html.mjs').then(m => m.default)},
+    'browse/index.html': {size: 22081, hash: 'c792261f97c92a1823d9b55cb12c8af001a9ec062d420135610c3dd2ada03628', text: () => import('./assets-chunks/browse_index_html.mjs').then(m => m.default)},
+    'styles-M25OWKDL.css': {size: 54301, hash: '8+QzClrVLtQ', text: () => import('./assets-chunks/styles-M25OWKDL_css.mjs').then(m => m.default)}
   },
 };

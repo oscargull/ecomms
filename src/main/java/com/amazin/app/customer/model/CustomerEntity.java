@@ -21,8 +21,8 @@ public class CustomerEntity {
     @Column(name = "customer_id")
     private Long customerId;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @OneToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
     private UserEntity user;
 
     @Column(name = "name", nullable = false, length = 100)

@@ -313,9 +313,18 @@ public class BusinessController {
                     .body(Map.of("error", "User no authenticated"));
             }
 
-            Long businessId = Long.parseLong(request.get("business_id").toString());
-            businessService.associateBusinessWithUser(username, businessId);
+            Object businessIdValue = request.get("business_id");
+            if (businessIdValue == null) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "business_id es requerido"));
+            }
+
+            Long businessId = Long.parseLong(businessIdValue.toString());
+            businessService.addBusinessToUser(username, businessId);
             return ResponseEntity.ok(Map.of("success", true, "message", "Business selected successfully"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "Failed to select business: " + e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of("error", "Failed to select business: " + e.getMessage()));

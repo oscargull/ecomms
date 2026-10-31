@@ -23,8 +23,8 @@ public class BusinessEntity {
     @Column(name = "business_id")
     private Long businessId;
 
-    @OneToOne(optional = true)
-    @JoinColumn(name = "user_id", nullable = true, unique = true)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = true)
     private UserEntity user;
 
     @Column(name = "name", nullable = false, length = 100, unique = true)

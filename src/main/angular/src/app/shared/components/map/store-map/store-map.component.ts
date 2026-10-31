@@ -11,6 +11,7 @@ import {
   output,
   signal,
   viewChild,
+  computed,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import {
@@ -21,6 +22,8 @@ import {
   DeliveryApiService,
   DeliveryRoute,
 } from '../../../../core/services/api/delivery-api.service';
+import { AuthService } from '../../../../core/services/state/auth.service';
+import { DeliveryStreamService } from '../../../../core/websocket/delivery.ws.service';
 import { CalculatedRoute, RoutingService } from '../../../../features/map/services/routing.service';
 import { PoiResult } from '../../../../features/map/services/poi-detection.service';
 import { LeafletMapComponent } from '../leaflet-map/leaflet-map.component';
@@ -105,7 +108,9 @@ export class StoreMapComponent {
   readonly businessesChanged = output<Business[]>();
 
   protected readonly businesses = signal<Business[]>([]);
-  protected readonly activeDeliveries = signal<ActiveDelivery[]>([]);
+  protected readonly streamDeliveries = signal<ActiveDelivery[]>([]);
+  protected readonly testDeliveries = signal<ActiveDelivery[]>([]);
+  protected readonly activeDeliveries = computed(() => [...this.streamDeliveries(), ...this.testDeliveries()]);
   protected readonly selectedPoi = signal<PoiResult | null>(null);
   protected readonly runtime = signal<LeafletRuntime | null>(null);
   protected readonly testingDelivery = signal(false);
@@ -116,17 +121,25 @@ export class StoreMapComponent {
   private readonly map = viewChild.required(LeafletMapComponent);
   private readonly businessApi = inject(BusinessApiService);
   private readonly deliveryApi = inject(DeliveryApiService);
+  private readonly auth = inject(AuthService);
+  private readonly deliveryStream = inject(DeliveryStreamService);
   private readonly routingService = inject(RoutingService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly isBrowser: boolean;
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
-    this.destroyRef.onDestroy(() => this.activeDeliveries.set([]));
+    this.destroyRef.onDestroy(() => this.deliveryStream.release());
 
     effect(() => {
       if (!this.isBrowser || !this.showDeliveries()) return;
+      this.deliveryStream.connect();
       this.loadActiveDeliveries();
+    }, { allowSignalWrites: true });
+
+    effect(() => {
+      const deliveries = this.deliveryStream.deliveries();
+      this.streamDeliveries.set(deliveries.map(delivery => this.convertDeliveryToActive(delivery)).filter(Boolean) as ActiveDelivery[]);
     }, { allowSignalWrites: true });
   }
 
@@ -184,9 +197,9 @@ export class StoreMapComponent {
       route,
       startPoint: from,
     };
-    this.activeDeliveries.update(items => [...items, delivery]);
+    this.testDeliveries.update(items => [...items, delivery]);
     setTimeout(() => {
-      this.activeDeliveries.update(items => items.filter(item => item.routeId !== delivery.routeId));
+      this.testDeliveries.update(items => items.filter(item => item.routeId !== delivery.routeId));
     }, 30000);
   }
 
@@ -203,13 +216,13 @@ export class StoreMapComponent {
   }
 
   private loadActiveDeliveries(): void {
-    if (this.activeDeliveries().length > 0) return;
+    if (!this.auth.isAuthenticated()) return;
     this.deliveryApi.getActiveDeliveries().subscribe(deliveries => {
       const converted = deliveries
         .filter(delivery => delivery.status === 'ACTIVE' && delivery.route)
         .map(delivery => this.convertDeliveryToActive(delivery))
         .filter(Boolean) as ActiveDelivery[];
-      this.activeDeliveries.set(converted);
+      this.streamDeliveries.set(converted);
     });
   }
 
@@ -239,6 +252,7 @@ export class StoreMapComponent {
         duration: route.metrics.simulatedDurationSeconds || route.metrics.totalDurationSeconds || 0,
       },
       startPoint: from,
+      startedAt: delivery.startTime,
     };
   }
 }

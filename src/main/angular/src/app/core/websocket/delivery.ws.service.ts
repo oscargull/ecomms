@@ -1,83 +1,79 @@
-import { Injectable } from '@angular/core';
-import { Subject, Observable, of } from 'rxjs';
-import { catchError, filter, map } from 'rxjs/operators';
+import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Client, IMessage } from '@stomp/stompjs';
+import { DeliveryRoute } from '../services/api/delivery-api.service';
 
-export interface DeliveryUpdate {
-  purchaseId: string;
-  status: string;
-  location?: { lat: number; lng: number };
-  timestamp: string;
-}
+@Injectable({ providedIn: 'root' })
+export class DeliveryStreamService {
+  readonly deliveries = signal<DeliveryRoute[]>([]);
+  readonly connected = signal(false);
 
-/**
- * WebSocket service for live delivery tracking
- * Uses native WebSocket with RxJS
- */
-@Injectable({
-  providedIn: 'root'
-})
-export class DeliveryWebSocketService {
-  private ws: WebSocket | null = null;
-  private reconnectAttempts = 0;
-  private maxReconnectAttempts = 5;
-  private reconnectDelay = 5000;
-  private messageSubject = new Subject<DeliveryUpdate>();
+  private client: Client | null = null;
+  private references = 0;
 
-  connect(): void {
-    if (this.ws?.readyState === WebSocket.OPEN) return;
-
-    // Use native WebSocket - backend should support ws:// protocol
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}/ws/deliveries`;
-
-    this.ws = new WebSocket(wsUrl);
-
-    this.ws.onopen = () => {
-      console.log('WebSocket connected');
-      this.reconnectAttempts = 0;
-    };
-
-    this.ws.onmessage = (event) => {
-      try {
-        const update = JSON.parse(event.data) as DeliveryUpdate;
-        this.messageSubject.next(update);
-      } catch (e) {
-        console.error('Failed to parse delivery update', e);
-      }
-    };
-
-    this.ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
-    };
-
-    this.ws.onclose = () => {
-      console.log('WebSocket closed');
-      this.attemptReconnect();
-    };
+  constructor(@Inject(PLATFORM_ID) platformId: Object) {
+    this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  private attemptReconnect(): void {
-    if (this.reconnectAttempts < this.maxReconnectAttempts) {
-      this.reconnectAttempts++;
-      console.log(`Reconnecting... attempt ${this.reconnectAttempts}`);
-      setTimeout(() => this.connect(), this.reconnectDelay);
+  private readonly isBrowser: boolean;
+
+  connect(): void {
+    if (!this.isBrowser) return;
+
+    this.references++;
+    if (this.client) return;
+
+    const protocol = globalThis.location?.protocol === 'https:' ? 'wss' : 'ws';
+    this.client = new Client({
+      brokerURL: `${protocol}://${globalThis.location.host}/ws/websocket`,
+      reconnectDelay: 5000,
+      heartbeatIncoming: 4000,
+      heartbeatOutgoing: 4000,
+    });
+    this.client.onConnect = () => {
+      this.connected.set(true);
+      this.client?.subscribe('/topic/deliveries', message => this.receive(message));
+      this.client?.publish({ destination: '/app/deliveries.subscribe', body: '{}' });
+    };
+    this.client.onWebSocketClose = () => this.connected.set(false);
+    this.client.onStompError = frame => console.error('STOMP delivery error', frame.headers['message']);
+    this.client.activate();
+  }
+
+  release(): void {
+    if (this.references === 0) return;
+    this.references--;
+    if (this.references > 0) return;
+
+    const client = this.client;
+    this.client = null;
+    this.connected.set(false);
+    void client?.deactivate();
+  }
+
+  private receive(message: IMessage): void {
+    try {
+      const payload = JSON.parse(message.body);
+      if (Array.isArray(payload)) {
+        this.deliveries.set(payload.filter(delivery => delivery.status === 'ACTIVE'));
+        return;
+      }
+      this.applyDelivery(payload as DeliveryRoute);
+    } catch (error) {
+      console.error('Invalid delivery message', error);
     }
   }
 
-  subscribeToDeliveries(): Observable<DeliveryUpdate> {
-    this.connect();
-    return this.messageSubject.asObservable().pipe(
-      filter((update): update is DeliveryUpdate => !!update),
-      catchError((error) => {
-        console.error('Delivery subscription error:', error);
-        return of();
-      })
-    );
-  }
+  private applyDelivery(delivery: DeliveryRoute): void {
+    if (!delivery?.deliveryId) return;
 
-  disconnect(): void {
-    this.ws?.close();
-    this.ws = null;
-    this.messageSubject.complete();
+    this.deliveries.update(current => {
+      if (delivery.status !== 'ACTIVE' || delivery.eventType === 'DELIVERY_COMPLETED') {
+        return current.filter(item => item.deliveryId !== delivery.deliveryId);
+      }
+      const next = current.filter(item => item.deliveryId !== delivery.deliveryId);
+      next.push(delivery);
+      return next;
+    });
   }
 }

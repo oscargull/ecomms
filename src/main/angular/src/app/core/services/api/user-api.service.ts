@@ -69,7 +69,10 @@ export class UserApiService extends BaseApiService {
     return this.http
       .get<OwnedBusiness | null>(`${this.baseUrl}/businesses/my-business`, { headers: this.getHeaders() })
       .pipe(
-        catchError(() => of(null))
+        catchError((error) => {
+          console.error('Error loading my business:', error);
+          return of(null);
+        })
       );
   }
 }

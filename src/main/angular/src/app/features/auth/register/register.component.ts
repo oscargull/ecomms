@@ -122,7 +122,7 @@ import { AlertComponent, AlertTitleComponent, AlertDescriptionComponent } from '
               </a>
             </p>
             <p>
-              <a routerLink="/register-tienda" class="font-medium text-primary hover:underline">
+              <a routerLink="/my-store" class="font-medium text-primary hover:underline">
                 {{ t('auth.register.storeLink') }}
               </a>
             </p>

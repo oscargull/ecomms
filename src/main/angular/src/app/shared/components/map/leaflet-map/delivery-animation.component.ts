@@ -1,14 +1,16 @@
 import {
-  Component,
-  input,
-  effect,
-  OnDestroy,
-  NgZone,
-  Inject,
-  PLATFORM_ID,
   ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Inject,
+  NgZone,
+  PLATFORM_ID,
+  effect,
+  inject,
+  input,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { TranslocoService } from '@jsverse/transloco';
 import { CalculatedRoute } from '../../../../features/map/services/routing.service';
 import { createDeliveryIcon } from '../../../../features/map/services/business-marker.service';
 
@@ -17,6 +19,16 @@ export interface ActiveDelivery {
   compraId?: number;
   route: CalculatedRoute;
   startPoint: [number, number];
+  startedAt?: string;
+}
+
+interface AnimationState {
+  startMarker: any;
+  truckMarker: any;
+  traveledLine: any;
+  remainingLine: any;
+  frameId?: number;
+  lastPopupUpdate?: number;
 }
 
 @Component({
@@ -24,117 +36,153 @@ export interface ActiveDelivery {
   template: `<!-- Delivery animations are managed imperatively on the Leaflet map -->`,
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class DeliveryAnimationComponent implements OnDestroy {
+export class DeliveryAnimationComponent {
   deliveries = input.required<ActiveDelivery[]>();
 
+  private readonly animations = new Map<string, AnimationState>();
   private map: any = null;
-  private L: any = null;
-  private animationFrames: number[] = [];
-  private markerLayers: any[] = [];
-  private isBrowser: boolean;
+  private leaflet: any = null;
+  private readonly isBrowser: boolean;
 
   constructor(
     private ngZone: NgZone,
+    private transloco: TranslocoService,
     @Inject(PLATFORM_ID) platformId: Object,
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
+    inject(DestroyRef).onDestroy(() => this.cleanup());
   }
 
-  /** Called by parent after map is ready */
-  init(map: any, L: any): void {
+  init(map: any, leaflet: any): void {
     this.map = map;
-    this.L = L;
+    this.leaflet = leaflet;
     this.renderDeliveries(this.deliveries());
   }
 
   constructor_effect = effect(() => {
     const deliveries = this.deliveries();
-    if (this.map && this.L) {
-      this.renderDeliveries(deliveries);
-    }
+    if (this.map && this.leaflet) this.renderDeliveries(deliveries);
   });
 
   private renderDeliveries(deliveries: ActiveDelivery[]): void {
-    if (!this.map || !this.L || !this.isBrowser) return;
+    if (!this.map || !this.leaflet || !this.isBrowser) return;
 
-    // Clear existing
-    this.cleanup();
-
-    const L = this.L;
-
+    const activeIds = new Set<string>();
     deliveries.forEach(delivery => {
-      const { route, startPoint, compraId } = delivery;
-      if (!route?.routeCoordinates?.length) return;
+      const routeId = delivery.routeId || `purchase-${delivery.compraId}`;
+      if (!delivery.route?.routeCoordinates?.length) return;
+      activeIds.add(routeId);
+      if (!this.animations.has(routeId)) this.createAnimation(routeId, delivery);
+    });
 
-      // Route polyline
-      const polyline = L.polyline(route.routeCoordinates, {
-        color: '#007bff',
-        weight: 4,
-        opacity: 0.7,
-      }).addTo(this.map);
-
-      // Start point marker
-      const startIcon = L.divIcon({
-        html: '<div style="font-size:20px;text-align:center">🏠</div>',
-        className: '',
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
-      const startMarker = L.marker(startPoint, { icon: startIcon })
-        .addTo(this.map)
-        .bindPopup(`<div style="text-align:center"><strong>🏠 Starting point</strong><br>Order #${compraId || 'N/A'}</div>`);
-
-      // Delivery truck marker (animated)
-      const truckIcon = createDeliveryIcon(L);
-      const truckMarker = L.marker(route.routeCoordinates[0], { icon: truckIcon })
-        .addTo(this.map)
-        .bindPopup(`<div style="text-align:center"><strong>🚚 In transit</strong></div>`);
-
-      this.markerLayers.push(polyline, startMarker, truckMarker);
-
-      // Animate truck along route
-      this.animateDelivery(truckMarker, route);
+    [...this.animations.keys()].forEach(routeId => {
+      if (!activeIds.has(routeId)) this.removeAnimation(routeId);
     });
   }
 
-  private animateDelivery(marker: any, route: CalculatedRoute): void {
+  private createAnimation(routeId: string, delivery: ActiveDelivery): void {
+    const L = this.leaflet;
+    const coordinates = delivery.route.routeCoordinates;
+    const startIcon = L.divIcon({
+      html: '<div style="font-size:20px;text-align:center">🏠</div>',
+      className: '',
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    const startMarker = L.marker(delivery.startPoint ?? coordinates[0], { icon: startIcon }).addTo(this.map);
+    const traveledLine = L.polyline([coordinates[0]], { color: '#3b82f6', weight: 4, opacity: 0.85 }).addTo(this.map);
+    const remainingLine = L.polyline(coordinates, { color: '#6b7280', weight: 3, opacity: 0.75, dashArray: '6 8' }).addTo(this.map);
+    const truckMarker = L.marker(coordinates[0], { icon: createDeliveryIcon(L) }).addTo(this.map);
+    const state: AnimationState = { startMarker, truckMarker, traveledLine, remainingLine };
+    this.animations.set(routeId, state);
+    this.animate(routeId, delivery);
+  }
+
+  private animate(routeId: string, delivery: ActiveDelivery): void {
     if (!this.isBrowser) return;
 
-    const coordinates = route.routeCoordinates;
-    const totalPoints = coordinates.length;
-    const totalDurationMs = (route.duration && route.duration > 0 ? route.duration : 45) * 1000;
+    this.ngZone.runOutsideAngular(() => {
+      const animate = (now: number) => {
+        const state = this.animations.get(routeId);
+        if (!state) return;
 
-    let startTime: number | null = null;
+        const coordinates = delivery.route.routeCoordinates;
+        const durationMs = this.durationMs(delivery.route);
+        const startedAt = delivery.startedAt ? Date.parse(delivery.startedAt) : Number.NaN;
+        const elapsed = Number.isFinite(startedAt) ? Date.now() - startedAt : now % durationMs;
+        const progress = Math.min(Math.max(elapsed / durationMs, 0), 1);
+        const position = this.positionAtProgress(coordinates, progress);
+        const traveled = this.pathUntilProgress(coordinates, progress);
 
-    const animate = (now: number) => {
-      if (!startTime) startTime = now;
+        state.truckMarker.setLatLng(position);
+        state.traveledLine.setLatLngs(traveled);
+        state.remainingLine.setLatLngs([position, ...coordinates.slice(this.progressIndex(coordinates, progress) + 1)]);
 
-      const elapsed = now - startTime;
-      const t = Math.min(elapsed / totalDurationMs, 1);
+        if (!state.lastPopupUpdate || now - state.lastPopupUpdate >= 500) {
+          state.lastPopupUpdate = now;
+          state.truckMarker.setPopupContent(this.popupContent(delivery, progress));
+        }
 
-      const index = Math.min(totalPoints - 1, Math.floor(t * (totalPoints - 1)));
-      marker.setLatLng(coordinates[index]);
+        if (progress >= 1) {
+          state.truckMarker.setLatLng(coordinates[coordinates.length - 1]);
+          return;
+        }
+        state.frameId = requestAnimationFrame(animate);
+      };
 
-      if (t < 1) {
-        const frameId = requestAnimationFrame(animate);
-        this.animationFrames.push(frameId);
-      } else {
-        marker.setLatLng(coordinates[totalPoints - 1]);
-      }
-    };
+      this.animations.get(routeId)!.truckMarker.bindPopup(this.popupContent(delivery, 0));
+      this.animations.get(routeId)!.frameId = requestAnimationFrame(animate);
+    });
+  }
 
-    const frameId = requestAnimationFrame(animate);
-    this.animationFrames.push(frameId);
+  private durationMs(route: CalculatedRoute): number {
+    return (route.duration && route.duration > 0 ? route.duration : 45) * 1000;
+  }
+
+  private progressIndex(coordinates: [number, number][], progress: number): number {
+    return Math.min(coordinates.length - 1, Math.floor(progress * (coordinates.length - 1)));
+  }
+
+  private positionAtProgress(coordinates: [number, number][], progress: number): [number, number] {
+    const index = this.progressIndex(coordinates, progress);
+    const nextIndex = Math.min(index + 1, coordinates.length - 1);
+    const segmentProgress = (progress * (coordinates.length - 1)) - index;
+    const [lat, lng] = coordinates[index];
+    const [nextLat, nextLng] = coordinates[nextIndex];
+    return [lat + (nextLat - lat) * segmentProgress, lng + (nextLng - lng) * segmentProgress];
+  }
+
+  private pathUntilProgress(coordinates: [number, number][], progress: number): [number, number][] {
+    const index = this.progressIndex(coordinates, progress);
+    return [...coordinates.slice(0, index), this.positionAtProgress(coordinates, progress)];
+  }
+
+  private popupContent(delivery: ActiveDelivery, progress: number): string {
+    const t = this.transloco.translate.bind(this.transloco);
+    const etaMinutes = Math.max(0, Math.round(((1 - progress) * delivery.route.duration) / 60));
+    return `
+      <div style="text-align:center;min-width:170px">
+        <strong>🚚 ${t('browse.map.deliveryProgress')}</strong><br>
+        ${t('browse.map.order')}: #${delivery.compraId || 'N/A'}<br>
+        ${t('browse.map.progress')}: ${Math.round(progress * 100)}%<br>
+        ${t('browse.map.distance')}: ${(delivery.route.distance / 1000).toFixed(1)} km<br>
+        ${t('browse.map.estimatedTime')}: ${etaMinutes} min
+      </div>
+    `;
+  }
+
+  private removeAnimation(routeId: string): void {
+    const state = this.animations.get(routeId);
+    if (!state) return;
+    if (state.frameId) cancelAnimationFrame(state.frameId);
+    state.startMarker.remove();
+    state.truckMarker.remove();
+    state.traveledLine.remove();
+    state.remainingLine.remove();
+    this.animations.delete(routeId);
   }
 
   private cleanup(): void {
-    this.animationFrames.forEach(id => cancelAnimationFrame(id));
-    this.animationFrames = [];
-    this.markerLayers.forEach(layer => layer.remove());
-    this.markerLayers = [];
-  }
-
-  ngOnDestroy(): void {
-    this.cleanup();
+    [...this.animations.keys()].forEach(routeId => this.removeAnimation(routeId));
   }
 }

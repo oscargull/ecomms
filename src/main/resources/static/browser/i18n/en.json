@@ -5,6 +5,7 @@
     "error": "Something went wrong",
     "retry": "Try again",
     "save": "Save",
+    "saving": "Saving...",
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
@@ -66,6 +67,7 @@
   "home": {
     "title": "Home",
     "subtitle": "Welcome back! Here's what's happening.",
+    "addressNudge": "Set your delivery address to see routes and deliveries.",
     "browse": "Browse Marketplace",
     "browseDesc": "Discover products from local stores.",
     "orders": "My Orders",
@@ -90,6 +92,7 @@
       "testDelivery": "Test",
       "detectingPoi": "Detecting location...",
       "deliveryProgress": "Delivery in progress",
+      "progress": "Progress",
       "distance": "Distance",
       "estimatedTime": "Estimated time",
       "startPoint": "Starting point",
@@ -150,6 +153,9 @@
     "title": "My Orders",
     "empty": "No orders yet",
     "orderId": "Order",
+    "track": "Track delivery",
+    "stores": "Stores",
+    "items": "Items",
     "status": {
       "pending": "Pending",
       "inProgress": "In Progress",
@@ -168,13 +174,30 @@
     "customers": "Customers",
     "analytics": "Analytics",
     "addProduct": "Add Product",
-    "settings": "Store Settings"
+    "settings": "Store Settings",
+    "ownedSoon": "Store management is coming soon.",
+    "enable": {
+      "title": "Enable your store",
+      "description": "Choose a real place on the map to link it as your store.",
+      "pick": "Pick on map",
+      "hint": "Click a business on the map to select it.",
+      "submit": "Enable store"
+    }
   },
   "admin": {
     "dashboard": "Admin Dashboard",
     "totalUsers": "Total Users",
     "activeStores": "Active Stores",
-    "ordersToday": "Orders Today"
+    "ordersToday": "Orders Today",
+    "entregas": {
+      "title": "Deliveries",
+      "comingSoon": "History and performance are coming soon.",
+      "tabs": {
+        "live": "Live",
+        "history": "History",
+        "performance": "Performance"
+      }
+    }
   },
   "stats": {
     "title": "Community Stats",
@@ -288,7 +311,54 @@
   },
   "settings": {
     "title": "Settings",
-    "comingSoon": "Account preferences are coming soon."
+    "comingSoon": "Account preferences are coming soon.",
+    "address": {
+      "subtitle": "Manage your primary delivery address.",
+      "title": "My address",
+      "empty": "You haven't set your address yet.",
+      "change": "Change address"
+    }
+  },
+  "mapPicker": {
+    "title": "Pick location",
+    "hint": "Click the map to choose your address.",
+    "confirm": "Confirm"
+  },
+  "delivery": {
+    "activeCount": "Active deliveries",
+    "test": "Test",
+    "testing": "Testing...",
+    "empty": "No active deliveries",
+    "filter": {
+      "ALL": "All",
+      "EN_CAMINO": "In transit",
+      "RETRASADA": "Delayed"
+    },
+    "stats": {
+      "active": "Active",
+      "avgEta": "Avg ETA",
+      "avgProgress": "Avg progress",
+      "stores": "Stores",
+      "eta": "ETA"
+    },
+    "routes": {
+      "title": "Recommended routes",
+      "route": "Route",
+      "efficiency": "Efficiency",
+      "votes": "Votes",
+      "vote": "Vote",
+      "confirm": "Confirm route"
+    },
+    "flow": {
+      "purchases": "Customer purchases",
+      "emptyPurchases": "No purchases pending approval.",
+      "viewRoutes": "View Routes",
+      "approve": "Approve",
+      "b2b": "B2B orders",
+      "emptyB2b": "No B2B orders.",
+      "start": "🚚 Start Delivery",
+      "deliveredIn": "Delivered in"
+    }
   },
   "suppliers": {
     "title": "Suppliers",

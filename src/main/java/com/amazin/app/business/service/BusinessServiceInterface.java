@@ -19,7 +19,7 @@ public interface BusinessServiceInterface {
 
     BusinessEntity createBusinessFromPOI(String username, Map<String, Object> poiData);
 
-    void associateBusinessWithUser(String username, Long businessId);
+    void addBusinessToUser(String username, Long businessId);
 
     Optional<BusinessEntity> getBusinessByUser(String username);
 

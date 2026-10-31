@@ -6,6 +6,7 @@ import { BaseApiService } from './base-api.service';
 
 export interface Business {
   business_id: number;
+  user_id?: number | null;
   name: string;
   type?: string;
   address?: string;
@@ -45,6 +46,22 @@ export interface InventoryItem {
   imagen?: string;
   stock?: number;
   tags?: string[];
+}
+
+export interface RegisterBusinessPayload {
+  name: string;
+  type: string;
+  latitude: number;
+  longitude: number;
+  fullAddress?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+  openingHours?: string;
+  source?: string;
 }
 
 /**
@@ -88,6 +105,24 @@ export class BusinessApiService extends BaseApiService {
   getInventoryOnSale(id: number): Observable<InventoryItem[]> {
     return this.http
       .get<InventoryItem[]>(`${this.baseUrl}/businesses/${id}/inventory/on-sale`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  registerBusiness(payload: RegisterBusinessPayload): Observable<Business> {
+    return this.http
+      .post<Business>(`${this.baseUrl}/businesses/register-business`, payload, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  claimBusiness(businessId: number | string): Observable<{ success: boolean }> {
+    return this.http
+      .post<{ success: boolean }>(`${this.baseUrl}/businesses/select`, { business_id: Number(businessId) }, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  updateConfig(config: Record<string, unknown>): Observable<Business> {
+    return this.http
+      .put<Business>(`${this.baseUrl}/businesses/my-business/config`, config, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 }

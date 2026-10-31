@@ -5,6 +5,7 @@
     "error": "Algo salió mal",
     "retry": "Intentar de nuevo",
     "save": "Guardar",
+    "saving": "Guardando...",
     "cancel": "Cancelar",
     "delete": "Eliminar",
     "edit": "Editar",
@@ -66,6 +67,7 @@
   "home": {
     "title": "Inicio",
     "subtitle": "¡Bienvenido de nuevo! Esto es lo que está pasando.",
+    "addressNudge": "Configura tu dirección de entrega para ver rutas y entregas.",
     "browse": "Explorar Mercado",
     "browseDesc": "Descubre productos de tiendas locales.",
     "orders": "Mis Pedidos",
@@ -90,6 +92,7 @@
       "testDelivery": "Probar",
       "detectingPoi": "Detectando ubicación...",
       "deliveryProgress": "Entrega en curso",
+      "progress": "Progreso",
       "distance": "Distancia",
       "estimatedTime": "Tiempo estimado",
       "startPoint": "Punto de partida",
@@ -150,6 +153,9 @@
     "title": "Mis Pedidos",
     "empty": "Aún no hay pedidos",
     "orderId": "Pedido",
+    "track": "Ver entrega",
+    "stores": "Tiendas",
+    "items": "Artículos",
     "status": {
       "pending": "Pendiente",
       "inProgress": "En Proceso",
@@ -168,13 +174,30 @@
     "customers": "Clientes",
     "analytics": "Estadísticas",
     "addProduct": "Agregar Producto",
-    "settings": "Configuración de Tienda"
+    "settings": "Configuración de Tienda",
+    "ownedSoon": "La gestión de tu tienda llegará pronto.",
+    "enable": {
+      "title": "Activa tu tienda",
+      "description": "Elige un lugar real del mapa para vincularlo como tu tienda.",
+      "pick": "Elegir en el mapa",
+      "hint": "Haz clic en un negocio del mapa para seleccionarlo.",
+      "submit": "Activar tienda"
+    }
   },
   "admin": {
     "dashboard": "Panel de Administración",
     "totalUsers": "Total de Usuarios",
     "activeStores": "Tiendas Activas",
-    "ordersToday": "Pedidos Hoy"
+    "ordersToday": "Pedidos Hoy",
+    "entregas": {
+      "title": "Entregas",
+      "comingSoon": "Historial y rendimiento llegarán pronto.",
+      "tabs": {
+        "live": "En vivo",
+        "history": "Historial",
+        "performance": "Rendimiento"
+      }
+    }
   },
   "stats": {
     "title": "Estadísticas de la Comunidad",
@@ -288,7 +311,54 @@
   },
   "settings": {
     "title": "Configuración",
-    "comingSoon": "Las preferencias de cuenta llegarán pronto."
+    "comingSoon": "Las preferencias de cuenta llegarán pronto.",
+    "address": {
+      "subtitle": "Gestiona tu dirección de entrega principal.",
+      "title": "Mi dirección",
+      "empty": "Aún no has configurado tu dirección.",
+      "change": "Cambiar dirección"
+    }
+  },
+  "mapPicker": {
+    "title": "Seleccionar ubicación",
+    "hint": "Haz clic en el mapa para elegir tu dirección.",
+    "confirm": "Confirmar"
+  },
+  "delivery": {
+    "activeCount": "Entregas activas",
+    "test": "Probar",
+    "testing": "Probando...",
+    "empty": "No hay entregas activas",
+    "filter": {
+      "ALL": "Todas",
+      "EN_CAMINO": "En camino",
+      "RETRASADA": "Retrasada"
+    },
+    "stats": {
+      "active": "Activas",
+      "avgEta": "ETA medio",
+      "avgProgress": "Progreso medio",
+      "stores": "Tiendas",
+      "eta": "ETA"
+    },
+    "routes": {
+      "title": "Rutas recomendadas",
+      "route": "Ruta",
+      "efficiency": "Eficiencia",
+      "votes": "Votos",
+      "vote": "Votar",
+      "confirm": "Confirmar ruta"
+    },
+    "flow": {
+      "purchases": "Compras de clientes",
+      "emptyPurchases": "No hay compras pendientes de aprobación.",
+      "viewRoutes": "Ver Rutas",
+      "approve": "Aprobar",
+      "b2b": "Pedidos B2B",
+      "emptyB2b": "No hay pedidos B2B.",
+      "start": "🚚 Iniciar Entrega",
+      "deliveredIn": "Entrega en"
+    }
   },
   "suppliers": {
     "title": "Proveedores",

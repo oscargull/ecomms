@@ -12,7 +12,7 @@ import { BadgeComponent } from '../../ui/badge/badge.component';
     <ng-container *transloco="let t">
       <div class="rounded-xl border border-border bg-card p-4 shadow-sm">
         <div class="mb-3 flex items-center justify-between">
-          <span class="font-semibold text-muted-foreground">#{{ order.order_id | slice:0:8 }}</span>
+          <span class="font-semibold text-muted-foreground">#{{ order.order_id.toString() | slice:0:8 }}</span>
           <app-badge [variant]="statusVariant()">
             {{ t('orders.status.' + statusKey()) }}
           </app-badge>

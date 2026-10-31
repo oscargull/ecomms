@@ -103,7 +103,7 @@ export class AuthService {
     this.cartService.clearCart();
   }
 
-  private loadBusiness(): Observable<void> {
+  loadBusiness(): Observable<void> {
     return this.userApi.getMyBusiness().pipe(
       tap((business) => this.businessId.set(business?.business_id ?? null)),
       map(() => void 0)

@@ -1,15 +1,16 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-map-controls',
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Default,
+  imports: [TranslocoModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: /*html*/ `
     <!-- Active deliveries counter -->
     @if (deliveryCount() > 0) {
       <div class="fixed right-4 top-4 z-20">
         <span class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-lg">
-          🚚 {{ deliveryCount() }} Active Delivery{{ deliveryCount() > 1 ? 's' : '' }}
+          🚚 {{ deliveryCount() }} {{ 'delivery.activeCount' | transloco }}
         </span>
       </div>
     }
@@ -25,9 +26,9 @@ import { Component, input, output, ChangeDetectionStrategy } from '@angular/core
         [class.cursor-not-allowed]="testing()"
       >
         @if (testing()) {
-          <span>⏳ Testing...</span>
+          <span>⏳ {{ 'delivery.testing' | transloco }}</span>
         } @else {
-          <span>🚚 Test</span>
+          <span>🚚 {{ 'delivery.test' | transloco }}</span>
         }
       </button>
     </div>

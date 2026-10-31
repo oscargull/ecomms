@@ -10,5 +10,5 @@ export const storeGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.parseUrl('/home');
+  return router.parseUrl('/my-store');
 };

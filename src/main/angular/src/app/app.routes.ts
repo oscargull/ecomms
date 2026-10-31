@@ -27,6 +27,7 @@ import { OrdersIncomingComponent } from './features/store/orders-incoming/orders
 import { CustomersComponent } from './features/store/customers/customers.component';
 import { AnalyticsComponent } from './features/store/analytics/analytics.component';
 import { AdminDashboardComponent } from './features/admin/dashboard/dashboard.component';
+import { AdminEntregasComponent } from './features/admin/entregas/entregas.component';
 import { StatsPageComponent } from './features/public-stats/stats-page/stats-page.component';
 import { MainMapComponent } from './features/map/components/main-map.component';
 import { UiShowcasePage } from './features/ui-showcase/ui-showcase.page';
@@ -84,7 +85,7 @@ export const routes: Routes = [
       { path: 'favorites', component: FavoritesComponent },
 
       // Store management
-      { path: 'my-store', component: MyStoreComponent, canActivate: [storeGuard] },
+      { path: 'my-store', component: MyStoreComponent },
       { path: 'inventory', component: InventoryComponent, canActivate: [storeGuard] },
       { path: 'orders-incoming', component: OrdersIncomingComponent, canActivate: [storeGuard] },
       { path: 'customers', component: CustomersComponent, canActivate: [storeGuard] },
@@ -95,6 +96,7 @@ export const routes: Routes = [
 
       // Admin only
       { path: 'admin', component: AdminDashboardComponent, canActivate: [adminGuard] },
+      { path: 'admin/entregas', component: AdminEntregasComponent, canActivate: [adminGuard] },
     ]
   },
 

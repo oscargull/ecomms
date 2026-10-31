@@ -1,10 +1,11 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, RouterLink],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <div class="space-y-8">
@@ -23,6 +24,12 @@ import { TranslocoModule } from '@jsverse/transloco';
             <span class="text-sm text-muted-foreground">{{ t('admin.ordersToday') }}</span>
           </div>
         </div>
+        <a
+          routerLink="/admin/entregas"
+          class="block rounded-xl border border-border bg-card p-6 text-center text-sm font-medium text-foreground shadow-sm hover:bg-accent"
+        >
+          {{ t('admin.entregas.title') }}
+        </a>
       </div>
     </ng-container>
   `,
