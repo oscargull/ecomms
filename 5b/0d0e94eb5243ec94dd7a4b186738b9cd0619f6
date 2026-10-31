@@ -1,0 +1,16 @@
+docker-compose.yaml
+  h_b8ea55df62f1e4 22-38,96
+pom.xml
+  h_b8ea55df62f1e4 8,30-31,81,223-232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b0d0e94eb5243ec94dd7a4b186738b9cd0619f6",
+  "prompts": {},
+  "humans": {
+    "h_b8ea55df62f1e4": {
+      "author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
