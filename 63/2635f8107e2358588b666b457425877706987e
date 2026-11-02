@@ -1,0 +1,127 @@
+src/main/angular/src/app/features/store/my-store/suppliers-tab.component.ts
+  s_96d947a7eff008::t_28830373542417 8,96-101,104,106,109-119,121-130,133-135,145,177-178,193-194,216-217,227-228,231-239,245-246,289
+  s_96d947a7eff008::t_bfe5948ce8ab4a 240-244,247-248,317-320
+src/main/angular/src/app/features/home/product-catalog/product-catalog.component.ts
+  s_96d947a7eff008::t_28830373542417 50,56
+src/main/java/com/amazin/app/product/service/OffNormalizer.java
+  s_96d947a7eff008::t_fbe092495b1b4a 145-146
+  s_96d947a7eff008::t_4e380f23b25a5e 1-144,147-182
+src/main/angular/public/i18n/en.json
+  s_5ae8e39f21cd88::t_db8bcd42853148 350-351
+  s_5ae8e39f21cd88::t_2c9295e0094f07 318-322
+  s_96d947a7eff008::t_28830373542417 225-227,357-372
+  s_96d947a7eff008::t_2ca100e39a0d5e 228-230,323,352,373
+src/main/angular/src/app/shared/components/map/store-map/store-map.component.ts
+  s_5ae8e39f21cd88::t_d0f2370c15e8ed 129
+  s_5ae8e39f21cd88::t_b4d28afeb57711 146-158
+  s_5ae8e39f21cd88::t_6acb68b25441d9 168-170
+  s_5ae8e39f21cd88::t_16c8dcc997e48b 6
+src/main/angular/src/app/shared/components/layout/sidebar/app-sidebar.component.ts
+  s_5ae8e39f21cd88::t_c3d2aa8b5180bb 14,16
+  s_5ae8e39f21cd88::t_fe44b4c91e020e 166-169
+  s_5ae8e39f21cd88::t_b61ffa86dfc3c0 68-85
+  s_5ae8e39f21cd88::t_d038cda686e03a 28
+  s_5ae8e39f21cd88::t_e661f9af62bdb0 39
+  s_5ae8e39f21cd88::t_5ac766a57fca74 97
+  s_5ae8e39f21cd88::t_96567e68058f67 111-112,118-149
+src/main/angular/src/app/features/map/services/poi-detection.service.ts
+  s_5ae8e39f21cd88::t_209e178f8ba9f2 29-35,56-66,69-76,78-81,83-88,90-92,94-105
+  s_5ae8e39f21cd88::t_944a7932ff5c7d 3
+src/main/angular/src/app/core/services/state/auth.service.ts
+  s_5ae8e39f21cd88::t_d2aff5103d8035 101-106
+  s_5ae8e39f21cd88::t_5ffced1eb09d65 25
+  s_5ae8e39f21cd88::t_884931d9ad9d6a 51
+src/test/java/com/amazin/app/product/service/OffNormalizerTest.java
+  s_96d947a7eff008::t_d00a6127612ec0 30
+  s_96d947a7eff008::t_205e67062c00e5 1-29,31-53
+src/main/java/com/amazin/app/business/controller/BusinessController.java
+  s_5ae8e39f21cd88::t_e9b369471a9f32 175-176
+src/main/java/com/amazin/app/chat/controller/AgentToolsController.java
+  s_96d947a7eff008::t_26ee058dc6e3dd 65
+  s_96d947a7eff008::t_cd9f4d7ff54f87 4,177
+src/main/angular/public/i18n/es.json
+  s_5ae8e39f21cd88::t_290700dd8a48f0 350-351
+  s_96d947a7eff008::t_28830373542417 225-227,357-372
+  s_5ae8e39f21cd88::t_cf945423ffceb8 318-322
+  s_96d947a7eff008::t_504e60f7eb145d 228-230,323,352,373
+src/main/angular/src/app/core/services/api/product-api.service.ts
+  s_96d947a7eff008::t_348a9f51a0ea05 13,17-18
+src/main/java/com/amazin/app/product/controller/ProductController.java
+  s_96d947a7eff008::t_c12fdbdd2c97cb 17,79-85
+src/main/java/com/amazin/app/product/model/ProductCategory.java
+  s_96d947a7eff008::t_62fb0b3107ec7a 1-35
+src/main/java/com/amazin/app/product/model/ProductCategoryConverter.java
+  s_96d947a7eff008::t_3c98481182c4ff 1-17
+src/main/java/com/amazin/app/product/model/ProductDTO.java
+  s_96d947a7eff008::t_cf9539c2b99988 27-32
+src/main/java/com/amazin/app/product/model/ProductEntity.java
+  s_96d947a7eff008::t_a51e95d8810cdc 45-46,53-61,86
+src/main/java/com/amazin/app/product/model/ProductMapper.java
+  s_96d947a7eff008::t_694b1d9c5b28e7 23,27-29,45,49-51,62
+src/main/java/com/amazin/app/product/service/OpenFoodFactsService.java
+  s_96d947a7eff008::t_63a15da2d7dc4f 4,11,13,32-37,52-54,78-79,90-94,178,226,233,251,269-272
+src/main/java/com/amazin/app/product/service/OpenPricesService.java
+  s_96d947a7eff008::t_eea36f0fca8b48 1-113
+src/main/java/com/amazin/app/product/service/ProductService.java
+  s_96d947a7eff008::t_718bbda0b8370f 46-70
+src/main/java/com/amazin/app/transaction/purchase/controller/PurchaseController.java
+  s_96d947a7eff008::t_1256b1b0152545 9,484,487
+src/main/java/com/amazin/app/transaction/purchase/dto/CheckoutItemRequest.java
+  s_96d947a7eff008::t_592a7643046aad 39-40
+src/main/resources/static/browser/browse/index.html
+  s_96d947a7eff008::t_50563e49863d28 8,20
+src/main/resources/static/browser/i18n/en.json
+  s_96d947a7eff008::t_ed885addcf8c57 225-230,318-323,350-352,357-373
+src/main/resources/static/browser/i18n/es.json
+  s_96d947a7eff008::t_eed0febd1ccd03 225-230,318-323,350-352,357-373
+src/main/resources/static/browser/index.csr.html
+  s_96d947a7eff008::t_592c327f9c1a71 9,20
+src/main/resources/static/browser/index.html
+  s_96d947a7eff008::t_471692197e274d 8,20
+src/main/resources/static/browser/map/index.html
+  s_96d947a7eff008::t_37cbc606a117cd 8,20
+src/main/resources/static/browser/stats/index.html
+  s_96d947a7eff008::t_86827b2e0be55f 8,20
+src/main/resources/static/server/angular-app-manifest.mjs
+  s_96d947a7eff008::t_016e3f890e7962 104-110
+src/main/resources/static/server/assets-chunks/browse_index_html.mjs
+  s_96d947a7eff008::t_52399f6e2e78e6 8,20
+src/main/resources/static/server/assets-chunks/index_csr_html.mjs
+  s_96d947a7eff008::t_3b991a18e1008f 9,20
+src/main/resources/static/server/assets-chunks/index_html.mjs
+  s_96d947a7eff008::t_8cdbd508f49b3c 8,20
+src/main/resources/static/server/assets-chunks/index_server_html.mjs
+  s_96d947a7eff008::t_4d9bd13d9e8085 9,21
+src/main/resources/static/server/assets-chunks/map_index_html.mjs
+  s_96d947a7eff008::t_94e3b573f164a4 8,20
+src/main/resources/static/server/assets-chunks/stats_index_html.mjs
+  s_96d947a7eff008::t_3f1847a287f167 8,20
+src/main/resources/static/server/index.server.html
+  s_96d947a7eff008::t_06bfb7ce263356 9,21
+src/main/resources/static/server/main.server.mjs
+  s_96d947a7eff008::t_5adc65eef60102 2,4-5,31-33,35-38,40-42,59-61,64-65,68,70-71,75,77-78,104-105,244,263,270-272,277,286,296,304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "632635f8107e2358588b666b457425877706987e",
+  "prompts": {},
+  "sessions": {
+    "s_5ae8e39f21cd88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6f38ceb2-6d3d-4ff3-b5bf-d4a21992d85a",
+        "model": "glm-5.3"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    },
+    "s_96d947a7eff008": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1922e-7587-7a92-96b2-541c0f474a06",
+        "model": "glm-5.3"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
