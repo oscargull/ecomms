@@ -24,6 +24,12 @@ public class ProductDTO {
     private String category; // categories (first category or comma-separated)
     private String imageUrl; // image_url or image_small_url
     private String brand; // brands (comma-separated)
+    @JsonProperty("base_price")
+    private BigDecimal basePrice;
+    @JsonProperty("quantity_value")
+    private BigDecimal quantityValue;
+    @JsonProperty("quantity_unit")
+    private String quantityUnit;
     @JsonIgnore
     private double[] embedding; // Vector of doubles (1536 dimensions) - nullable
     /*private String quantity; // quantity

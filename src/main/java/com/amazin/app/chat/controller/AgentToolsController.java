@@ -1,6 +1,7 @@
 package com.amazin.app.chat.controller;
 
 import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.model.ProductCategory;
 import com.amazin.app.product.service.ProductService;
 import com.amazin.app.transaction.purchase.model.PurchaseEntity;
 import com.amazin.app.transaction.purchase.service.PurchaseService;
@@ -61,7 +62,7 @@ public class AgentToolsController {
             if (category != null && !category.trim().isEmpty()) {
                 products = products.stream()
                         .filter(p -> p.getCategory() != null && 
-                                p.getCategory().equalsIgnoreCase(category))
+                                p.getCategory().equalsIgnoreCase(category.trim()))
                         .collect(Collectors.toList());
             }
 
@@ -173,7 +174,7 @@ public class AgentToolsController {
                         dto.setTitle(product.getTitle());
                         dto.setPrice(product.getPrice());
                         dto.setDescription(product.getDescription());
-                        dto.setCategory(product.getCategory());
+                        dto.setCategory(product.getCategory() == null ? null : product.getCategory().key());
                         dto.setImageUrl(product.getImageUrl());
                         dto.setCode(product.getCode());
                         dto.setBrand(product.getBrand());

@@ -47,13 +47,13 @@ type SortBy = 'name' | 'price';
           />
           <select
             class="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"
-            [attr.aria-label]="t('catalog.category')"
+            [attr.aria-label]="t('catalog.category.label')"
             [value]="selectedCategory()"
             (change)="onCategoryChange($event)"
           >
             <option value="all">{{ t('catalog.allCategories') }}</option>
             @for (category of categories(); track category) {
-              <option [value]="category">{{ category }}</option>
+              <option [value]="category">{{ t('catalog.category.' + category) }}</option>
             }
           </select>
           <select

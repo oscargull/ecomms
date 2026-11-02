@@ -5,7 +5,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { Observable, catchError, forkJoin, map } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { BusinessApiService } from '../../../core/services/api/business-api.service';
 import { OrderApiService } from '../../../core/services/api/order-api.service';
 import { Product, ProductApiService } from '../../../core/services/api/product-api.service';
@@ -93,20 +93,46 @@ interface CartItem {
             <button hlmBtn variant="outline" size="sm" (click)="doSearch()">{{ t('store.suppliers.search') }}</button>
           </div>
 
+          @if (openFoodFactsError()) {
+            <p class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-sm text-destructive">
+              {{ t('store.suppliers.openFoodFactsError') }}
+            </p>
+          }
+
           <div class="mt-3 max-h-64 space-y-1 overflow-y-auto rounded-lg border border-border">
             <p class="px-3 pt-2 text-xs font-medium text-muted-foreground">
-              {{ results().length ? t('store.suppliers.results') : t('store.suppliers.catalog') }}
+              {{ results().length || searched() ? t('store.suppliers.results') : t('store.suppliers.catalog') }}
             </p>
-            @for (p of products(); track p.code) {
+            @for (p of visibleProducts(); track p.code) {
               <div class="flex items-center gap-2 px-3 py-1.5">
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm text-foreground">{{ p.title }}</p>
-                  <p class="text-xs text-muted-foreground">{{ p.price ?? 0 | number : '1.2-2' }} €</p>
+                  <div class="flex min-w-0 items-center gap-2">
+                    <p class="truncate text-sm text-foreground">{{ p.title }}</p>
+                    @if (p.product_id) {
+                      <span class="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        {{ t('store.suppliers.inDb') }}
+                      </span>
+                    }
+                  </div>
+                  <p class="text-xs text-muted-foreground">
+                    {{ t('store.suppliers.basePrice') }}: {{ basePrice(p) ?? 0 | number : '1.2-2' }} €
+                  </p>
                 </div>
-                <button hlmBtn size="sm" variant="outline" (click)="addToCart(p)">{{ t('store.suppliers.add') }}</button>
+                <button
+                  hlmBtn
+                  size="sm"
+                  variant="outline"
+                  [disabled]="!basePrice(p)"
+                  [title]="basePrice(p) ? '' : t('store.suppliers.noBasePrice')"
+                  (click)="addToCart(p)"
+                >
+                  {{ t('store.suppliers.add') }}
+                </button>
               </div>
             } @empty {
-              <p class="px-3 py-2 text-sm text-muted-foreground">{{ t('store.suppliers.noProducts') }}</p>
+              <p class="px-3 py-2 text-sm text-muted-foreground">
+                {{ searched() ? t('store.suppliers.noPricedProducts') : t('store.suppliers.noProducts') }}
+              </p>
             }
           </div>
 
@@ -116,6 +142,7 @@ interface CartItem {
               @for (c of cart(); track c.product.code) {
                 <div class="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5">
                   <span class="min-w-0 flex-1 truncate text-sm text-foreground">{{ c.product.title }}</span>
+                  <span class="text-xs text-muted-foreground">{{ basePrice(c.product) ?? 0 | number : '1.2-2' }} €</span>
                   <button hlmBtn size="sm" variant="outline" (click)="dec(c)">−</button>
                   <span class="w-8 text-center text-sm">{{ c.quantity }}</span>
                   <button hlmBtn size="sm" variant="outline" (click)="inc(c)">+</button>
@@ -147,6 +174,8 @@ export class SuppliersTabComponent implements OnInit {
   protected readonly selectedSupplier = signal<Supplier | null>(null);
   protected readonly catalog = signal<Product[]>([]);
   protected readonly results = signal<Product[]>([]);
+  protected readonly searched = signal(false);
+  protected readonly openFoodFactsError = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly cart = signal<CartItem[]>([]);
   protected readonly submitting = signal(false);
@@ -161,8 +190,8 @@ export class SuppliersTabComponent implements OnInit {
     this.loadSuppliers();
   }
 
-  protected products(): Product[] {
-    return this.results().length ? this.results() : this.catalog();
+  protected visibleProducts(): Product[] {
+    return this.results().length || this.searched() ? this.results() : this.catalog();
   }
 
   protected openAdd(): void {
@@ -184,6 +213,8 @@ export class SuppliersTabComponent implements OnInit {
     this.selectedSupplier.set(s);
     this.cart.set([]);
     this.results.set([]);
+    this.searched.set(false);
+    this.openFoodFactsError.set(false);
     this.searchQuery.set('');
     this.orderOpen.set(true);
     this.supplierApi.getCatalog(s.supplier_id).subscribe(res => this.catalog.set(res?.products || []));
@@ -193,9 +224,28 @@ export class SuppliersTabComponent implements OnInit {
     const q = this.searchQuery().trim();
     if (!q) {
       this.results.set([]);
+      this.searched.set(false);
+      this.openFoodFactsError.set(false);
       return;
     }
-    this.productApi.searchOpenFoodFacts(q, 20).subscribe(list => this.results.set(list || []));
+    this.openFoodFactsError.set(false);
+    forkJoin({
+      local: this.productApi.semanticSearch(q, 20, 0.3).pipe(
+        map(response => (Array.isArray(response) ? response : response.results || [])),
+        catchError(() => of([])),
+      ),
+      remote: this.productApi.searchOpenFoodFacts(q, 20).pipe(
+        catchError(() => {
+          this.openFoodFactsError.set(true);
+          return of([]);
+        }),
+      ),
+    }).subscribe(({ local, remote }) => {
+      this.searched.set(true);
+      const merged = new Map(remote.map(product => [product.code, product]));
+      for (const product of local) merged.set(product.code, product);
+      this.results.set([...merged.values()]);
+    });
   }
 
   protected addToCart(product: Product): void {
@@ -236,7 +286,7 @@ export class SuppliersTabComponent implements OnInit {
         const items = resolved.map((p, i) => ({
           productId: p.product_id!,
           quantity: cart[i].quantity,
-          unitPrice: p.price ?? 0,
+          unitPrice: this.basePrice(p) ?? 0,
         }));
         this.orderApi
           .createOrderWithItems({ businessId: this.businessId(), supplierId: supplier.supplier_id, status: 'PLANNED' }, items)
@@ -263,5 +313,9 @@ export class SuppliersTabComponent implements OnInit {
 
   private loadSuppliers(): void {
     this.supplierApi.getByBusiness(this.businessId()).subscribe(list => this.suppliers.set(list || []));
+  }
+
+  protected basePrice(product: Product): number | undefined {
+    return product.base_price ?? product.price;
   }
 }

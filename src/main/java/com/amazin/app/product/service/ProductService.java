@@ -43,32 +43,31 @@ public class ProductService {
             throw new DuplicateProductException("El product ya existe en la database");
         }
         
-        // Beautify product data before saving (sin check flag isDataBeautifyingEnabled, que ya does not exist)
-        Map<String, Object> beautified = productEnrichService.enrichProduct(
-            productDTO.getTitle(),
-            productDTO.getDescription(),
-            productDTO.getBrand()
-        );
-        
-        if (beautified != null) {
-            if (beautified.get("title") != null) {
-                productDTO.setTitle(beautified.get("title").toString());
-            }
-            if (beautified.get("description") != null) {
-                productDTO.setDescription(beautified.get("description").toString());
-            }
-            if (beautified.get("brand") != null) {
-                productDTO.setBrand(beautified.get("brand").toString());
-            }
-            
-            // Extract and set price from beautified response
-            BigDecimal beautifiedPrice = productEnrichService.extractPrice(beautified);
-            if (beautifiedPrice != null && beautifiedPrice.compareTo(BigDecimal.ZERO) > 0) {
-                productDTO.setPrice(beautifiedPrice);
-            }
-            
-            logger.info("Product embellecido antes de save: {}", productDTO.getTitle());
-        }
+        // TODO dec-009: revisar enrichment asíncrono antes de reactivarlo.
+        // Map<String, Object> beautified = productEnrichService.enrichProduct(
+        //     productDTO.getTitle(),
+        //     productDTO.getDescription(),
+        //     productDTO.getBrand()
+        // );
+        //
+        // if (beautified != null) {
+        //     if (beautified.get("title") != null) {
+        //         productDTO.setTitle(beautified.get("title").toString());
+        //     }
+        //     if (beautified.get("description") != null) {
+        //         productDTO.setDescription(beautified.get("description").toString());
+        //     }
+        //     if (beautified.get("brand") != null) {
+        //         productDTO.setBrand(beautified.get("brand").toString());
+        //     }
+        //
+        //     BigDecimal beautifiedPrice = productEnrichService.extractPrice(beautified);
+        //     if (beautifiedPrice != null && beautifiedPrice.compareTo(BigDecimal.ZERO) > 0) {
+        //         productDTO.setPrice(beautifiedPrice);
+        //     }
+        //
+        //     logger.info("Product embellecido antes de save: {}", productDTO.getTitle());
+        // }
         
         ProductEntity productEntity = productMapper.toEntity(productDTO);
         // Generate code if not provided

@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   Inject,
+  NgZone,
   PLATFORM_ID,
   effect,
   inject,
@@ -125,6 +126,7 @@ export class StoreMapComponent {
   private readonly deliveryStream = inject(DeliveryStreamService);
   private readonly routingService = inject(RoutingService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
   private readonly isBrowser: boolean;
 
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
@@ -141,6 +143,19 @@ export class StoreMapComponent {
       const deliveries = this.deliveryStream.deliveries();
       this.streamDeliveries.set(deliveries.map(delivery => this.convertDeliveryToActive(delivery)).filter(Boolean) as ActiveDelivery[]);
     }, { allowSignalWrites: true });
+
+    // Wire child components (markers, POI detector, deliveries) once the map
+    // is ready. Must live in the constructor: effect() requires an injection
+    // context, and it re-runs when the @if (runtime()) children materialize.
+    effect(() => {
+      const rt = this.runtime();
+      if (!rt) return;
+      this.markers()?.init(rt.map, rt.leaflet);
+      this.poiDetector()?.init(rt.map);
+      if (this.showDeliveries()) {
+        this.deliveries()?.init(rt.map, rt.leaflet);
+      }
+    }, { allowSignalWrites: true });
   }
 
   protected ngOnInit(): void {
@@ -150,17 +165,9 @@ export class StoreMapComponent {
   protected onMapReady(map: any): void {
     const leaflet = this.map().getLeaflet();
     if (!map || !leaflet) return;
-    const runtime = { map, leaflet };
-    this.runtime.set(runtime);
-    effect(() => {
-      const currentRuntime = this.runtime();
-      if (!currentRuntime) return;
-      this.markers()?.init(currentRuntime.map, currentRuntime.leaflet);
-      this.poiDetector()?.init(currentRuntime.map);
-      if (this.showDeliveries()) {
-        this.deliveries()?.init(currentRuntime.map, currentRuntime.leaflet);
-      }
-    }, { allowSignalWrites: true });
+    // mapReady is emitted outside the Angular zone (Leaflet callback); re-enter
+    // the zone so signal-driven CD and the constructor effect above pick this up.
+    this.ngZone.run(() => this.runtime.set({ map, leaflet }));
   }
 
   protected onStoreSelected(business: Business): void {

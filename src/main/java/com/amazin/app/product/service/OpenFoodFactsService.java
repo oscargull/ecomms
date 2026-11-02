@@ -1,13 +1,16 @@
 package com.amazin.app.product.service;
 
 import com.amazin.app.product.model.ProductDTO;
+import com.amazin.app.product.model.ProductCategory;
 import com.amazin.app.common.exception.ProductNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -26,6 +29,12 @@ public class OpenFoodFactsService {
     private static final String OPENFOODFACTS_API_BASE = "https://world.openfoodfacts.org/api/v0";
     private static final String OPENFOODFACTS_SEARCH_BASE = "https://world.openfoodfacts.org/cgi/search.pl";
 
+    private final OpenPricesService openPricesService;
+
+    public OpenFoodFactsService(OpenPricesService openPricesService) {
+        this.openPricesService = openPricesService;
+    }
+
     // gets products desde OpenFoodFacts API por término de search
     // si searchTerm está vacío, gets products aleatorios
     public List<ProductDTO> getAllFromOpenFoodFacts(String searchTerm, int pageSize) {
@@ -40,6 +49,9 @@ public class OpenFoodFactsService {
 
             String url = OPENFOODFACTS_SEARCH_BASE + "?action=process" +
                     "&search_terms=" + encodedSearch +
+                    "&tagtype_0=countries" +
+                    "&tag_contains_0=contains" +
+                    "&tag_0=spain" +
                     "&page_size=" + fetchSize +
                     "&json=true";
             ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
@@ -63,7 +75,8 @@ public class OpenFoodFactsService {
                         }
                     }
 
-                    List<ProductDTO> products = resolveProductFutures(productFutures);
+                    List<ProductDTO> products = openPricesService.retainWithLatestPrice(
+                            resolveProductFutures(productFutures));
 
                     // si no hay término de search, aleatorizar los products para get results variados
                     if (encodedSearch.isEmpty() && products.size() > pageSize) {
@@ -74,10 +87,11 @@ public class OpenFoodFactsService {
                     return products;
                 }
             }
-        } catch (ResourceAccessException e) {
-            // host no accesible (sin internet, DNS, proxy, etc.): register y return lista vacía
-            log.warn("No se pudo acceder a OpenFoodFacts (conectividad). Devolviendo lista vacía: {}", e.getMessage());
-            return Collections.emptyList();
+        } catch (HttpServerErrorException | ResourceAccessException e) {
+            HttpStatus status = e instanceof HttpServerErrorException serverError
+                    ? HttpStatus.valueOf(serverError.getStatusCode().value())
+                    : HttpStatus.SERVICE_UNAVAILABLE;
+            throw new ResponseStatusException(status, "OpenFoodFacts API unavailable", e);
         } catch (Exception e) {
             log.error("Error inesperado al search products en OpenFoodFacts. Devolviendo lista vacía", e);
             return Collections.emptyList();
@@ -161,35 +175,7 @@ public class OpenFoodFactsService {
 
     // gets categorías desde OpenFoodFacts API
     public List<String> getCategoriesFromOpenFoodFacts() {
-        try {
-            RestTemplate restTemplate = new RestTemplate();
-            String url = OPENFOODFACTS_SEARCH_BASE + "?action=process" +
-                    "&tagtype_0=categories" +
-                    "&page_size=1" +
-                    "&json=true";
-            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    null,
-                    new ParameterizedTypeReference<Map<String, Object>>() {}
-            );
-            if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
-                // OpenFoodFacts no tiene un endpoint directo de categorías
-                // podemos extract categorías de results de search o usar una lista predefinida
-                // por ahora, devolvemos categorías comunes
-                return Arrays.asList(
-                    "Beverages", "Snacks", "Dairy", "Meat", "Fruits", "Vegetables",
-                    "Bakery", "Cereals", "Sauces", "Sweets", "Frozen foods", "Canned foods"
-                );
-            }
-        } catch (Exception e) {
-            // return categorías por defecto si falla la llamada a la API
-            return Arrays.asList(
-                "Beverages", "Snacks", "Dairy", "Meat", "Fruits", "Vegetables",
-                "Bakery", "Cereals", "Sauces", "Sweets", "Frozen foods", "Canned foods"
-            );
-        }
-        return Collections.emptyList();
+        return Arrays.stream(ProductCategory.values()).map(ProductCategory::key).toList();
     }
 
     // convierte un objeto genérico en un mapa tipado para evitar casts inseguros
@@ -237,25 +223,14 @@ public class OpenFoodFactsService {
 
     private CompletableFuture<ProductDTO> mapOpenFoodFactsResponseToDTO(Map<String, Object> productData) {
         ProductDTO dto = new ProductDTO();
+        OffNormalizer.NormalizedOffProduct normalized = OffNormalizer.normalize(productData);
         
         // map campos básicos desde OpenFoodFacts
         if (productData.get("code") != null) {
             dto.setCode(productData.get("code").toString());
         }
         
-        // name del product
-        Object productNameObj = productData.get("product_name");
-        if (productNameObj != null) {
-            String title = sanitizeText(productNameObj.toString(), 500);
-            dto.setTitle(title);
-        } else {
-            // intentar names alternativos
-            Object genericNameObj = productData.get("generic_name");
-            if (genericNameObj != null) {
-                String title = sanitizeText(genericNameObj.toString(), 500);
-                dto.setTitle(title);
-            }
-        }
+        dto.setTitle(sanitizeText(normalized.title(), 500));
         
         // price - OpenFoodFacts no proporciona price, así que usamos un valor por defecto
         dto.setPrice(new BigDecimal("0.00")); // price por defecto, debe ser establecido por lógica de business
@@ -273,27 +248,7 @@ public class OpenFoodFactsService {
             }
         }
         
-        // categorías - get primera categoría o unirlas
-        Object categoriesObj = productData.get("categories");
-        if (categoriesObj != null) {
-            String category;
-            if (categoriesObj instanceof String) {
-                String categoriesStr = (String) categoriesObj;
-                // las categorías están separadas por comas, tomar la primera o usar all
-                String[] categories = categoriesStr.split(",");
-                category = categories.length > 0 ? categories[0].trim() : categoriesStr;
-            } else if (categoriesObj instanceof List) {
-                List<?> categoriesList = (List<?>) categoriesObj;
-                if (!categoriesList.isEmpty()) {
-                    category = categoriesList.get(0).toString();
-                } else {
-                    category = null;
-                }
-            } else {
-                category = categoriesObj.toString();
-            }
-            dto.setCategory(sanitizeText(category, 255));
-        }
+        dto.setCategory(normalized.category().key());
         
         // URL de image - preferir image_url, fallback a image_small_url
         Object imageUrlObj = productData.get("image_url");
@@ -311,19 +266,10 @@ public class OpenFoodFactsService {
             }
         }
         
-        // brands
-        Object brandsObj = productData.get("brands");
-        if (brandsObj != null) {
-            String brand;
-            if (brandsObj instanceof String) {
-                brand = (String) brandsObj;
-            } else if (brandsObj instanceof List) {
-                List<?> brandsList = (List<?>) brandsObj;
-                brand = String.join(", ", brandsList.stream().map(Object::toString).toList());
-            } else {
-                brand = brandsObj.toString();
-            }
-            dto.setBrand(sanitizeText(brand, 255));
+        dto.setBrand(sanitizeText(normalized.brand(), 255));
+        if (normalized.quantity() != null) {
+            dto.setQuantityValue(normalized.quantity().value());
+            dto.setQuantityUnit(normalized.quantity().unit());
         }
         
         // comment: ya no embellecemos products en esta fase de carga desde OpenFoodFacts

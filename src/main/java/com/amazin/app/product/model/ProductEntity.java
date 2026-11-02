@@ -42,13 +42,23 @@ public class ProductEntity {
     private String description; // ingredients_text or generic_description
     
     @Column(name = "category", length = 255)
-    private String category; // categories (first category or comma-separated)
+    @Convert(converter = ProductCategoryConverter.class)
+    private ProductCategory category;
     
     @Column(name = "image_url", length = 500)
     private String imageUrl; // image_url or image_small_url
     
     @Column(name = "brand", length = 255)
     private String brand; // brands (comma-separated)
+
+    @Column(name = "base_price", precision = 10, scale = 2)
+    private BigDecimal basePrice;
+
+    @Column(name = "quantity_value", precision = 10, scale = 3)
+    private BigDecimal quantityValue;
+
+    @Column(name = "quantity_unit", length = 10)
+    private String quantityUnit;
     
     @Column(name = "code", length = 50, unique = true)
     private String code; // code (barcode) - primary identifier from OpenFoodFacts
@@ -73,7 +83,7 @@ public class ProductEntity {
     private LocalDateTime updatedAt;
 
     // Constructor for OpenFoodFacts API data
-    public ProductEntity(String title, BigDecimal price, String description, String category, String imageUrl, String code) {
+    public ProductEntity(String title, BigDecimal price, String description, ProductCategory category, String imageUrl, String code) {
         this.title = title;
         this.price = price;
         this.description = description;

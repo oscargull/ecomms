@@ -222,7 +222,12 @@
       "noProducts": "No se encontraron productos.",
       "cart": "Artículos del pedido",
       "remove": "Quitar",
-      "placeOrder": "Realizar pedido"
+      "placeOrder": "Realizar pedido",
+      "inDb": "En tu BD",
+      "basePrice": "Precio base",
+      "noBasePrice": "Sin precio base",
+      "noPricedProducts": "No hay productos disponibles con precio base.",
+      "openFoodFactsError": "No se pudo conectar con la API de OpenFoodFacts. Se muestran solo resultados locales."
     }
   },
   "admin": {
@@ -310,6 +315,12 @@
     "toggle": "Alternar barra lateral",
     "expand": "Expandir barra lateral",
     "collapse": "Contraer barra lateral",
+    "mode": {
+      "buying": "Comprando",
+      "selling": "Tienda",
+      "switchToStore": "Cambiar a Tienda",
+      "switchToBuyer": "Cambiar a Comprar"
+    },
     "sections": {
       "actions": "Acciones",
       "store": "Tienda",
@@ -336,12 +347,30 @@
       "settings": "Configuración",
       "settingsDesc": "Preferencias",
       "help": "Ayuda",
-      "helpDesc": "Obtén soporte"
+      "helpDesc": "Obtén soporte",
+      "incomingOrdersDesc": "Pedidos de reposición y clientes",
+      "customersDesc": "Tus clientes"
     }
   },
   "catalog": {
     "searchPlaceholder": "Buscar productos por nombre, descripción o categoría",
-    "category": "Categoría",
+    "category": {
+      "label": "Categoría",
+      "beverages": "Bebidas",
+      "alcohol": "Alcohol",
+      "bakery": "Panadería y galletas",
+      "dairy": "Lácteos y huevos",
+      "produce": "Fruta y verdura",
+      "meat": "Carne y embutidos",
+      "fish": "Pescado y marisco",
+      "snacks": "Aperitivos",
+      "sweets": "Dulces",
+      "dry_goods": "Alimentos secos",
+      "condiments": "Condimentos y complementos",
+      "ready_meals": "Comidas preparadas y conservas",
+      "frozen": "Congelados y helados",
+      "other": "Otros"
+    },
     "sort": "Orden",
     "allCategories": "Todas las categorías",
     "sortName": "Nombre",

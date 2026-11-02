@@ -10,9 +10,12 @@ export interface Product {
   title: string;
   description?: string;
   price?: number;
+  base_price?: number;
   category?: string;
   imageUrl?: string;
   brand?: string;
+  quantity_value?: number;
+  quantity_unit?: string;
   similarity?: number;
   stock?: number;
 }

@@ -36,6 +36,8 @@ public class CheckoutItemRequest {
     @NotNull(message = "El price unitario es obligatorio")
     private BigDecimal unitPrice;
 
+    private BigDecimal basePrice;
+
     @NotNull(message = "La store seleccionada es obligatoria")
     private Long businessId;
 }

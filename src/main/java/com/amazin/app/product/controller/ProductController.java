@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -75,6 +76,13 @@ public class ProductController {
         try {
             List<ProductDTO> products = openFoodFactsService.getAllFromOpenFoodFacts(search, pageSize);
             return ResponseEntity.ok(products);
+        } catch (ResponseStatusException e) {
+            return ResponseEntity.status(e.getStatusCode())
+                .body(Map.of(
+                    "success", false,
+                    "error", "OpenFoodFacts API unavailable",
+                    "message", e.getReason()
+                ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of(

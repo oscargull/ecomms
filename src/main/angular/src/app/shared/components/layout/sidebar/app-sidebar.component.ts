@@ -11,7 +11,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { cn } from '../../../utils/cn';
+import { AuthService } from '../../../../core/services/state/auth.service';
 
 interface SidebarItem {
   labelKey: string;
@@ -23,7 +25,7 @@ interface SidebarItem {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, TranslocoModule, HlmTooltipImports],
+  imports: [RouterLink, TranslocoModule, HlmTooltipImports, HlmButtonImports],
   template: /*html*/ `
     <nav [class]="containerClass()" [attr.aria-label]="'sidebar.navigation' | transloco">
       <div class="flex h-16 items-center gap-2 px-3">
@@ -34,7 +36,7 @@ interface SidebarItem {
       </div>
 
       <div class="flex-1 overflow-y-auto px-2 pb-4">
-        @for (section of sections; track section.titleKey) {
+        @for (section of sections(); track section.titleKey) {
           @if (isExpanded()) {
             <p class="px-3 pb-2 pt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ section.titleKey | transloco }}</p>
           } @else {
@@ -63,6 +65,24 @@ interface SidebarItem {
           }
         }
       </div>
+
+      <div class="border-t border-border bg-muted p-2">
+        @if (isExpanded()) {
+          <div class="flex items-center gap-3 px-2 py-2">
+            <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-background text-2xl" aria-hidden="true">{{ auth.mode() === 'store' ? '🏪' : '🛍️' }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium text-foreground">{{ (auth.mode() === 'store' ? 'sidebar.mode.selling' : 'sidebar.mode.buying') | transloco }}</p>
+              <button hlmBtn variant="outline" size="sm" class="mt-1 w-full" (click)="switchMode()">
+                {{ (auth.mode() === 'store' ? 'sidebar.mode.switchToBuyer' : 'sidebar.mode.switchToStore') | transloco }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" class="mx-auto flex size-10 items-center justify-center rounded-lg bg-background text-xl transition-colors hover:bg-accent" (click)="switchMode()" [attr.aria-label]="(auth.mode() === 'store' ? 'sidebar.mode.switchToBuyer' : 'sidebar.mode.switchToStore') | transloco">
+            {{ auth.mode() === 'store' ? '🏪' : '🛍️' }}
+          </button>
+        }
+      </div>
     </nav>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +94,7 @@ export class AppSidebarComponent {
   readonly navigated = output<void>();
 
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
   private readonly currentUrl = toSignal(
     this.router.events.pipe(filter(event => event instanceof NavigationEnd), map(() => this.router.url)),
     { initialValue: this.router.url },
@@ -87,38 +108,45 @@ export class AppSidebarComponent {
     ),
   );
 
-  protected readonly sections = [
-    {
-      titleKey: 'sidebar.sections.actions',
-      items: [
-        { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/home', icon: '🏠' },
-        { labelKey: 'sidebar.items.cart', descriptionKey: 'sidebar.items.cartDesc', path: '/cart', icon: '🛒' },
-        { labelKey: 'sidebar.items.orders', descriptionKey: 'sidebar.items.ordersDesc', path: '/orders', icon: '📦' },
-        { labelKey: 'sidebar.items.favorites', descriptionKey: 'sidebar.items.favoritesDesc', path: '/favorites', icon: '❤️' },
-      ],
-    },
-    {
-      titleKey: 'sidebar.sections.store',
-      items: [
-        { labelKey: 'sidebar.items.myStore', descriptionKey: 'sidebar.items.myStoreDesc', path: '/my-store', icon: '🏪' },
-        { labelKey: 'sidebar.items.inventory', descriptionKey: 'sidebar.items.inventoryDesc', path: '/inventory', icon: '📋' },
-        { labelKey: 'sidebar.items.analytics', descriptionKey: 'sidebar.items.analyticsDesc', path: '/analytics', icon: '📊' },
-      ],
-    },
-    {
-      titleKey: 'sidebar.sections.suppliers',
-      items: [
-        { labelKey: 'sidebar.items.suppliers', descriptionKey: 'sidebar.items.suppliersDesc', path: '/suppliers', icon: '👥' },
-      ],
-    },
-    {
+  protected readonly sections = computed(() => {
+    const account = {
       titleKey: 'sidebar.sections.account',
       items: [
         { labelKey: 'sidebar.items.settings', descriptionKey: 'sidebar.items.settingsDesc', path: '/settings', icon: '⚙️' },
         { labelKey: 'sidebar.items.help', descriptionKey: 'sidebar.items.helpDesc', path: '/help', icon: '❓' },
       ],
-    },
-  ] as const;
+    };
+
+    if (this.auth.mode() === 'store') {
+      return [
+        {
+          titleKey: 'sidebar.sections.store',
+          items: [
+            { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/my-store', icon: '🏪' },
+            { labelKey: 'sidebar.items.inventory', descriptionKey: 'sidebar.items.inventoryDesc', path: '/inventory', icon: '📋' },
+            { labelKey: 'store.incomingOrders', descriptionKey: 'sidebar.items.incomingOrdersDesc', path: '/orders-incoming', icon: '🚚' },
+            { labelKey: 'store.customers', descriptionKey: 'sidebar.items.customersDesc', path: '/customers', icon: '👥' },
+            { labelKey: 'sidebar.items.analytics', descriptionKey: 'sidebar.items.analyticsDesc', path: '/analytics', icon: '📊' },
+            { labelKey: 'sidebar.items.suppliers', descriptionKey: 'sidebar.items.suppliersDesc', path: '/suppliers', icon: '🚛' },
+          ],
+        },
+        account,
+      ];
+    }
+
+    return [
+      {
+        titleKey: 'sidebar.sections.actions',
+        items: [
+          { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/home', icon: '🏠' },
+          { labelKey: 'sidebar.items.cart', descriptionKey: 'sidebar.items.cartDesc', path: '/cart', icon: '🛒' },
+          { labelKey: 'sidebar.items.orders', descriptionKey: 'sidebar.items.ordersDesc', path: '/orders', icon: '📦' },
+          { labelKey: 'sidebar.items.favorites', descriptionKey: 'sidebar.items.favoritesDesc', path: '/favorites', icon: '❤️' },
+        ],
+      },
+      account,
+    ];
+  });
 
   protected isActive(path: string): boolean {
     return this.currentUrl() === path;
@@ -134,5 +162,9 @@ export class AppSidebarComponent {
 
   protected navigate(): void {
     this.navigated.emit();
+  }
+
+  protected switchMode(): void {
+    this.auth.switchMode(this.auth.mode() === 'store' ? 'buyer' : 'store');
   }
 }

@@ -20,10 +20,13 @@ public class ProductMapper {
         dto.setTitle(entity.getTitle());
         dto.setPrice(entity.getPrice());
         dto.setDescription(entity.getDescription());
-        dto.setCategory(entity.getCategory());
+        dto.setCategory(entity.getCategory() == null ? null : entity.getCategory().key());
         dto.setImageUrl(entity.getImageUrl());
         dto.setCode(entity.getCode());
         dto.setBrand(entity.getBrand());
+        dto.setBasePrice(entity.getBasePrice());
+        dto.setQuantityValue(entity.getQuantityValue());
+        dto.setQuantityUnit(entity.getQuantityUnit());
         dto.setEmbedding(entity.getEmbedding());
 
         return dto;
@@ -39,10 +42,13 @@ public class ProductMapper {
         entity.setTitle(dto.getTitle());
         entity.setPrice(dto.getPrice());
         entity.setDescription(dto.getDescription());
-        entity.setCategory(dto.getCategory());
+        entity.setCategory(ProductCategory.fromKey(dto.getCategory()));
         entity.setImageUrl(dto.getImageUrl());
         entity.setCode(dto.getCode());
         entity.setBrand(dto.getBrand());
+        entity.setBasePrice(dto.getBasePrice());
+        entity.setQuantityValue(dto.getQuantityValue());
+        entity.setQuantityUnit(dto.getQuantityUnit());
         entity.setEmbedding(dto.getEmbedding());
 
         return entity;
@@ -53,7 +59,7 @@ public class ProductMapper {
         ProductEmbeddingDTO embeddingDTO = new ProductEmbeddingDTO();
         embeddingDTO.setTitle(productEntity.getTitle());
         embeddingDTO.setDescription(productEntity.getDescription());
-        embeddingDTO.setCategory(productEntity.getCategory());
+        embeddingDTO.setCategory(productEntity.getCategory() == null ? null : productEntity.getCategory().key());
         embeddingDTO.setBrand(productEntity.getBrand());
         embeddingDTO.setPrice(productEntity.getPrice());
         return embeddingDTO;

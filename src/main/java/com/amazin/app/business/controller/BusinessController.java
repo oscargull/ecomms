@@ -172,9 +172,8 @@ public class BusinessController {
 
     @GetMapping("/{id}/inventory/on-sale")
     public ResponseEntity<?> getInventoryOnSaleByBusiness(@PathVariable Long id) {
-        if (!ownershipGuard.canAccessBusiness(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        // Public storefront catalog: any buyer (or anonymous) can browse what a
+        // store has on sale. Only the full /inventory listing stays owner-only.
         List<ProductEntity> products = businessInventoryService.getInventoryOnSaleByBusiness(id);
         List<ProductDTO> productsDTO = products.stream()
                 .map(productMapper::toDTO)

@@ -222,7 +222,12 @@
       "noProducts": "No products found.",
       "cart": "Order items",
       "remove": "Remove",
-      "placeOrder": "Place order"
+      "placeOrder": "Place order",
+      "inDb": "In your DB",
+      "basePrice": "Base price",
+      "noBasePrice": "No base price",
+      "noPricedProducts": "No products available with a base price.",
+      "openFoodFactsError": "Could not reach the OpenFoodFacts API. Showing local results only."
     }
   },
   "admin": {
@@ -310,6 +315,12 @@
     "toggle": "Toggle sidebar",
     "expand": "Expand sidebar",
     "collapse": "Collapse sidebar",
+    "mode": {
+      "buying": "Buying",
+      "selling": "Store",
+      "switchToStore": "Switch to Store",
+      "switchToBuyer": "Switch to Buying"
+    },
     "sections": {
       "actions": "Actions",
       "store": "Store",
@@ -336,12 +347,30 @@
       "settings": "Settings",
       "settingsDesc": "Preferences",
       "help": "Help",
-      "helpDesc": "Get support"
+      "helpDesc": "Get support",
+      "incomingOrdersDesc": "Restock & customer orders",
+      "customersDesc": "Your customers"
     }
   },
   "catalog": {
     "searchPlaceholder": "Search products by name, description, or category",
-    "category": "Category",
+    "category": {
+      "label": "Category",
+      "beverages": "Beverages",
+      "alcohol": "Alcohol",
+      "bakery": "Bakery",
+      "dairy": "Dairy & eggs",
+      "produce": "Produce",
+      "meat": "Meat",
+      "fish": "Fish & seafood",
+      "snacks": "Snacks",
+      "sweets": "Sweets",
+      "dry_goods": "Dry goods",
+      "condiments": "Condiments",
+      "ready_meals": "Ready meals",
+      "frozen": "Frozen",
+      "other": "Other"
+    },
     "sort": "Sort",
     "allCategories": "All categories",
     "sortName": "Name",

@@ -22,6 +22,7 @@ export class AuthService {
   // State signals
   readonly user = signal<User | null>(null);
   readonly businessId = signal<string | null>(null);
+  readonly mode = signal<'buyer' | 'store'>('buyer');
   readonly isAuthenticated = computed(() => this.user() !== null);
   readonly isAdmin = computed(() => this.user()?.roles?.includes('ADMIN') ?? false);
   readonly hasStore = computed(() => this.businessId() !== null);
@@ -47,6 +48,7 @@ export class AuthService {
     if (!token) {
       return of(void 0);
     }
+    if (localStorage.getItem('amazin.mode') === 'store') this.mode.set('store');
 
     return this.userApi.getMe().pipe(
       tap((user) => {
@@ -94,6 +96,12 @@ export class AuthService {
   logout(): void {
     this.clearSession();
     this.router.navigate(['/login']);
+  }
+
+  switchMode(mode: 'buyer' | 'store'): void {
+    this.mode.set(mode);
+    localStorage.setItem('amazin.mode', mode);
+    this.router.navigate([mode === 'store' ? '/my-store' : '/home']);
   }
 
   private clearSession(): void {
