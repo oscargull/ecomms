@@ -1,0 +1,14 @@
+.gitignore
+  h_b8ea55df62f1e4 159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "94e493941de39af25880211bf0d6125855613839",
+  "prompts": {},
+  "humans": {
+    "h_b8ea55df62f1e4": {
+      "author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
