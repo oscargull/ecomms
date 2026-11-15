@@ -1,0 +1,18 @@
+.gitignore
+  h_b8ea55df62f1e4 164,166,168-169
+pom.xml
+  h_b8ea55df62f1e4 93-96,101-105
+src/main/java/com/amazin/app/common/redis/RedisConfig.java
+  h_b8ea55df62f1e4 6,9,102-105,107-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba03d1a1965f67b43bad7b2e4bef8f2e790dbd6d",
+  "prompts": {},
+  "humans": {
+    "h_b8ea55df62f1e4": {
+      "author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
