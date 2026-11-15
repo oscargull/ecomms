@@ -156,6 +156,7 @@ coverage/
 *.swo
 *~
 
+
 # Agents
 .claude
 .docs
