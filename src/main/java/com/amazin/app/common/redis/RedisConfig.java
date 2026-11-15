@@ -3,12 +3,12 @@ package com.amazin.app.common.redis;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.data.redis.cache.RedisCacheConfiguration;
-import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
@@ -99,15 +99,16 @@ public class RedisConfig {
 		return new GenericJackson2JsonRedisSerializer(createObjectMapper());
 	}
 
-	// configuración de caché con Redis como backend
+	// configuración de caché con Caffeine (in-process) para datos read-mostly
+	// como serviceConfig/feature toggles: sin ida a Redis, cada instancia JVM
+	// mantiene su propia copia. El estado compartido (deliveries, pub/sub)
+	// sigue en Redis.
 	@Bean
-	public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-		RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
-				.entryTtl(Duration.ofMinutes(10))
-				.disableCachingNullValues();
-
-		return RedisCacheManager.builder(connectionFactory)
-				.cacheDefaults(config)
-				.build();
+	public CaffeineCacheManager cacheManager() {
+		CaffeineCacheManager manager = new CaffeineCacheManager();
+		manager.setCaffeine(Caffeine.newBuilder()
+				.maximumSize(500)
+				.expireAfterWrite(Duration.ofMinutes(10)));
+		return manager;
 	}
 }

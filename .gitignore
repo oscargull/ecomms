@@ -161,6 +161,10 @@ coverage/
 .docs
 .plans
 .codex/
+.grok/
 CLAUDE.md
+.mcp.json
 
+#other
+src/main/frontend
 .deprecated/
