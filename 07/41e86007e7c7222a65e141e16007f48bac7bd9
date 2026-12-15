@@ -1,0 +1,414 @@
+Dockerfile
+  h_b8ea55df62f1e4 7,9
+README.md
+  h_b8ea55df62f1e4 1,20
+docker-compose.yaml
+  h_b8ea55df62f1e4 11,46
+pom.xml
+  h_b8ea55df62f1e4 11-12,14
+src/main/angular/public/i18n/en.json
+  h_b8ea55df62f1e4 23,58,60,296,304
+src/main/angular/public/i18n/es.json
+  h_b8ea55df62f1e4 23,58,60,296,304
+src/main/angular/src/app/core/services/state/auth.service.ts
+  h_b8ea55df62f1e4 51,103
+src/main/angular/src/app/features/home/home.component.ts
+  h_b8ea55df62f1e4 64,69
+src/main/angular/src/app/features/ui-showcase/ui-showcase.page.ts
+  h_b8ea55df62f1e4 126
+src/main/angular/src/app/features/welcome/welcome.page.ts
+  h_b8ea55df62f1e4 78-79
+src/main/angular/src/app/layouts/main-layout/main-layout.component.ts
+  h_b8ea55df62f1e4 62,72
+src/main/angular/src/app/shared/theme/theme.service.ts
+  h_b8ea55df62f1e4 5
+src/main/angular/src/index.html
+  h_b8ea55df62f1e4 19
+src/main/java/com/ecomms/app/EcommsApplication.java
+  h_b8ea55df62f1e4 1,11,14
+src/main/java/com/ecomms/app/admin/controller/AdminDashboardController.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/admin/controller/PlatformConfigController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/admin/dto/PlatformStatsDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/admin/model/PlatformConfigEntity.java
+  h_b8ea55df62f1e4 1,31
+src/main/java/com/ecomms/app/admin/repository/PlatformConfigRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/admin/service/AdminDashboardService.java
+  h_b8ea55df62f1e4 1,3-11
+src/main/java/com/ecomms/app/admin/service/DashboardEventService.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/admin/service/PlatformConfigService.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/ai/embeddings/EmbeddingConfig.java
+  h_b8ea55df62f1e4 1,21
+src/main/java/com/ecomms/app/ai/embeddings/EmbeddingController.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/ai/embeddings/EmbeddingRequestDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/ai/embeddings/EmbeddingResponseDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/controller/AdminBusinessController.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/business/controller/BusinessController.java
+  h_b8ea55df62f1e4 1,3-21
+src/main/java/com/ecomms/app/business/controller/BusinessSetupController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/business/dto/BusinessCustomerDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/dto/BusinessDTO.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/business/dto/BusinessStatsDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/dto/PendingBusinessDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/dto/SetupRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/dto/SimpleBusinessDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/business/model/BusinessCustomerEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/business/model/BusinessEntity.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/business/model/BusinessInventoryEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/business/model/BusinessMapper.java
+  h_b8ea55df62f1e4 1,3-7
+src/main/java/com/ecomms/app/business/model/BusinessSuppliersEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/business/repository/BusinessCustomerRepository.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/business/repository/BusinessInventoryRepository.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/business/repository/BusinessRepository.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/business/repository/BusinessSuppliersRepository.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/business/service/AdminBusinessService.java
+  h_b8ea55df62f1e4 1,3-13
+src/main/java/com/ecomms/app/business/service/BusinessCustomersService.java
+  h_b8ea55df62f1e4 1,3-11
+src/main/java/com/ecomms/app/business/service/BusinessInventoryService.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/business/service/BusinessService.java
+  h_b8ea55df62f1e4 1,3-11,17
+src/main/java/com/ecomms/app/business/service/BusinessServiceInterface.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/business/service/BusinessStatisticsService.java
+  h_b8ea55df62f1e4 1,3-8
+src/main/java/com/ecomms/app/business/service/BusinessSuppliersService.java
+  h_b8ea55df62f1e4 1,3-8
+src/main/java/com/ecomms/app/chat/controller/AgentToolsController.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/chat/controller/ChatController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/chat/dto/ChatRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/chat/dto/ChatResponse.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/chat/service/ChatService.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/common/auth/AuthController.java
+  h_b8ea55df62f1e4 1,4-5
+src/main/java/com/ecomms/app/common/auth/AuthService.java
+  h_b8ea55df62f1e4 1,3-11,31-32
+src/main/java/com/ecomms/app/common/auth/JwtAuthenticationFilter.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/auth/JwtUtils.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/common/auth/dto/JwtResponse.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/auth/dto/LoginRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/auth/dto/SignupRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/dto/PaginatedResponse.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/exception/DuplicateProductException.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/exception/GlobalExceptionHandler.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/exception/ProductNotFoundException.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/init/DatabaseSeeder.java
+  h_b8ea55df62f1e4 1,3-8
+src/main/java/com/ecomms/app/common/redis/RedisConfig.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/redis/RedisService.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/common/security/BusinessOwnershipGuard.java
+  h_b8ea55df62f1e4 1,3-7
+src/main/java/com/ecomms/app/common/toast/ToastService.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/config/AiConfig.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/config/FirebaseConfig.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/config/SecurityConfig.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/config/WebConfig.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/config/WebSocketConfig.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/customer/controller/CustomerController.java
+  h_b8ea55df62f1e4 1,3-10
+src/main/java/com/ecomms/app/customer/model/CustomerDTO.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/customer/model/CustomerEntity.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/customer/model/CustomerFavoriteEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/customer/model/CustomerFavoriteId.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/customer/model/CustomerMapper.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/customer/repository/CustomerFavoriteRepository.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/customer/repository/CustomerRepository.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/customer/service/CustomerService.java
+  h_b8ea55df62f1e4 1,3-7
+src/main/java/com/ecomms/app/customer/service/CustomerServiceImpl.java
+  h_b8ea55df62f1e4 1,3-16
+src/main/java/com/ecomms/app/delivery/controller/DeliveryController.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/delivery/dto/DeliveryDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/dto/RankRoutesRequestDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/dto/RankRoutesResponseDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/dto/RankedRouteDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/dto/RouteDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/dto/RouteWaypointDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/model/DeliveryRouteLogEntity.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/delivery/repository/DeliveryRouteLogRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/delivery/service/DeliveryRedisService.java
+  h_b8ea55df62f1e4 1,3-7
+src/main/java/com/ecomms/app/delivery/service/DeliveryVisibility.java
+  h_b8ea55df62f1e4 1,3-7
+src/main/java/com/ecomms/app/delivery/service/RoutesService.java
+  h_b8ea55df62f1e4 1-15,84,86,92,100,104,108,371,450
+src/main/java/com/ecomms/app/location/controller/PoiController.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/location/dto/LocationDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/location/dto/LocationMapper.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/location/model/LocationEntity.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/location/repository/LocationRepository.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/location/service/GeoService.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/location/service/LocationService.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/microservices/aiutils/AiUtilsConfig.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/microservices/chatbot/ChatbotConfig.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/microservices/config/FeatureToggleService.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/microservices/config/ServiceConfigEntity.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/microservices/config/ServiceConfigRepository.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/microservices/router/RouterConfig.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/notification/controller/NotificationController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/notification/controller/UserTokenController.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/notification/dto/NotificationMessage.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/notification/dto/NotificationRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/notification/dto/NotificationResponse.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/notification/dto/UserTokenRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/notification/model/UserToken.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/notification/repository/UserTokenRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/notification/service/NotificationPublisher.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/notification/service/UserTokenService.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/payments/controller/PaymentController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/payments/dto/PaymentRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/payments/dto/PaymentResponse.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/payments/model/Payment.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/payments/repository/PaymentRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/payments/service/PaymentService.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/product/controller/ProductController.java
+  h_b8ea55df62f1e4 1,3-10
+src/main/java/com/ecomms/app/product/model/ProductCategory.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/model/ProductCategoryConverter.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/model/ProductDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/model/ProductEmbeddingDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/model/ProductEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/model/ProductMapper.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/model/ProductResult.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/repository/ProductRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/service/EmbeddingService.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/service/OffNormalizer.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/service/OpenFoodFactsService.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/product/service/OpenPricesService.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/service/ProductEnrichmentService.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/service/ProductService.java
+  h_b8ea55df62f1e4 1,3-10,16,20
+src/main/java/com/ecomms/app/product/service/ProductServiceInterface.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/product/util/PgVectorConverter.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/product/util/PgVectorUtils.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/supplier/controller/SupplierController.java
+  h_b8ea55df62f1e4 1,3-10
+src/main/java/com/ecomms/app/supplier/model/SupplierDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/supplier/model/SupplierEntity.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/supplier/model/SupplierMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/supplier/repository/SupplierRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/supplier/service/SupplierService.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/supplier/service/SupplierServiceInterface.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/invoice/model/InvoiceEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/invoice/model/InvoiceLineEntity.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/transaction/invoice/repository/InvoiceLineRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/invoice/repository/InvoiceRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/invoice/service/InvoiceService.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/transaction/order/controller/OrderController.java
+  h_b8ea55df62f1e4 1,3-11
+src/main/java/com/ecomms/app/transaction/order/controller/OrderDeliveryController.java
+  h_b8ea55df62f1e4 1,3-6
+src/main/java/com/ecomms/app/transaction/order/model/OrderDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/order/model/OrderEntity.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/transaction/order/model/OrderItemDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/order/model/OrderItemEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/order/model/OrderItemMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/order/model/OrderMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/order/repository/OrderItemRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/order/repository/OrderRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/order/service/OrderService.java
+  h_b8ea55df62f1e4 1-19,37-39
+src/main/java/com/ecomms/app/transaction/order/service/OrderServiceInterface.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/purchase/controller/PurchaseController.java
+  h_b8ea55df62f1e4 1,3-28
+src/main/java/com/ecomms/app/transaction/purchase/dto/CheckoutItemRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/dto/CheckoutRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/dto/PurchaseDeliverySummaryDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/dto/PurchaseItemApprovalRequest.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseEntity.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseItemDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseItemEntity.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseItemMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/model/PurchaseMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/transaction/purchase/repository/PurchaseItemRepository.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/transaction/purchase/repository/PurchaseRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/transaction/purchase/service/PurchaseService.java
+  h_b8ea55df62f1e4 1-11
+src/main/java/com/ecomms/app/transaction/purchase/service/PurchaseServiceInterface.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/user/controller/AdminUserController.java
+  h_b8ea55df62f1e4 1,3-4
+src/main/java/com/ecomms/app/user/controller/UserController.java
+  h_b8ea55df62f1e4 1,3-5
+src/main/java/com/ecomms/app/user/model/AppUserDetails.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/model/RoleDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/model/RoleEntity.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/model/RoleMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/model/UserDTO.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/model/UserEntity.java
+  h_b8ea55df62f1e4 1,50
+src/main/java/com/ecomms/app/user/model/UserMapper.java
+  h_b8ea55df62f1e4 1
+src/main/java/com/ecomms/app/user/repository/RoleRepository.java
+  h_b8ea55df62f1e4 1,3
+src/main/java/com/ecomms/app/user/repository/UserRepository.java
+  h_b8ea55df62f1e4 1,5,15
+src/main/java/com/ecomms/app/user/service/AdminUserService.java
+  h_b8ea55df62f1e4 1,3-9
+src/main/java/com/ecomms/app/user/service/UserService.java
+  h_b8ea55df62f1e4 1,5-6
+src/main/resources/application.properties
+  h_b8ea55df62f1e4 1
+src/test/java/com/ecomms/app/EcommsApplicationTests.java
+  h_b8ea55df62f1e4 1,7
+src/test/java/com/ecomms/app/product/service/OffNormalizerTest.java
+  h_b8ea55df62f1e4 1,3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0741e86007e7c7222a65e141e16007f48bac7bd9",
+  "prompts": {},
+  "humans": {
+    "h_b8ea55df62f1e4": {
+      "author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
