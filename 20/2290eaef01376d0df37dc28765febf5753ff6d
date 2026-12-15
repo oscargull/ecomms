@@ -1,0 +1,150 @@
+src/main/angular/src/app/features/store/my-store/my-store.component.ts
+  s_a953118e7ba2ec::t_c1fd7c23f0185e 1,7-8,81,161,163
+src/main/angular/src/app/features/admin/entregas/live-delivery-map.component.ts
+  s_a953118e7ba2ec::t_44892e2d555280 13-14,19,33,92-95,114-115,124-126,128-129,172-179,181,184
+  s_a953118e7ba2ec::t_7fc61e72a0c546 17-18,68-75,81-83,119,127,134,139-145,147-153
+src/main/angular/src/app/shared/components/map/maplibre/map-controls.component.ts
+  s_a953118e7ba2ec::t_892dd02fb969c4 1-11,15-20,26-47
+  s_a953118e7ba2ec::t_7fc61e72a0c546 12-14,21-25
+src/main/angular/src/app/shared/components/map/maplibre/business-markers.component.ts
+  s_a953118e7ba2ec::t_234a6539ec2f62 41-44,46-50
+  s_a953118e7ba2ec::t_7fc61e72a0c546 1-9,51,55-57,64
+  s_a953118e7ba2ec::t_527f4b00b2f8d9 10-40,45,52-54,58-63,65-67
+src/main/angular/src/app/features/map/services/poi-detection.service.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 34,37,49,61-63,74,77
+  s_a953118e7ba2ec::t_2f3164d4a75530 3,24-25,31,33
+src/main/java/com/amazin/app/customer/repository/CustomerRepository.java
+  s_a953118e7ba2ec::t_ed18095d77f02f 14
+  s_a953118e7ba2ec::t_a8ad242e589fe7 6-7,12-13
+src/main/java/com/amazin/app/business/repository/BusinessRepository.java
+  s_a953118e7ba2ec::t_ed18095d77f02f 18
+  s_a953118e7ba2ec::t_a8ad242e589fe7 6-8,16-17
+src/main/angular/src/app/features/map/components/mini-map/mini-map.component.ts
+  s_a953118e7ba2ec::t_6bd9ac8bd97d04 1
+  s_a953118e7ba2ec::t_ac3a3269c1a981 2-3,5,8,11,18,20-25,34-35,42,46,51-52
+  s_a953118e7ba2ec::t_7fc61e72a0c546 27-33,36-41,43-45,47-50
+src/main/angular/src/index.html
+  s_a953118e7ba2ec::t_40e41bfd860645 5,9-14
+src/main/angular/src/app/features/map/services/business-marker.service.ts
+  s_a953118e7ba2ec::t_c4f3f3552425f3 2
+  s_a953118e7ba2ec::t_7fc61e72a0c546 16-25
+src/main/angular/src/styles.css
+  s_a953118e7ba2ec::t_40e41bfd860645 124-126
+  s_a953118e7ba2ec::t_5d69263296f8e3 9-10,12-46,50-81,87-88,121-122,127-129
+  s_a953118e7ba2ec::t_234a6539ec2f62 160-205
+src/main/angular/package.json
+  s_a953118e7ba2ec::t_81a931afc5eb50 34
+  s_a953118e7ba2ec::t_6bd9ac8bd97d04 46
+src/main/angular/src/app/shared/components/map/map-picker/map-picker.component.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 39-46,50-54,60-65,82-84,96-101,132
+  s_a953118e7ba2ec::t_5b7b75e509b404 5-6,18-19,31,80-81,85-86,88,92-95,102-104,119,122-124,131
+  s_a953118e7ba2ec::t_ac3a3269c1a981 14,89,125-130
+src/main/angular/src/app/features/store/orders-incoming/orders-incoming.component.ts
+  s_a953118e7ba2ec::t_84c5725c869102 218-219,221
+src/main/angular/src/app/features/map/public-map.page.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 8-13
+  s_a953118e7ba2ec::t_84c5725c869102 1-7,14-16
+src/main/angular/public/i18n/es.json
+  s_a953118e7ba2ec::t_d59e897f9a9a4d 322-323
+src/main/java/com/amazin/app/AmazinApplication.java
+  s_a953118e7ba2ec::t_a8ad242e589fe7 6,10
+src/main/angular/src/app/shared/components/map/maplibre/map.component.ts
+  s_a953118e7ba2ec::t_2d72b00f0ad1dd 1-13,19-29,42-54,57-61,64,70-72,91,95-99
+  s_a953118e7ba2ec::t_7fc61e72a0c546 14-17,33-36,76,78-85,92-94
+  s_a953118e7ba2ec::t_8f47b94948507d 18,62-63,65-69,77
+  s_a953118e7ba2ec::t_39c8e8a2e75bc1 31
+  s_a953118e7ba2ec::t_af77b397ecd2d9 30,32,37-41,55-56,73-75,86-90
+src/main/java/com/amazin/app/config/WebSocketConfig.java
+  s_a953118e7ba2ec::t_accaee2a4f0944 74-78
+  s_a953118e7ba2ec::t_00e5effaf0b52b 3-5,7-15,28,31-32,59-73,79-91
+src/main/angular/src/app/features/chat/chat-overlay/chat-overlay.component.ts
+  s_a953118e7ba2ec::t_bd89732b16f235 4,14,21-22,24-28
+src/main/angular/src/app/features/store/orders-incoming/ranked-routes-modal.component.ts
+  s_a953118e7ba2ec::t_6bd9ac8bd97d04 1,120,127
+  s_a953118e7ba2ec::t_7fc61e72a0c546 2-12,38-44,46-49,52-57,64-69,90,100,121-122,140,142-145
+  s_a953118e7ba2ec::t_85555b47a4e54c 16-17,24,34,84,114,116-119,123-126,128-139,141,146-147
+src/main/angular/src/app/shared/components/layout/sidebar/app-sidebar.component.ts
+  s_a953118e7ba2ec::t_7d517c1875692b 15-30,47,50-53,55-58,65,79,82,84,93,95-98,101-102,126-127,131-134,138-139,148-153,164-167,180,182-189,193-203
+  s_a953118e7ba2ec::t_6030daa38c18d3 38,41-42
+  s_a953118e7ba2ec::t_079b20e0c30dc4 43,204
+src/main/angular/src/app/core/websocket/delivery.ws.service.ts
+  s_a953118e7ba2ec::t_b5cd2b733c11d5 1,4-5,7-11,19-21,33,37-44,46,49,72,78-79,84-85
+  s_a953118e7ba2ec::t_7fc61e72a0c546 34-36,56,59-60,80-83
+src/main/angular/src/app/features/map/services/routing.service.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 32,40,48,51,54
+  s_a953118e7ba2ec::t_6bd9ac8bd97d04 38
+src/main/angular/src/app/shared/components/layout/navbar/navbar.component.ts
+  s_a953118e7ba2ec::t_a8628a0f4a6427 7,12,14-16,19,22-25,28,31,33,37,39,41,48,50,67-68
+src/main/java/com/amazin/app/config/SecurityConfig.java
+  s_a953118e7ba2ec::t_6d0b16ecd1946b 149-151
+  s_a953118e7ba2ec::t_ddc8a0aecb47c2 177-178,180
+README.md
+  s_ac8c7cb4a78056::t_a7bb96b0dae26b 1,3,5,7,9,11,13-73
+src/main/java/com/amazin/app/common/auth/JwtAuthenticationFilter.java
+  s_a953118e7ba2ec::t_208b0a6dcd4e7b 37
+src/main/java/com/amazin/app/common/auth/JwtUtils.java
+  s_a953118e7ba2ec::t_b66035bcba0f1e 11,14,20,22
+  s_a953118e7ba2ec::t_208b0a6dcd4e7b 61-71
+src/main/java/com/amazin/app/location/controller/PoiController.java
+  s_a953118e7ba2ec::t_6335e61a611f5e 1-4,7-17,19-36,40-49,54-56
+  s_a953118e7ba2ec::t_9cea62d8ed371c 5-6,18,37-39,50-53
+src/main/angular/src/app/shared/components/chat/chat-toggle/chat-toggle.component.ts
+  s_a953118e7ba2ec::t_bd89732b16f235 2,19,103,106
+src/main/angular/src/app/app.routes.ts
+  s_a953118e7ba2ec::t_84c5725c869102 32,58
+src/main/angular/src/app/shared/components/map/maplibre/poi-detector.directive.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 2-5,27
+  s_a953118e7ba2ec::t_16d067784ce685 1,6-26,28-39
+src/main/angular/angular.json
+  s_a953118e7ba2ec::t_a5d8253490618e 30
+src/main/angular/src/app/shared/components/map/maplibre/delivery-layer.component.ts
+  s_a953118e7ba2ec::t_20363eb2d55e33 10-78,82-96,102-110,113-116,124-128,131-136,141-143,145-150,152,154-159,164-187,192-194,196-198,200-201
+  s_a953118e7ba2ec::t_6bd9ac8bd97d04 1,79-81,195,199
+  s_a953118e7ba2ec::t_7fc61e72a0c546 2-9,97-101,111-112,118,120,123,144,160-163,188-191
+  s_a953118e7ba2ec::t_234a6539ec2f62 117,119,121-122,129-130,137-140,151,153
+src/main/angular/src/app/shared/components/map/store-map/store-map.component.ts
+  s_a953118e7ba2ec::t_7fc61e72a0c546 45-48,53-57,107-110,139-142,146,160,162-164,169-170,187-188,190-192
+  s_a953118e7ba2ec::t_7e84d91676edee 6,13,16-17,21-25,33,36,44,49-50,52,59,91,104,106,111-112,114-116,118,120-126,135,137-138,143,158,171-173,179,181-186,189,193-205
+  s_a953118e7ba2ec::t_5882d7cb4d894f 58
+src/main/angular/src/app/shared/components/map/maplibre/map-style.ts
+  s_a953118e7ba2ec::t_8f47b94948507d 8
+  s_a953118e7ba2ec::t_00ee4712aeb02e 1-7,9-81
+src/main/java/com/amazin/app/delivery/controller/DeliveryController.java
+  s_a953118e7ba2ec::t_ddc8a0aecb47c2 7,14,39
+  s_a953118e7ba2ec::t_25890ac8dd2972 64-65
+src/main/java/com/amazin/app/delivery/service/DeliveryRedisService.java
+  s_a953118e7ba2ec::t_a0c70d3c7e24dd 5-7,19,45-53,153,185,189-195,197-215,344-348
+  s_a953118e7ba2ec::t_e25cd0b2c8e9cc 23,196
+src/main/java/com/amazin/app/delivery/service/DeliveryVisibility.java
+  s_a953118e7ba2ec::t_e7f79232a3bf31 1-89
+src/main/angular/public/i18n/en.json
+  s_a953118e7ba2ec::t_d59e897f9a9a4d 322-323
+src/main/angular/package-lock.json
+  s_a953118e7ba2ec::t_0c8d75a811119f 30,42,3928-4040,8566-8571,9278-9283,9897-9902,9952-9956,10449-10482,10813-10818,11954-11965,12085-12090,12131-12136,12196-12201,12371-12379,13237-13242
+src/main/angular/src/app/features/home/home.component.ts
+  s_a953118e7ba2ec::t_ca641e13a82af1 28-32,87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "202290eaef01376d0df37dc28765febf5753ff6d",
+  "prompts": {},
+  "sessions": {
+    "s_a953118e7ba2ec": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fd2f1109-af5a-4ac2-8976-d848ebb1886d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    },
+    "s_ac8c7cb4a78056": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a1ea10-8ff0-7413-99af-36c3241c1ce4",
+        "model": "unknown"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
