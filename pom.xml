@@ -8,10 +8,10 @@
 		<version>3.5.16</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.amazin</groupId>
-	<artifactId>amazin</artifactId>
+	<groupId>com.ecomms</groupId>
+	<artifactId>ecomms</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>amazin</name>
+	<name>ecomms</name>
 	<description>Plataforma de comercio local inteligente</description>
 	<url/>
 	<licenses>

@@ -1,0 +1,38 @@
+package com.ecomms.app.microservices.aiutils;
+
+import com.ecomms.app.microservices.config.ServiceConfigEntity;
+import com.ecomms.app.microservices.config.ServiceConfigRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+/**
+ * Configuración específica para el microservice AI Utils (embeddings + enrichment).
+ * Comment en español: se apoya en ServiceConfigEntity para datos dinámicos.
+ */
+@Service
+@RequiredArgsConstructor
+public class AiUtilsConfig {
+
+    public static final String SERVICE_NAME = "AI_UTILS";
+
+    private final ServiceConfigRepository serviceConfigRepository;
+
+    @Value("${embedding.service.url:http://localhost:8002}")
+    private String embeddingServiceUrl;
+
+    public ServiceConfigEntity getOrCreate() {
+        Optional<ServiceConfigEntity> existing = serviceConfigRepository.findById(SERVICE_NAME);
+        return existing.orElseGet(() -> {
+            ServiceConfigEntity entity = new ServiceConfigEntity();
+            entity.setServiceName(SERVICE_NAME);
+            entity.setEnabled(true);
+            entity.setBaseUrl(embeddingServiceUrl);
+            return serviceConfigRepository.save(entity);
+        });
+    }
+}
+
+

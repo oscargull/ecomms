@@ -1,0 +1,17 @@
+package com.ecomms.app.notification.dto;
+
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * DTO para la response del service de notifications
+ */
+@Getter
+@Setter
+public class NotificationResponse {
+    private boolean success;
+    private int sent;
+    private int total;
+    private String message;
+}
+

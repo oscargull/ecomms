@@ -16,7 +16,7 @@
   <body>
     <script>
       (() => {
-        const storedPreference = localStorage.getItem('amazin-theme-preference');
+        const storedPreference = localStorage.getItem('ecomms-theme-preference');
         const preference = storedPreference === 'light' || storedPreference === 'dark' ? storedPreference : 'system';
         const isDark = preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', isDark);

@@ -59,7 +59,7 @@ export class MainLayoutComponent {
     this.isBrowser = isPlatformBrowser(platformId);
 
     if (this.isBrowser) {
-      const stored = localStorage.getItem('amazin.sidebar.expanded');
+      const stored = localStorage.getItem('ecomms.sidebar.expanded');
       if (stored !== null) this.sidebarOpen.set(stored === 'true');
       this.isMobile.set(window.innerWidth < 768);
 
@@ -69,7 +69,7 @@ export class MainLayoutComponent {
         .subscribe((state: BreakpointState) => this.isMobile.set(state.matches));
 
       effect(() => {
-        if (!this.isMobile()) localStorage.setItem('amazin.sidebar.expanded', String(this.sidebarOpen()));
+        if (!this.isMobile()) localStorage.setItem('ecomms.sidebar.expanded', String(this.sidebarOpen()));
       });
     }
   }

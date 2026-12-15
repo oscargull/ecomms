@@ -8,7 +8,7 @@ services:
   #    .env  # stores passwords
   #  environment:
   #    SPRING_PROFILES_ACTIVE: docker  # uses application-docker.properties
-  #    SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/amazin_db
+  #    SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/ecomms_db
   #    SPRING_DATASOURCE_USERNAME: admin
   #    SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
   #  depends_on:
@@ -43,7 +43,7 @@ services:
 #      - "3307:3306"  # mapping container's mariadb port to local 3307
 #    environment:
 #      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-#      MYSQL_DATABASE: amazin_db
+#      MYSQL_DATABASE: ecomms_db
 #      MYSQL_USER: admin
 #      MYSQL_PASSWORD: ${DB_PASSWORD}
 #    healthcheck: # TODO mariadb healtcheck

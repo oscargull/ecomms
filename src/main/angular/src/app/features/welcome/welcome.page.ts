@@ -75,8 +75,8 @@ export class WelcomePage implements OnInit, OnDestroy {
     const lang = this.translocoService.getActiveLang();
     const title =
       lang === 'es'
-        ? 'Amazin - Compra y Vende Localmente | Mercado Comunitario'
-        : 'Amazin - Buy & Sell Locally | Community Marketplace';
+        ? 'E-COMMS - Compra y Vende Localmente | Mercado Comunitario'
+        : 'E-COMMS - Buy & Sell Locally | Community Marketplace';
     const description =
       lang === 'es'
         ? 'Descubre ofertas locales y conecta con tu comunidad'

@@ -61,12 +61,12 @@ export class HomeComponent implements OnInit {
   constructor(@Inject(PLATFORM_ID) platformId: Object) {
     this.isBrowser = isPlatformBrowser(platformId);
     if (this.isBrowser) {
-      const saved = localStorage.getItem('amazin.home.view');
+      const saved = localStorage.getItem('ecomms.home.view');
       if (saved === 'map' || saved === 'catalog') this.currentView.set(saved);
     }
 
     effect(() => {
-      if (this.isBrowser) localStorage.setItem('amazin.home.view', this.currentView());
+      if (this.isBrowser) localStorage.setItem('ecomms.home.view', this.currentView());
     });
   }
 

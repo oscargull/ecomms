@@ -48,7 +48,7 @@ export class AuthService {
     if (!token) {
       return of(void 0);
     }
-    if (localStorage.getItem('amazin.mode') === 'store') this.mode.set('store');
+    if (localStorage.getItem('ecomms.mode') === 'store') this.mode.set('store');
 
     return this.userApi.getMe().pipe(
       tap((user) => {
@@ -100,7 +100,7 @@ export class AuthService {
 
   switchMode(mode: 'buyer' | 'store'): void {
     this.mode.set(mode);
-    localStorage.setItem('amazin.mode', mode);
+    localStorage.setItem('ecomms.mode', mode);
     this.router.navigate([mode === 'store' ? '/my-store' : '/home']);
   }
 

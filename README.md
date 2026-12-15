@@ -1,4 +1,4 @@
-# Amazin
+# E-COMMS
 
 **Map-based economic simulation platform.** Stores are nodes, trade routes are edges, and the admin acts as policymaker — running price shocks, delivery disruptions, and counterfactual scenarios against a simulated local economy.
 
@@ -17,7 +17,7 @@ Build order: auth migration → scenario/shock/snapshot tables → one shock end
 
 ## Architecture
 
-### Backend — Spring Boot (`com.amazin.app`)
+### Backend — Spring Boot (`com.ecomms.app`)
 
 PostgreSQL (Supabase or local), Redis, Spring AI, Firebase. Modules:
 

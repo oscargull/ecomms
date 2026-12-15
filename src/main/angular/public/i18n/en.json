@@ -20,7 +20,7 @@
   "auth": {
     "login": {
       "title": "Log In",
-      "subtitle": "Access your Amazin account",
+      "subtitle": "Access your E-COMMS account",
       "username": "Username or Email",
       "usernamePlaceholder": "Enter your username or email",
       "password": "Password",
@@ -55,9 +55,9 @@
     }
   },
   "welcome": {
-    "title": "Welcome to Amazin",
+    "title": "Welcome to E-COMMS",
     "subtitle": "Buy and sell from your local community",
-    "description": "Amazin is a community marketplace where neighbors connect to buy, sell, and trade. Discover unique items from people in your area, negotiate directly, and support local commerce — all in one place.",
+    "description": "E-COMMS is a community marketplace where neighbors connect to buy, sell, and trade. Discover unique items from people in your area, negotiate directly, and support local commerce — all in one place.",
     "cta": "Start Exploring",
     "auth": {
       "login": "Log In",
@@ -293,7 +293,7 @@
       "destructiveDescription": "Destructive alerts highlight actions or results that need attention."
     },
     "label": "Store name",
-    "inputPlaceholder": "Amazin Market",
+    "inputPlaceholder": "E-COMMS Market",
     "typography": {
       "heading": "Typography scales with the content",
       "lead": "Lead text introduces a section and supports scanning.",
@@ -301,7 +301,7 @@
     }
   },
   "nav": {
-    "logo": "Amazin",
+    "logo": "E-COMMS",
     "toggleSidebar": "Toggle sidebar",
     "notifications": "Notifications",
     "cart": "Cart",

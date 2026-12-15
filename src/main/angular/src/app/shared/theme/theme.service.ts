@@ -2,7 +2,7 @@ import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ResolvedTheme, ThemePreference } from './theme.types';
 
-const THEME_STORAGE_KEY = 'amazin-theme-preference';
+const THEME_STORAGE_KEY = 'ecomms-theme-preference';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {

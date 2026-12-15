@@ -4,6 +4,6 @@ FROM eclipse-temurin:21-jdk-jammy
 RUN useradd -m admin
 WORKDIR /home/admin
 
-COPY ./target/locallyapp-0.0.1-SNAPSHOT.jar /home/admin/locallyapp.jar
+COPY ./target/ecomms-0.0.1-SNAPSHOT.jar /home/admin/ecomms.jar
 
-ENTRYPOINT ["java", "-jar", "/home/admin/locallyapp.jar"]
+ENTRYPOINT ["java", "-jar", "/home/admin/ecomms.jar"]

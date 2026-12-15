@@ -123,7 +123,7 @@ import { LangToggleComponent } from '../../shared/components/lang-toggle/lang-to
                 </div>
               </div>
               <hlm-avatar>
-                <img hlmAvatarImage src="https://i.pravatar.cc/64" alt="Amazin" />
+                <img hlmAvatarImage src="https://i.pravatar.cc/64" alt="E-COMMS" />
               </hlm-avatar>
               <hlm-avatar>
                 <span hlmAvatarFallback>AM</span>
