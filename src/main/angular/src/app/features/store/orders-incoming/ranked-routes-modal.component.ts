@@ -1,15 +1,27 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, model, output, signal, viewChild } from '@angular/core';
+import type { Feature, FeatureCollection } from 'geojson';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { LeafletMapComponent } from '../../../shared/components/map/leaflet-map/leaflet-map.component';
+import type { GeoJSONSource } from 'maplibre-gl';
+import { MapComponent } from '../../../shared/components/map/maplibre/map.component';
 import { DeliveryApiService, RankedRoute } from '../../../core/services/api/delivery-api.service';
 
 const PALETTE = ['#ef4444', '#3b82f6', '#10b981'];
 
 @Component({
   selector: 'app-ranked-routes-modal',
-  imports: [TranslocoModule, HlmDialogImports, HlmButtonImports, LeafletMapComponent],
+  imports: [TranslocoModule, HlmDialogImports, HlmButtonImports, MapComponent],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <hlm-dialog [state]="open() ? 'open' : 'closed'" (closed)="open.set(false)">
@@ -19,27 +31,42 @@ const PALETTE = ['#ef4444', '#3b82f6', '#10b981'];
           </hlm-dialog-header>
           <div class="grid gap-4 lg:grid-cols-[1fr_20rem]">
             <div class="h-72 min-w-72 rounded-lg border border-border">
-              <app-leaflet-map (mapReady)="onMapReady()" />
+              <app-map [zoom]="13" />
             </div>
             <div class="space-y-3">
               @for (route of routes(); track route.routeIndex) {
-                <div class="rounded-lg border border-border p-3" [class.border-primary]="votes()[route.routeIndex] > 0">
-                  <p class="font-medium text-foreground">{{ t('delivery.routes.route') }} #{{ route.routeIndex + 1 }}</p>
+                <div
+                  class="rounded-lg border border-border p-3"
+                  [class.border-primary]="votes()[route.routeIndex] > 0"
+                >
+                  <p class="font-medium text-foreground">
+                    {{ t('delivery.routes.route') }} #{{ route.routeIndex + 1 }}
+                  </p>
                   <p class="text-sm text-muted-foreground">
-                    {{ t('delivery.routes.efficiency') }}: {{ route.efficiencyPercentage.toFixed(0) }}% ·
-                    {{ route.durationMinutes.toFixed(0) }} min · {{ route.distanceKm.toFixed(1) }} km
+                    {{ t('delivery.routes.efficiency') }}:
+                    {{ route.efficiencyPercentage.toFixed(0) }}% ·
+                    {{ route.durationMinutes.toFixed(0) }} min ·
+                    {{ route.distanceKm.toFixed(1) }} km
                   </p>
                   <div class="mt-2 flex items-center justify-between">
-                    <span class="text-sm text-muted-foreground">{{ t('delivery.routes.votes') }}: {{ votes()[route.routeIndex] || 0 }}</span>
-                    <button hlmBtn variant="outline" size="sm" (click)="vote(route.routeIndex)">{{ t('delivery.routes.vote') }}</button>
+                    <span class="text-sm text-muted-foreground"
+                      >{{ t('delivery.routes.votes') }}: {{ votes()[route.routeIndex] || 0 }}</span
+                    >
+                    <button hlmBtn variant="outline" size="sm" (click)="vote(route.routeIndex)">
+                      {{ t('delivery.routes.vote') }}
+                    </button>
                   </div>
                 </div>
               }
             </div>
           </div>
           <hlm-dialog-footer>
-            <button hlmBtn variant="outline" (click)="open.set(false)">{{ t('common.cancel') }}</button>
-            <button hlmBtn (click)="confirm()" [disabled]="!routes().length">{{ t('delivery.routes.confirm') }}</button>
+            <button hlmBtn variant="outline" (click)="open.set(false)">
+              {{ t('common.cancel') }}
+            </button>
+            <button hlmBtn (click)="confirm()" [disabled]="!routes().length">
+              {{ t('delivery.routes.confirm') }}
+            </button>
           </hlm-dialog-footer>
         </hlm-dialog-content>
       </hlm-dialog>
@@ -54,14 +81,13 @@ export class RankedRoutesModalComponent {
 
   protected readonly routes = signal<RankedRoute[]>([]);
   protected readonly votes = signal<Record<number, number>>({});
-  private readonly mapComponent = viewChild(LeafletMapComponent);
+  private readonly mapComponent = viewChild(MapComponent);
   private readonly deliveryApi = inject(DeliveryApiService);
-  private polylines: any[] = [];
 
   constructor() {
     effect(() => {
       if (this.open() && this.purchaseId()) {
-        this.deliveryApi.getRankedRoutes(this.purchaseId()).subscribe(response => {
+        this.deliveryApi.getRankedRoutes(this.purchaseId()).subscribe((response) => {
           this.routes.set(response.rankedRoutes || []);
           this.votes.set({});
         });
@@ -71,7 +97,7 @@ export class RankedRoutesModalComponent {
   }
 
   protected vote(routeIndex: number): void {
-    this.votes.update(current => ({ ...current, [routeIndex]: (current[routeIndex] || 0) + 1 }));
+    this.votes.update((current) => ({ ...current, [routeIndex]: (current[routeIndex] || 0) + 1 }));
   }
 
   protected confirm(): void {
@@ -85,26 +111,39 @@ export class RankedRoutesModalComponent {
     this.open.set(false);
   }
 
-  protected onMapReady(): void {
-    this.drawRoutes();
-  }
-
+  // One GeoJSON source for all candidates, colored per route; geometry is [lng, lat].
   private drawRoutes(): void {
-    const component = this.mapComponent();
-    if (!component) return;
-    const map = component.getMap();
-    const leaflet = component.getLeaflet();
-    if (!map || !leaflet) return;
-    this.polylines.forEach(line => line.remove());
-    this.polylines = [];
-    const routes = this.routes();
-    const bounds: [number, number][] = [];
-    routes.forEach(route => {
-      const geometry = (route.geometry || []).map(([lng, lat]) => [lat, lng] as [number, number]);
-      if (!geometry.length) return;
-      this.polylines.push(leaflet.polyline(geometry, { color: PALETTE[route.routeIndex % PALETTE.length], weight: 4 }).addTo(map));
-      bounds.push(...geometry);
-    });
-    if (bounds.length) map.fitBounds(leaflet.latLngBounds(bounds));
+    const host = this.mapComponent();
+    const map = host?.map();
+    const lib = host?.lib;
+    if (!map || !lib) return;
+    const features: Feature[] = this.routes()
+      .filter((route) => route.geometry?.length)
+      .map((route) => ({
+        type: 'Feature',
+        properties: { color: PALETTE[route.routeIndex % PALETTE.length] },
+        geometry: { type: 'LineString', coordinates: route.geometry },
+      }));
+    const data: FeatureCollection = { type: 'FeatureCollection', features };
+    const source = map.getSource('ranked-routes') as GeoJSONSource | undefined;
+    if (source) source.setData(data);
+    else {
+      map.addSource('ranked-routes', { type: 'geojson', data });
+      map.addLayer({
+        id: 'ranked-routes',
+        type: 'line',
+        source: 'ranked-routes',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 4, 'line-opacity': 0.85 },
+      });
+    }
+    const points = this.routes().flatMap((route) => route.geometry || []);
+    if (points.length) {
+      const bounds = points.reduce(
+        (b, point) => b.extend(point),
+        new lib.LngLatBounds(points[0], points[0]),
+      );
+      map.fitBounds(bounds, { padding: 24, duration: 0 });
+    }
   }
 }

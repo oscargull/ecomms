@@ -215,8 +215,10 @@ export class OrdersIncomingComponent implements OnInit {
     this.routesOpen.set(true);
   }
 
+  // Route choice is view-only while the route-ranking model is being redone: the delivery
+  // starts on the last item approval with the backend's own route. planRoute ignored the pick anyway.
   protected confirmRoute(): void {
-    this.deliveryApi.planRoute(this.selectedPurchaseId()).subscribe();
+    // this.deliveryApi.planRoute(this.selectedPurchaseId()).subscribe();
   }
 
   protected approve(item: PurchaseItem): void {

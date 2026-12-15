@@ -25,11 +25,11 @@ type HomeView = 'map' | 'catalog';
   template: /*html*/ `
     <ng-container *transloco="let t">
       <div class="flex h-full min-h-0 flex-col">
-        <header class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
-          <h1 class="text-xl font-semibold text-foreground">{{ t('home.title') }}</h1>
-          <div class="flex rounded-lg border border-border bg-muted p-1">
-            <button type="button" [class]="viewButtonClass('map')" (click)="setView('map')">{{ t('home.viewMap') }}</button>
-            <button type="button" [class]="viewButtonClass('catalog')" (click)="setView('catalog')">{{ t('home.viewCatalog') }}</button>
+        <header class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b-2 border-border px-4 py-3 sm:px-5">
+          <h1 class="text-2xl font-bold tracking-tight text-foreground">{{ t('home.title') }}</h1>
+          <div class="grid grid-cols-2 border-2 border-border" role="group">
+            <button type="button" [class]="viewButtonClass('map')" [attr.aria-pressed]="currentView() === 'map'" (click)="setView('map')">{{ t('home.viewMap') }}</button>
+            <button type="button" [class]="viewButtonClass('catalog')" class="border-l-2 border-border" [attr.aria-pressed]="currentView() === 'catalog'" (click)="setView('catalog')">{{ t('home.viewCatalog') }}</button>
           </div>
         </header>
 
@@ -84,10 +84,8 @@ export class HomeComponent implements OnInit {
   protected viewButtonClass(view: HomeView): string {
     const active = this.currentView() === view;
     return cn(
-      'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-      active
-        ? 'bg-background text-foreground shadow-sm'
-        : 'text-muted-foreground hover:text-foreground',
+      'min-h-9 px-4 text-sm font-semibold transition-colors',
+      active ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground hover:bg-accent',
     );
   }
 }

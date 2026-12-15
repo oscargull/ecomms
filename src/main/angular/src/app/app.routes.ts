@@ -29,7 +29,7 @@ import { AnalyticsComponent } from './features/store/analytics/analytics.compone
 import { AdminDashboardComponent } from './features/admin/dashboard/dashboard.component';
 import { AdminEntregasComponent } from './features/admin/entregas/entregas.component';
 import { StatsPageComponent } from './features/public-stats/stats-page/stats-page.component';
-import { MainMapComponent } from './features/map/components/main-map.component';
+import { PublicMapPage } from './features/map/public-map.page';
 import { UiShowcasePage } from './features/ui-showcase/ui-showcase.page';
 import { SettingsComponent } from './features/settings/settings.component';
 import { SuppliersComponent } from './features/suppliers/suppliers.component';
@@ -55,7 +55,7 @@ export const routes: Routes = [
       { path: 'browse', component: BrowseComponent },
       { path: 'product/:id', component: ProductDetailComponent },
       { path: 'stats', component: StatsPageComponent },
-      { path: 'map', component: MainMapComponent },
+      { path: 'map', component: PublicMapPage },
     ]
   },
 

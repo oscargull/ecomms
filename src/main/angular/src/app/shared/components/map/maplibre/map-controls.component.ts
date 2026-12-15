@@ -9,14 +9,20 @@ import { TranslocoModule } from '@jsverse/transloco';
     <!-- Active deliveries counter -->
     @if (deliveryCount() > 0) {
       <div class="fixed right-4 top-4 z-20">
-        <span class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-lg">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-lg"
+        >
           🚚 {{ deliveryCount() }} {{ 'delivery.activeCount' | transloco }}
         </span>
       </div>
     }
 
     <!-- Test delivery button -->
-    <div class="fixed right-4 z-20" [class.top-14]="deliveryCount() > 0" [class.top-4]="deliveryCount() === 0">
+    <div
+      class="fixed right-4 z-20"
+      [class.top-14]="deliveryCount() > 0"
+      [class.top-4]="deliveryCount() === 0"
+    >
       <button
         (click)="testDelivery.emit()"
         [disabled]="testing()"

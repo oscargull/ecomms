@@ -12,6 +12,22 @@ import { filter, map } from 'rxjs';
 import { TranslocoModule } from '@jsverse/transloco';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import {
+  LucideChartColumn,
+  LucideCircleHelp,
+  LucideClipboardList,
+  LucideDynamicIcon,
+  LucideHeart,
+  LucideHouse,
+  LucidePackage,
+  LucidePanelLeft,
+  LucideSettings,
+  LucideShoppingCart,
+  LucideStore,
+  LucideTruck,
+  LucideUsers,
+  LucideWarehouse,
+} from '@lucide/angular';
 import { cn } from '../../../utils/cn';
 import { AuthService } from '../../../../core/services/state/auth.service';
 
@@ -19,26 +35,34 @@ interface SidebarItem {
   labelKey: string;
   descriptionKey?: string;
   path: string;
-  icon: string;
+  icon: LucideIconInput;
 }
+
+// @lucide/angular doesn't export its icon type; take it from the dynamic icon's input.
+type LucideIconInput = NonNullable<ReturnType<LucideDynamicIcon['lucideIcon']>>;
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, TranslocoModule, HlmTooltipImports, HlmButtonImports],
+  imports: [RouterLink, TranslocoModule, HlmTooltipImports, HlmButtonImports, LucideDynamicIcon, LucidePanelLeft],
   template: /*html*/ `
     <nav [class]="containerClass()" [attr.aria-label]="'sidebar.navigation' | transloco">
-      <div class="flex h-16 items-center gap-2 px-3">
-        <button type="button" class="inline-flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground" (click)="toggle.emit(!expanded())" [attr.aria-label]="(expanded() ? 'sidebar.collapse' : 'sidebar.expand') | transloco">☰</button>
+      <div class="flex h-16 shrink-0 items-center gap-3 border-b-2 border-sidebar-border px-3">
+        <button type="button" class="inline-flex size-10 shrink-0 items-center justify-center transition-colors hover:bg-sidebar-accent" (click)="toggle.emit(!expanded())" [attr.aria-label]="(expanded() ? 'sidebar.collapse' : 'sidebar.expand') | transloco">
+          <svg lucidePanelLeft [size]="18" aria-hidden="true"></svg>
+        </button>
         @if (isExpanded()) {
-          <span class="text-lg font-semibold">Amazin</span>
+          <span class="flex items-center gap-2">
+            <span class="size-3 border-2 border-sidebar-border bg-signal" aria-hidden="true"></span>
+            <span class="font-display text-base font-bold tracking-wide">E-COMMS</span>
+          </span>
         }
       </div>
 
       <div class="flex-1 overflow-y-auto px-2 pb-4">
         @for (section of sections(); track section.titleKey) {
           @if (isExpanded()) {
-            <p class="px-3 pb-2 pt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ section.titleKey | transloco }}</p>
+            <p class="px-2 pb-2 pt-5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{{ section.titleKey | transloco }}</p>
           } @else {
             <div class="my-3 border-t border-border"></div>
           }
@@ -52,12 +76,12 @@ interface SidebarItem {
               [hlmTooltip]="item.labelKey | transloco"
               [tooltipDisabled]="isExpanded()"
             >
-              <span class="grid size-6 shrink-0 place-items-center" aria-hidden="true">{{ item.icon }}</span>
+              <span [class]="iconTileClass(item.path)" aria-hidden="true"><svg [lucideIcon]="item.icon" [size]="15" [strokeWidth]="2.25"></svg></span>
               @if (isExpanded()) {
                 <span class="min-w-0">
-                  <span class="block truncate text-sm font-medium">{{ item.labelKey | transloco }}</span>
+                  <span class="block truncate text-sm font-semibold">{{ item.labelKey | transloco }}</span>
                   @if (item.descriptionKey) {
-                    <span class="block truncate text-xs text-muted-foreground">{{ item.descriptionKey | transloco }}</span>
+                    <span [class]="isActive(item.path) ? 'block truncate text-xs text-sidebar-primary-foreground/70' : 'block truncate text-xs text-muted-foreground'">{{ item.descriptionKey | transloco }}</span>
                   }
                 </span>
               }
@@ -66,20 +90,16 @@ interface SidebarItem {
         }
       </div>
 
-      <div class="border-t border-border bg-muted p-2">
+      <div class="shrink-0 border-t-2 border-sidebar-border p-3">
         @if (isExpanded()) {
-          <div class="flex items-center gap-3 px-2 py-2">
-            <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-background text-2xl" aria-hidden="true">{{ auth.mode() === 'store' ? '🏪' : '🛍️' }}</span>
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-foreground">{{ (auth.mode() === 'store' ? 'sidebar.mode.selling' : 'sidebar.mode.buying') | transloco }}</p>
-              <button hlmBtn variant="outline" size="sm" class="mt-1 w-full" (click)="switchMode()">
-                {{ (auth.mode() === 'store' ? 'sidebar.mode.switchToBuyer' : 'sidebar.mode.switchToStore') | transloco }}
-              </button>
-            </div>
+          <p class="pb-2 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{{ 'sidebar.mode.label' | transloco }}</p>
+          <div class="grid grid-cols-2 border-2 border-sidebar-border" role="group" [attr.aria-label]="'sidebar.mode.label' | transloco">
+            <button type="button" [class]="modeClass('buyer')" [attr.aria-pressed]="auth.mode() !== 'store'" (click)="setMode('buyer')">{{ 'sidebar.mode.buying' | transloco }}</button>
+            <button type="button" [class]="modeClass('store')" class="border-l-2 border-sidebar-border" [attr.aria-pressed]="auth.mode() === 'store'" (click)="setMode('store')">{{ 'sidebar.mode.selling' | transloco }}</button>
           </div>
         } @else {
-          <button type="button" class="mx-auto flex size-10 items-center justify-center rounded-lg bg-background text-xl transition-colors hover:bg-accent" (click)="switchMode()" [attr.aria-label]="(auth.mode() === 'store' ? 'sidebar.mode.switchToBuyer' : 'sidebar.mode.switchToStore') | transloco">
-            {{ auth.mode() === 'store' ? '🏪' : '🛍️' }}
+          <button type="button" class="mx-auto flex size-10 items-center justify-center border-2 border-sidebar-border transition-colors hover:bg-sidebar-accent" (click)="switchMode()" [attr.aria-label]="(auth.mode() === 'store' ? 'sidebar.mode.switchToBuyer' : 'sidebar.mode.switchToStore') | transloco">
+            <svg [lucideIcon]="auth.mode() === 'store' ? storeIcon : cartIcon" [size]="16" aria-hidden="true"></svg>
           </button>
         }
       </div>
@@ -103,17 +123,20 @@ export class AppSidebarComponent {
   protected readonly isExpanded = computed(() => this.variant() === 'mobile' || this.expanded());
   protected readonly containerClass = computed(() =>
     cn(
-      'flex h-full min-h-0 flex-col border-r border-border bg-card text-card-foreground transition-[width] duration-200',
-      this.variant() === 'mobile' ? 'w-72 bg-background' : this.isExpanded() ? 'w-70' : 'w-16',
+      'flex h-full min-h-0 flex-col border-r-2 border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
+      this.variant() === 'mobile' ? 'w-72' : this.isExpanded() ? 'w-70' : 'w-16',
     ),
   );
 
-  protected readonly sections = computed(() => {
+  protected readonly storeIcon = LucideStore;
+  protected readonly cartIcon = LucideShoppingCart;
+
+  protected readonly sections = computed((): { titleKey: string; items: SidebarItem[] }[] => {
     const account = {
       titleKey: 'sidebar.sections.account',
       items: [
-        { labelKey: 'sidebar.items.settings', descriptionKey: 'sidebar.items.settingsDesc', path: '/settings', icon: '⚙️' },
-        { labelKey: 'sidebar.items.help', descriptionKey: 'sidebar.items.helpDesc', path: '/help', icon: '❓' },
+        { labelKey: 'sidebar.items.settings', descriptionKey: 'sidebar.items.settingsDesc', path: '/settings', icon: LucideSettings },
+        { labelKey: 'sidebar.items.help', descriptionKey: 'sidebar.items.helpDesc', path: '/help', icon: LucideCircleHelp },
       ],
     };
 
@@ -122,12 +145,12 @@ export class AppSidebarComponent {
         {
           titleKey: 'sidebar.sections.store',
           items: [
-            { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/my-store', icon: '🏪' },
-            { labelKey: 'sidebar.items.inventory', descriptionKey: 'sidebar.items.inventoryDesc', path: '/inventory', icon: '📋' },
-            { labelKey: 'store.incomingOrders', descriptionKey: 'sidebar.items.incomingOrdersDesc', path: '/orders-incoming', icon: '🚚' },
-            { labelKey: 'store.customers', descriptionKey: 'sidebar.items.customersDesc', path: '/customers', icon: '👥' },
-            { labelKey: 'sidebar.items.analytics', descriptionKey: 'sidebar.items.analyticsDesc', path: '/analytics', icon: '📊' },
-            { labelKey: 'sidebar.items.suppliers', descriptionKey: 'sidebar.items.suppliersDesc', path: '/suppliers', icon: '🚛' },
+            { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/my-store', icon: LucideStore },
+            { labelKey: 'sidebar.items.inventory', descriptionKey: 'sidebar.items.inventoryDesc', path: '/inventory', icon: LucideClipboardList },
+            { labelKey: 'store.incomingOrders', descriptionKey: 'sidebar.items.incomingOrdersDesc', path: '/orders-incoming', icon: LucideTruck },
+            { labelKey: 'store.customers', descriptionKey: 'sidebar.items.customersDesc', path: '/customers', icon: LucideUsers },
+            { labelKey: 'sidebar.items.analytics', descriptionKey: 'sidebar.items.analyticsDesc', path: '/analytics', icon: LucideChartColumn },
+            { labelKey: 'sidebar.items.suppliers', descriptionKey: 'sidebar.items.suppliersDesc', path: '/suppliers', icon: LucideWarehouse },
           ],
         },
         account,
@@ -138,10 +161,10 @@ export class AppSidebarComponent {
       {
         titleKey: 'sidebar.sections.actions',
         items: [
-          { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/home', icon: '🏠' },
-          { labelKey: 'sidebar.items.cart', descriptionKey: 'sidebar.items.cartDesc', path: '/cart', icon: '🛒' },
-          { labelKey: 'sidebar.items.orders', descriptionKey: 'sidebar.items.ordersDesc', path: '/orders', icon: '📦' },
-          { labelKey: 'sidebar.items.favorites', descriptionKey: 'sidebar.items.favoritesDesc', path: '/favorites', icon: '❤️' },
+          { labelKey: 'sidebar.items.home', descriptionKey: 'sidebar.items.homeDesc', path: '/home', icon: LucideHouse },
+          { labelKey: 'sidebar.items.cart', descriptionKey: 'sidebar.items.cartDesc', path: '/cart', icon: LucideShoppingCart },
+          { labelKey: 'sidebar.items.orders', descriptionKey: 'sidebar.items.ordersDesc', path: '/orders', icon: LucidePackage },
+          { labelKey: 'sidebar.items.favorites', descriptionKey: 'sidebar.items.favoritesDesc', path: '/favorites', icon: LucideHeart },
         ],
       },
       account,
@@ -154,10 +177,29 @@ export class AppSidebarComponent {
 
   protected itemClass(path: string): string {
     return cn(
-      'relative mb-1 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+      'relative mb-1 flex min-h-11 items-center gap-3 px-2 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent',
       this.isExpanded() ? 'w-full' : 'justify-center px-0',
-      this.isActive(path) && 'bg-accent text-accent-foreground',
+      this.isActive(path) && 'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary',
     );
+  }
+
+  protected iconTileClass(path: string): string {
+    return cn(
+      'grid size-7 shrink-0 place-items-center border-2',
+      this.isActive(path) ? 'border-signal bg-signal text-signal-foreground' : 'border-sidebar-border',
+    );
+  }
+
+  protected modeClass(mode: 'buyer' | 'store'): string {
+    const active = (this.auth.mode() === 'store') === (mode === 'store');
+    return cn(
+      'min-h-10 text-sm font-semibold transition-colors',
+      active ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'hover:bg-sidebar-accent',
+    );
+  }
+
+  protected setMode(mode: 'buyer' | 'store'): void {
+    if ((this.auth.mode() === 'store') !== (mode === 'store')) this.auth.switchMode(mode);
   }
 
   protected navigate(): void {

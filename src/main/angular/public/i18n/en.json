@@ -319,7 +319,8 @@
       "buying": "Buying",
       "selling": "Store",
       "switchToStore": "Switch to Store",
-      "switchToBuyer": "Switch to Buying"
+      "switchToBuyer": "Switch to Buying",
+      "label": "Mode"
     },
     "sections": {
       "actions": "Actions",

@@ -146,6 +146,9 @@ public class SecurityConfig {
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/products/openfoodfacts/**")
 						.permitAll()
+						// Local OSM POI lookup (dec-007), used by the map click detection
+						.requestMatchers(HttpMethod.GET, "/api/location/poi")
+						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/products/search-embeddings")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/products/**")
@@ -171,10 +174,10 @@ public class SecurityConfig {
 						// Endpoint dedicado para AgentAuto - completamente público
 						.requestMatchers(HttpMethod.POST, "/api/delivery/agentauto/**")
 						.permitAll()
-						// Permitir acceso a deliveries activas de Redis para customers
-						// authenticateds
+						// Active deliveries: public, filtered per caller (admin all,
+						// user own, guest anonymized) in DeliveryVisibility
 						.requestMatchers(HttpMethod.GET, "/api/delivery/redis/active")
-						.hasAnyRole("USER", "ADMIN")
+						.permitAll()
 						.requestMatchers("/api/delivery/**").hasAnyRole("USER", "ADMIN")
 
 						// Delivery endpoints for orders (back-office)

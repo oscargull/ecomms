@@ -1,6 +1,18 @@
 package com.amazin.app.config;
 
+import com.amazin.app.common.auth.JwtUtils;
+import com.amazin.app.delivery.service.DeliveryVisibility;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.MessageDeliveryException;
+import org.springframework.messaging.simp.config.ChannelRegistration;
+import org.springframework.messaging.simp.stomp.StompCommand;
+import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
+import org.springframework.messaging.support.ChannelInterceptor;
+import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.security.core.Authentication;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
@@ -13,7 +25,10 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
  */
 @Configuration
 @EnableWebSocketMessageBroker
+@RequiredArgsConstructor
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
+
+    private final JwtUtils jwtUtils;
 
     /**
      * Configura el broker de messages simple.
@@ -40,5 +55,37 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .setAllowedOriginPatterns("*")
                 .withSockJS();
     }
-}
 
+    /**
+     * CONNECT: an optional "Authorization: Bearer <jwt>" header sets the session user,
+     * so convertAndSendToUser(username, ...) reaches it. No header = guest session.
+     * SUBSCRIBE: /topic/admin/** is for admins only.
+     */
+    @Override
+    public void configureClientInboundChannel(ChannelRegistration registration) {
+        registration.interceptors(new ChannelInterceptor() {
+            @Override
+            public Message<?> preSend(Message<?> message, MessageChannel channel) {
+                StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+                if (accessor == null) return message;
+                if (StompCommand.CONNECT.equals(accessor.getCommand())) {
+                    String header = accessor.getFirstNativeHeader("Authorization");
+                    if (header != null && header.startsWith("Bearer ")) {
+                        try {
+                            accessor.setUser(jwtUtils.toAuthentication(header.substring(7)));
+                        } catch (RuntimeException invalidOrExpired) {
+                            // stays a guest session; HTTP calls will surface the 401
+                        }
+                    }
+                } else if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
+                    String destination = accessor.getDestination();
+                    if (destination != null && destination.startsWith("/topic/admin/")
+                            && !(accessor.getUser() instanceof Authentication auth && DeliveryVisibility.isAdmin(auth))) {
+                        throw new MessageDeliveryException("Admin topic requires ADMIN role");
+                    }
+                }
+                return message;
+            }
+        });
+    }
+}

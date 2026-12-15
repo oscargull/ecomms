@@ -6,80 +6,86 @@
 @import '@angular/cdk/overlay-prebuilt.css';
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
+/* E-COMMS identity: warm paper + ink, square corners, one signal colour.
+   Maps stay dark in both modes (see maplibre/map-style.ts). */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0px;
+  --signal: #ffd23f;
+  --signal-foreground: #0b0b0b;
+  --background: #eceae4;
+  --foreground: #0b0b0b;
+  --card: #f4f2ec;
+  --card-foreground: #0b0b0b;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0b;
+  --primary: #0b0b0b;
+  --primary-foreground: #eceae4;
+  --secondary: #ffffff;
+  --secondary-foreground: #0b0b0b;
+  --muted: #e0ddd5;
+  --muted-foreground: #55534e;
+  --accent: #dedbd2;
+  --accent-foreground: #0b0b0b;
+  --destructive: #c8281e;
+  --destructive-foreground: #ffffff;
+  --border: #0b0b0b;
+  --input: #0b0b0b;
+  --ring: #0b0b0b;
+  --chart-1: #0b0b0b;
+  --chart-2: #e0a800;
+  --chart-3: #c8281e;
+  --chart-4: #2d4bff;
+  --chart-5: #8a877f;
+  --sidebar: #eceae4;
+  --sidebar-foreground: #0b0b0b;
+  --sidebar-primary: #0b0b0b;
+  --sidebar-primary-foreground: #eceae4;
+  --sidebar-accent: #dedbd2;
+  --sidebar-accent-foreground: #0b0b0b;
+  --sidebar-border: #0b0b0b;
+  --sidebar-ring: #0b0b0b;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #0e0e0e;
+  --foreground: #eceae4;
+  --card: #161616;
+  --card-foreground: #eceae4;
+  --popover: #161616;
+  --popover-foreground: #eceae4;
+  --primary: #eceae4;
+  --primary-foreground: #0b0b0b;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #eceae4;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a09a;
+  --accent: #262626;
+  --accent-foreground: #eceae4;
+  --destructive: #ff5a4e;
+  --destructive-foreground: #0b0b0b;
+  --border: #4a4946;
+  --input: #5c5b57;
+  --ring: #eceae4;
+  --chart-1: #eceae4;
+  --chart-2: #ffd23f;
+  --chart-3: #ff5a4e;
+  --chart-4: #6f86ff;
+  --chart-5: #8a877f;
+  --sidebar: #0e0e0e;
+  --sidebar-foreground: #eceae4;
+  --sidebar-primary: #eceae4;
+  --sidebar-primary-foreground: #0b0b0b;
+  --sidebar-accent: #262626;
+  --sidebar-accent-foreground: #eceae4;
+  --sidebar-border: #4a4946;
+  --sidebar-ring: #eceae4;
 }
 
 @theme inline {
   --color-brand-900: #7c1a2e;
   --color-brand-800: #16213e;
+  --color-signal: var(--signal);
+  --color-signal-foreground: var(--signal-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -112,16 +118,15 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --font-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
-  --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-    monospace;
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Unbounded', 'Inter', ui-sans-serif, sans-serif;
 }
 
 @layer base {
@@ -151,4 +156,50 @@
   [role='button']:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* MapLibre chrome in the E-COMMS look. Prefixed with app-map to outrank
+   maplibre-gl.css, which angular.json loads after this file. */
+app-map .maplibregl-ctrl-group {
+  border: 2px solid #0b0b0b;
+  border-radius: 0;
+  box-shadow: none;
+  background: #eceae4;
+}
+app-map .maplibregl-ctrl-group button + button {
+  border-top: 2px solid #0b0b0b;
+}
+app-map .maplibregl-ctrl-attrib.maplibregl-compact,
+app-map .maplibregl-ctrl-attrib-button {
+  border-radius: 0;
+}
+app-map .maplibregl-popup-content {
+  padding: 10px 12px;
+  border: 2px solid #0b0b0b;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--signal);
+  background: #eceae4;
+  color: #0b0b0b;
+  font: 500 12px/1.5 var(--font-mono);
+}
+app-map .maplibregl-popup-tip {
+  display: none;
+}
+app-map .store-marker {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid #0b0b0b;
+  background: #eceae4;
+  cursor: pointer;
+}
+app-map .store-marker:hover,
+app-map .store-marker:focus-visible {
+  background: var(--signal);
+}
+app-map .store-marker img {
+  width: 20px;
+  height: 20px;
 }

@@ -1,30 +1,54 @@
-import { ChangeDetectionStrategy, Component, input, viewChild } from '@angular/core';
-import { LeafletMapComponent } from '../../../../shared/components/map/leaflet-map/leaflet-map.component';
+import type { Feature } from 'geojson';
+import { ChangeDetectionStrategy, Component, effect, input, viewChild } from '@angular/core';
+import { MapComponent } from '../../../../shared/components/map/maplibre/map.component';
 
+/** Small read-only map showing one route (geometry is [lat, lng]). */
 @Component({
   selector: 'app-mini-map',
-  imports: [LeafletMapComponent],
+  imports: [MapComponent],
   template: /*html*/ `
     <div class="h-40 w-full overflow-hidden rounded-lg border border-border">
-      <app-leaflet-map [zoom]="13" (mapReady)="onMapReady($event)" />
+      <app-map [zoom]="13" />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MiniMapComponent {
   readonly geometry = input.required<[number, number][]>();
-  private readonly mapComponent = viewChild.required(LeafletMapComponent);
+  private readonly host = viewChild.required(MapComponent);
 
-  protected onMapReady(map: any): void {
-    const leaflet = this.mapComponent().getLeaflet();
-    if (!leaflet) return;
-    const coordinates = this.geometry();
-    if (!coordinates.length) return;
+  constructor() {
+    effect(() => {
+      const map = this.host().map();
+      const lib = this.host().lib;
+      const path = this.geometry().map(([lat, lng]) => [lng, lat] as [number, number]);
+      if (!map || !lib || !path.length) return;
 
-    leaflet.polyline(coordinates, { color: '#3b82f6', weight: 4 }).addTo(map);
-    const icon = leaflet.divIcon({ html: '📍', className: '', iconSize: [18, 18], iconAnchor: [9, 9] });
-    leaflet.marker(coordinates[0], { icon }).addTo(map);
-    leaflet.marker(coordinates[coordinates.length - 1], { icon }).addTo(map);
-    map.fitBounds(leaflet.latLngBounds(coordinates));
+      const data: Feature = {
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: path },
+      };
+      if (map.getSource('route'))
+        (map.getSource('route') as import('maplibre-gl').GeoJSONSource).setData(data);
+      else {
+        map.addSource('route', { type: 'geojson', data });
+        map.addLayer({
+          id: 'route',
+          type: 'line',
+          source: 'route',
+          paint: { 'line-color': '#3b82f6', 'line-width': 4 },
+        });
+        new lib.Marker({ color: '#16a34a', scale: 0.7 }).setLngLat(path[0]).addTo(map);
+        new lib.Marker({ color: '#dc2626', scale: 0.7 })
+          .setLngLat(path[path.length - 1])
+          .addTo(map);
+      }
+      const bounds = path.reduce(
+        (b, point) => b.extend(point),
+        new lib.LngLatBounds(path[0], path[0]),
+      );
+      map.fitBounds(bounds, { padding: 24, duration: 0 });
+    });
   }
 }

@@ -1,4 +1,5 @@
 import { Component, signal, output, inject, ElementRef, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { LucideMessageSquare } from '@lucide/angular';
 import { ChatApiService } from '../../../../core/services/api/chat-api.service';
 
 interface ChatMessage {
@@ -15,6 +16,7 @@ interface ChatMessage {
 @Component({
   selector: 'app-chat-toggle',
   standalone: true,
+  imports: [LucideMessageSquare],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: /*html*/ `
     @if (isOpen()) {
@@ -98,10 +100,10 @@ interface ChatMessage {
       <!-- Floating toggle button -->
       <button
         (click)="isOpen.set(true)"
-        class="fixed bottom-6 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
+        class="fixed bottom-6 right-4 z-50 flex size-14 items-center justify-center border-2 border-border bg-signal text-signal-foreground shadow-[4px_4px_0_var(--foreground)] transition-transform active:translate-x-1 active:translate-y-1 active:shadow-none"
         aria-label="Open chat"
       >
-        <span class="text-2xl">💬</span>
+        <svg lucideMessageSquare [size]="22" aria-hidden="true"></svg>
       </button>
     }
   `,

@@ -319,7 +319,8 @@
       "buying": "Comprando",
       "selling": "Tienda",
       "switchToStore": "Cambiar a Tienda",
-      "switchToBuyer": "Cambiar a Comprar"
+      "switchToBuyer": "Cambiar a Comprar",
+      "label": "Modo"
     },
     "sections": {
       "actions": "Acciones",

@@ -29,15 +29,15 @@ export class RoutingService {
     const url = `https://router.project-osrm.org/route/v1/driving/${from[1]},${from[0]};${to[1]},${to[0]}?overview=full&geometries=geojson`;
 
     return this.http.get<any>(url).pipe(
-      map(data => {
+      map((data) => {
         if (!data.routes || data.routes.length === 0) {
           return null;
         }
 
         const route = data.routes[0];
-        // Convert from [lng, lat] to [lat, lng] for Leaflet
+        // OSRM gives [lng, lat]; the app passes routes around as [lat, lng]
         const coordinates: [number, number][] = route.geometry.coordinates.map(
-          (coord: number[]) => [coord[1], coord[0]]
+          (coord: number[]) => [coord[1], coord[0]],
         );
 
         return {
@@ -45,13 +45,13 @@ export class RoutingService {
           to,
           routeCoordinates: coordinates,
           distance: route.distance,
-          duration: route.duration
+          duration: route.duration,
         };
       }),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error calculating route:', error);
         return of(null);
-      })
+      }),
     );
   }
 }

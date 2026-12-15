@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, signal, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
+import { LucideMessageSquare, LucideX } from '@lucide/angular';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -10,16 +11,21 @@ interface ChatMessage {
 @Component({
   selector: 'app-chat-overlay',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslocoModule],
+  imports: [ReactiveFormsModule, TranslocoModule, LucideMessageSquare, LucideX],
   template: /*html*/ `
     <ng-container *transloco="let t">
       <div class="fixed bottom-5 right-5 z-50">
         <button
           type="button"
           (click)="toggle()"
-          class="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+          class="flex size-14 items-center justify-center border-2 border-border bg-signal text-signal-foreground shadow-[4px_4px_0_var(--foreground)] transition-transform active:translate-x-1 active:translate-y-1 active:shadow-none"
+          [attr.aria-label]="t('chat.title')"
         >
-          {{ isOpen() ? '✕' : '💬' }}
+          @if (isOpen()) {
+            <svg lucideX [size]="22" aria-hidden="true"></svg>
+          } @else {
+            <svg lucideMessageSquare [size]="22" aria-hidden="true"></svg>
+          }
         </button>
 
         @if (isOpen()) {

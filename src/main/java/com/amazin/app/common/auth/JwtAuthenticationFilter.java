@@ -1,7 +1,6 @@
 package com.amazin.app.common.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -11,18 +10,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -40,26 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String jwt = authHeader.substring(7);
 
             try {
-                // Validate token and get claims (validation happens in getJwtPayload)
-                Claims claims = jwtUtils.getPayloadJwt(jwt);
-                
-                // Extract roles from claims
-                Object rolesClaim = claims.get("roles");
-                Set<SimpleGrantedAuthority> authorities = Collections.emptySet();
-                
-                if (rolesClaim != null) {
-                    String rolesString = rolesClaim.toString();
-                    if (!rolesString.isEmpty()) {
-                        authorities = Stream.of(rolesString.split(","))
-                                .map(String::trim)
-                                .map(SimpleGrantedAuthority::new)
-                                .collect(Collectors.toSet());
-                    }
-                }
-
-                // Create authentication and set in security context
-                UsernamePasswordAuthenticationToken authentication = 
-                    new UsernamePasswordAuthenticationToken(claims.getSubject(), null, authorities);
+                UsernamePasswordAuthenticationToken authentication = jwtUtils.toAuthentication(jwt);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
             } catch (ExpiredJwtException e) {

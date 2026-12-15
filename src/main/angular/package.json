@@ -31,7 +31,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "express": "^5.1.0",
-    "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.1",
     "rxjs": "~7.8.0",
     "tailwind-merge": "^3.6.0",
     "tslib": "^2.3.0"
@@ -43,7 +43,7 @@
     "@spartan-ng/cli": "^1.9.0",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/express": "^5.0.1",
-    "@types/leaflet": "^1.9.21",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^20.17.19",
     "jsdom": "^28.0.0",
     "postcss": "^8.5.8",

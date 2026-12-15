@@ -2,6 +2,9 @@ package com.amazin.app.delivery.service;
 
 import com.amazin.app.common.redis.RedisService;
 import com.amazin.app.delivery.dto.DeliveryDTO;
+import com.amazin.app.delivery.dto.RouteDTO;
+import com.amazin.app.transaction.purchase.model.PurchaseEntity;
+import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
@@ -13,9 +16,11 @@ import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,6 +42,15 @@ public class DeliveryRedisService {
     private final RedisMessageListenerContainer redisContainer;
     private final SimpMessagingTemplate messagingTemplate;
     private final GenericJackson2JsonRedisSerializer jsonRedisSerializer;
+    private final DeliveryVisibility visibility;
+    private final PurchaseRepository purchaseRepository;
+
+    // STOMP destinations: admins get the full feed, guests the anonymized one,
+    // each participant gets their own deliveries on /user/queue/deliveries
+    public static final String ADMIN_TOPIC = "/topic/admin/deliveries";
+    public static final String PUBLIC_TOPIC = "/topic/deliveries.public";
+    public static final String USER_QUEUE = "/queue/deliveries";
+    private static final double FALLBACK_DURATION_SECONDS = 45;
 
     private static final String ACTIVE_DELIVERIES_KEY = "active:deliveries";
     private static final String DELIVERY_PREFIX = "delivery:";
@@ -136,7 +150,7 @@ public class DeliveryRedisService {
             return Collections.emptyList();
         }
 
-        log.info("🚚 [RedisDeliveries] Obteniendo {} deliveries activas desde Redis", deliveryIds.size());
+        log.debug("🚚 [RedisDeliveries] Obteniendo {} deliveries activas desde Redis", deliveryIds.size());
         List<DeliveryDTO> deliveries = new ArrayList<>();
         List<String> orphanedIds = new ArrayList<>();
         
@@ -168,8 +182,35 @@ public class DeliveryRedisService {
             }
         }
 
-        log.info("🚚 [RedisDeliveries] ✓ {} deliveries activas válidas retrieved", deliveries.size());
+        log.debug("🚚 [RedisDeliveries] ✓ {} deliveries activas válidas retrieved", deliveries.size());
         return deliveries;
+    }
+
+    // Completes deliveries whose simulated travel time has run out and marks the purchase delivered.
+    @Scheduled(fixedDelay = 5000)
+    public void completeExpiredDeliveries() {
+        LocalDateTime now = LocalDateTime.now();
+        for (DeliveryDTO delivery : getActiveDeliveries()) {
+            if (delivery.getStartTime() == null) continue;
+            long durationMs = (long) (durationSeconds(delivery.getRoute()) * 1000);
+            if (delivery.getStartTime().plus(Duration.ofMillis(durationMs)).isAfter(now)) continue;
+            completeDelivery(delivery.getDeliveryId());
+            if (delivery.getPurchaseId() != null) {
+                purchaseRepository.findById(delivery.getPurchaseId()).ifPresent(purchase -> {
+                    purchase.setStatus(PurchaseEntity.PurchaseStatus.DELIVERED);
+                    purchaseRepository.save(purchase);
+                });
+            }
+        }
+    }
+
+    // same fallback order as the map animation: simulated, then real, then 45s
+    static double durationSeconds(RouteDTO route) {
+        if (route == null || route.getMetrics() == null) return FALLBACK_DURATION_SECONDS;
+        RouteDTO.RouteMetrics m = route.getMetrics();
+        if (m.getSimulatedDurationSeconds() > 0) return m.getSimulatedDurationSeconds();
+        if (m.getTotalDurationSeconds() > 0) return m.getTotalDurationSeconds();
+        return FALLBACK_DURATION_SECONDS;
     }
 
     // gets una delivery por su ID
@@ -300,8 +341,11 @@ public class DeliveryRedisService {
                             return;
                         }
                         
-                        // send a all los customers suscritos a deliveries
-                        messagingTemplate.convertAndSend("/topic/deliveries", update);
+                        messagingTemplate.convertAndSend(ADMIN_TOPIC, update);
+                        messagingTemplate.convertAndSend(PUBLIC_TOPIC, visibility.anonymize(update));
+                        for (String username : visibility.participants(update)) {
+                            messagingTemplate.convertAndSendToUser(username, USER_QUEUE, update);
+                        }
                         log.debug("🚚 [WebSocket] Actualización enviada a /topic/deliveries - eventType: {}, deliveryId: {}", 
                                 update.getEventType(), update.getDeliveryId());
                     } catch (Exception e) {

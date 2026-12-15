@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { LeafletMapComponent } from '../../../shared/components/map/leaflet-map/leaflet-map.component';
-import { PoiDetectorDirective } from '../../../shared/components/map/leaflet-map/poi-detector.directive';
+import { MapComponent } from '../../../shared/components/map/maplibre/map.component';
+import { PoiDetectorDirective } from '../../../shared/components/map/maplibre/poi-detector.directive';
 import { PoiDetailsComponent } from '../../../shared/components/map/poi-details/poi-details.component';
 import { PoiResult } from '../../../features/map/services/poi-detection.service';
 import { Business, BusinessApiService } from '../../../core/services/api/business-api.service';
@@ -78,7 +78,7 @@ type TabId = 'products' | 'suppliers' | 'settings';
     HlmCardImports,
     HlmButtonImports,
     HlmDialogImports,
-    LeafletMapComponent,
+    MapComponent,
     PoiDetectorDirective,
     PoiDetailsComponent,
     ProductsOnSaleTabComponent,
@@ -158,9 +158,9 @@ type TabId = 'products' | 'suppliers' | 'settings';
             <h3 hlmDialogTitle>{{ t('store.enable.title') }}</h3>
           </hlm-dialog-header>
           <div class="h-72 w-full min-w-72 overflow-hidden rounded-lg border border-border sm:w-[32rem]">
-            <app-leaflet-map (mapReady)="onMapReady($event)">
+            <app-map>
               <div appPoiDetector (poiDetected)="onPoiDetected($event)" (poiDismissed)="onPoiDismissed()"></div>
-            </app-leaflet-map>
+            </app-map>
           </div>
           @if (selectedPoi(); as poi) {
             <div class="mt-3 flex justify-center">
@@ -201,7 +201,6 @@ export class MyStoreComponent {
   );
 
   private readonly businessApi = inject(BusinessApiService);
-  private readonly poiDetector = viewChild(PoiDetectorDirective);
 
   constructor() {
     effect(() => {
@@ -223,10 +222,6 @@ export class MyStoreComponent {
   protected closePicker(): void {
     this.pickerOpen.set(false);
     this.selectedPoi.set(null);
-  }
-
-  protected onMapReady(map: any): void {
-    this.poiDetector()?.init(map);
   }
 
   protected onPoiDetected(poi: PoiResult): void {

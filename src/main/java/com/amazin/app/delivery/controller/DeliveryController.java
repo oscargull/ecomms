@@ -4,12 +4,14 @@ import com.amazin.app.delivery.dto.RouteDTO;
 import com.amazin.app.delivery.dto.DeliveryDTO;
 import com.amazin.app.delivery.dto.RankRoutesResponseDTO;
 import com.amazin.app.delivery.service.DeliveryRedisService;
+import com.amazin.app.delivery.service.DeliveryVisibility;
 import com.amazin.app.delivery.service.RoutesService;
 import com.amazin.app.transaction.purchase.repository.PurchaseRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +36,7 @@ public class DeliveryController {
     private final RoutesService routesService;
     private final DeliveryRedisService deliveryRedisService;
     private final PurchaseRepository purchaseRepository;
+    private final DeliveryVisibility deliveryVisibility;
 
     @PostMapping("/purchases/{purchaseId}/plan")
     public ResponseEntity<RouteDTO> planRoute(@PathVariable Long purchaseId) {
@@ -58,8 +61,8 @@ public class DeliveryController {
     // ========== Endpoints Redis ==========
 
     @GetMapping("/redis/active")
-    public ResponseEntity<List<DeliveryDTO>> getActiveDeliveriesRedis() {
-        return ResponseEntity.ok(deliveryRedisService.getActiveDeliveries());
+    public ResponseEntity<List<DeliveryDTO>> getActiveDeliveriesRedis(Authentication auth) {
+        return ResponseEntity.ok(deliveryVisibility.visibleTo(auth, deliveryRedisService.getActiveDeliveries()));
     }
 
     @PostMapping("/redis/start")

@@ -8,14 +8,18 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Component
 public class JwtUtils {
@@ -52,6 +56,17 @@ public class JwtUtils {
             key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         }
         return key;
+    }
+
+    // Builds the Spring Security authentication (subject = username, "roles" claim = authorities).
+    // Shared by the HTTP filter and the STOMP CONNECT interceptor. Throws JwtException on a bad token.
+    public UsernamePasswordAuthenticationToken toAuthentication(String token) {
+        Claims claims = getPayloadJwt(token);
+        Object roles = claims.get("roles");
+        List<SimpleGrantedAuthority> authorities = roles == null || roles.toString().isEmpty()
+                ? List.of()
+                : Stream.of(roles.toString().split(",")).map(String::trim).map(SimpleGrantedAuthority::new).toList();
+        return new UsernamePasswordAuthenticationToken(claims.getSubject(), null, authorities);
     }
 
     public Claims getPayloadJwt(String token) {
