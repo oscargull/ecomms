@@ -50,6 +50,12 @@ public class BusinessInventoryEntity {
     @Column(name = "update_date")
     private LocalDateTime updateDate;
 
+    /** What a customer pays today: offer price, else the store's price, else the catalog's. */
+    public BigDecimal currentPrice() {
+        if (onOffer && discountedPrice != null) return discountedPrice;
+        return salePrice != null ? salePrice : product.getPrice();
+    }
+
 
 }
 

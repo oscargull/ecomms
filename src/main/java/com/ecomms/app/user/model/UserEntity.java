@@ -1,5 +1,6 @@
 package com.ecomms.app.user.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -26,6 +27,7 @@ public class UserEntity {
     @Size(min = 5, max = 20, message = "El name de user solo puede tener entre 2 y 20 caracteres")
     private String username;
     
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // the hash never goes out in a response
     @Column(name="password")
     @NotNull(message = "La contraseña no puede ser nula")
     @Size(min = 6, max = 255, message = "La contraseña solo puede tener entre  y 255 caracteres.")

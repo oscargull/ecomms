@@ -43,7 +43,10 @@ public class BusinessStatisticsService {
             PurchaseEntity purchase = item.getPurchase();
             if (purchase == null) continue;
 
-            uniqueOrders.add(purchase.getPurchaseId());
+            // one count per order, not per line
+            String status = purchase.getStatus() != null ? purchase.getStatus().name() : "PENDING";
+            if (uniqueOrders.add(purchase.getPurchaseId())) ordersByStatus.merge(status, 1L, Long::sum);
+            if (purchase.getStatus() == PurchaseEntity.PurchaseStatus.CANCELLED) continue; // not a sale
 
             BigDecimal subtotal = item.getSubtotal() != null
                     ? item.getSubtotal()
@@ -55,9 +58,6 @@ public class BusinessStatisticsService {
             if (purchase.getPurchaseDate() != null && purchase.getPurchaseDate().isAfter(hace30Dias)) {
                 salesLast30Days = salesLast30Days.add(subtotal);
             }
-
-            String status = purchase.getStatus() != null ? purchase.getStatus().name() : "PENDING";
-            ordersByStatus.merge(status, 1L, Long::sum);
 
             if (item.getProduct() != null) {
                 Long productId = item.getProduct().getProductId();

@@ -1,5 +1,6 @@
 package com.ecomms.app.delivery.controller;
 
+import com.ecomms.app.common.security.BusinessOwnershipGuard;
 import com.ecomms.app.delivery.dto.RouteDTO;
 import com.ecomms.app.delivery.dto.DeliveryDTO;
 import com.ecomms.app.delivery.dto.RankRoutesResponseDTO;
@@ -37,15 +38,18 @@ public class DeliveryController {
     private final DeliveryRedisService deliveryRedisService;
     private final PurchaseRepository purchaseRepository;
     private final DeliveryVisibility deliveryVisibility;
+    private final BusinessOwnershipGuard ownershipGuard;
 
     @PostMapping("/purchases/{purchaseId}/plan")
     public ResponseEntity<RouteDTO> planRoute(@PathVariable Long purchaseId) {
+        ownershipGuard.requirePurchaseParticipant(purchaseId);
         RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
         return ResponseEntity.ok(route);
     }
 
     @GetMapping("/purchases/{purchaseId}/route")
     public ResponseEntity<RouteDTO> getLatestRoute(@PathVariable Long purchaseId) {
+        ownershipGuard.requirePurchaseParticipant(purchaseId);
         return routesService.getLatestRoute(purchaseId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -53,6 +57,7 @@ public class DeliveryController {
 
     @PostMapping("/purchases/{purchaseId}/simulate")
     public ResponseEntity<RouteDTO> planAndSimulate(@PathVariable Long purchaseId) {
+        ownershipGuard.requirePurchaseParticipant(purchaseId);
         RouteDTO route = routesService.calculateOptimalRoute(purchaseId);
         log.info("Route calculada para purchase {}", purchaseId);
         return ResponseEntity.accepted().body(route);
@@ -110,9 +115,9 @@ public class DeliveryController {
     }
 
     @GetMapping("/redis/{deliveryId}")
-    public ResponseEntity<DeliveryDTO> getDelivery(@PathVariable String deliveryId) {
+    public ResponseEntity<DeliveryDTO> getDelivery(@PathVariable String deliveryId, Authentication auth) {
         DeliveryDTO delivery = deliveryRedisService.getDelivery(deliveryId);
-        return delivery != null 
+        return delivery != null && !deliveryVisibility.visibleTo(auth, List.of(delivery)).isEmpty()
             ? ResponseEntity.ok(delivery) 
             : ResponseEntity.notFound().build();
     }
@@ -125,6 +130,7 @@ public class DeliveryController {
     public ResponseEntity<RankRoutesResponseDTO> getRankedRoutes(
             @PathVariable Long purchaseId,
             @RequestParam(required = false, defaultValue = "3") Integer topK) {
+        ownershipGuard.requirePurchaseParticipant(purchaseId);
         log.info("Obteniendo routes rankeadas para purchase {}", purchaseId);
         RankRoutesResponseDTO rankedRoutes = routesService.getRankedRoutes(purchaseId, topK);
         return ResponseEntity.ok(rankedRoutes);

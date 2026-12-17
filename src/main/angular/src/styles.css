@@ -188,8 +188,8 @@ app-map .maplibregl-popup-tip {
 app-map .store-marker {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 2px solid #0b0b0b;
   background: #eceae4;
@@ -200,6 +200,6 @@ app-map .store-marker:focus-visible {
   background: var(--signal);
 }
 app-map .store-marker img {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
 }

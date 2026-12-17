@@ -92,6 +92,7 @@ public class BusinessController {
     @GetMapping(value = "/nearby/customer/{customerId}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<BusinessDTO>> getBusinessesNearCustomer(@PathVariable Long customerId,
                                                                       @RequestParam(defaultValue = "5") Double radioKm) {
+        ownershipGuard.requireCustomer(customerId); // the distances give away where the customer lives
         log.info("GET /businesses/nearby/customer/{} - Buscando businesses nearbys para customer {} con radio {} km", 
                  customerId, customerId, radioKm);
         try {

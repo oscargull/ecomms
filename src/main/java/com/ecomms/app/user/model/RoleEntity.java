@@ -1,5 +1,6 @@
 package com.ecomms.app.user.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,7 @@ public class RoleEntity/* implements GrantedAuthority */{
     @Column(name="name")
     private String name;
 
+    @JsonIgnore // otherwise any user in a response drags along everyone with the same role
     @ManyToMany(mappedBy = "roles")
     private Set<UserEntity> users = new LinkedHashSet<>();
 

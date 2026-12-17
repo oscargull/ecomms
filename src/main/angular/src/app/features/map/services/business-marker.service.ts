@@ -11,21 +11,23 @@ export const ZAMORA_BOUNDS = {
 
 export const ZAMORA_CENTER: [number, number] = [41.506, -5.74];
 
-/** Business type → icon path mapping */
-const ICON_MAP: Record<string, string> = {
-  amenity_restaurant: '/building_icons/amenity_restaurant.png',
-  amenity_cafe: '/building_icons/amenity_cafe.png',
-  amenity_bar: '/building_icons/amenity_bar.png',
-  amenity_fast_food: '/building_icons/amenity_fast_food.png',
-  amenity_pharmacy: '/building_icons/amenity_pharmacy.png',
-  shop_supermarket: '/building_icons/shop_supermarket.png',
-  shop_convenience: '/building_icons/shop_convenience.png',
-  shop_bakery: '/building_icons/shop_bakery.png',
-  shop_butcher: '/building_icons/shop_butcher.png',
-  shop_greengrocer: '/building_icons/shop_greengrocer.png',
-};
+/** Business types with their own icon in public/building_icons; the rest use other.svg. */
+const ICONS = new Set([
+  'amenity_restaurant',
+  'amenity_cafe',
+  'amenity_bar',
+  'amenity_fast_food',
+  'amenity_pharmacy',
+  'shop_supermarket',
+  'shop_convenience',
+  'shop_bakery',
+  'shop_butcher',
+  'shop_greengrocer',
+  'shop_seafood',
+  'shop_alcohol',
+]);
 
 export function getNegocioIconPath(tipo: string | null | undefined): string {
-  if (!tipo) return '/building_icons/other.png';
-  return ICON_MAP[String(tipo).toLowerCase()] || '/building_icons/other.png';
+  const type = String(tipo).toLowerCase();
+  return `/building_icons/${ICONS.has(type) ? type : 'other'}.svg`;
 }

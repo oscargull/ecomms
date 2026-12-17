@@ -16,6 +16,7 @@ public class UserDTO {
     @JsonProperty("username")
     private String username;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String name;
     private String email;

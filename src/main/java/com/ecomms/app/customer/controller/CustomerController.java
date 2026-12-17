@@ -1,5 +1,6 @@
 package com.ecomms.app.customer.controller;
 
+import com.ecomms.app.common.security.BusinessOwnershipGuard;
 import com.ecomms.app.customer.model.CustomerDTO;
 import com.ecomms.app.customer.model.CustomerEntity;
 import com.ecomms.app.customer.model.CustomerMapper;
@@ -31,6 +32,7 @@ public class CustomerController {
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
     private final ProductMapper productMapper;
+    private final BusinessOwnershipGuard ownershipGuard;
 
     // gets el name de user del Authentication actual
     // reutilizado en múltiples méall para evitar duplicación
@@ -118,6 +120,7 @@ public class CustomerController {
     public ResponseEntity<?> updateCustomerLocation(
             @PathVariable Long id,
             @Valid @RequestBody LocationDTO locationDTO) {
+        ownershipGuard.requireCustomer(id);
         try {
             CustomerDTO updated = customerService.updateCustomerLocation(id, locationDTO);
             return ResponseEntity.ok(Map.of(

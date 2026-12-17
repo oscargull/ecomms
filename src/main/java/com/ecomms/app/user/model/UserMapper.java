@@ -13,7 +13,6 @@ public class UserMapper {
         UserDTO dto = new UserDTO();
         dto.setUserId(entity.getUser_id());
         dto.setUsername(entity.getUsername());
-        dto.setPassword(entity.getPassword());
         dto.setName(entity.getName());
         dto.setEmail(entity.getEmail());
         dto.setActive(entity.getActive());

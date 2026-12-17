@@ -38,7 +38,6 @@ export class BusinessMarkersComponent {
         const lng = Number(business.longitude ?? business.location?.longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
 
-        // ponytail: PNG category icons inside a paper tile until the SVG set lands.
         const icon = document.createElement('button');
         icon.type = 'button';
         icon.className = 'store-marker';

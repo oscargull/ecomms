@@ -4,9 +4,10 @@ import com.ecomms.app.customer.model.CustomerEntity;
 import com.ecomms.app.customer.repository.CustomerRepository;
 import com.ecomms.app.business.model.BusinessEntity;
 import com.ecomms.app.business.service.BusinessService;
+import com.ecomms.app.business.model.BusinessInventoryEntity;
 import com.ecomms.app.business.repository.BusinessInventoryRepository;
+import com.ecomms.app.common.security.BusinessOwnershipGuard;
 import com.ecomms.app.product.model.ProductEntity;
-import com.ecomms.app.product.model.ProductCategory;
 import com.ecomms.app.product.repository.ProductRepository;
 import com.ecomms.app.location.model.LocationEntity;
 import com.ecomms.app.location.service.GeoService;
@@ -15,9 +16,11 @@ import com.ecomms.app.transaction.purchase.dto.CheckoutRequest;
 import com.ecomms.app.transaction.purchase.dto.PurchaseDeliverySummaryDTO;
 import com.ecomms.app.transaction.purchase.dto.PurchaseItemApprovalRequest;
 import com.ecomms.app.transaction.purchase.model.PurchaseEntity;
+import com.ecomms.app.transaction.purchase.model.PurchaseDTO;
 import com.ecomms.app.transaction.purchase.model.PurchaseItemDTO;
 import com.ecomms.app.transaction.purchase.model.PurchaseItemEntity;
 import com.ecomms.app.transaction.purchase.model.PurchaseItemMapper;
+import com.ecomms.app.transaction.purchase.model.PurchaseMapper;
 import com.ecomms.app.transaction.purchase.repository.PurchaseItemRepository;
 import com.ecomms.app.transaction.purchase.service.PurchaseService;
 import com.ecomms.app.transaction.invoice.model.InvoiceEntity;
@@ -84,6 +87,12 @@ public class PurchaseController {
     @Autowired
     private ToastService toastService;
 
+    @Autowired
+    private BusinessOwnershipGuard ownershipGuard;
+
+    @Autowired
+    private PurchaseMapper purchaseMapper;
+
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public List<PurchaseEntity> listPurchases() {
         return purchaseService.listPurchases();
@@ -104,6 +113,7 @@ public class PurchaseController {
      */
     @GetMapping("/{id}/summary-delivery")
     public ResponseEntity<?> getSummaryDelivery(@PathVariable Long id) {
+        ownershipGuard.requirePurchaseParticipant(id);
         try {
             PurchaseDeliverySummaryDTO summary = purchaseService.buildSummaryDelivery(id);
             return ResponseEntity.ok(summary);
@@ -136,10 +146,8 @@ public class PurchaseController {
             CustomerEntity customer = customerRepository.findByUser(user)
                     .orElseThrow(() -> new IllegalStateException("El user no tiene un perfil de customer asociado"));
 
-            List<PurchaseEntity> purchases = purchaseService.listByCustomer(customer.getCustomerId());
-
-            // Se devuelve la entity completa por simplicidad. Si se necesitara,
-            // se podría create un DTO específico para exponer sólo los campos de UI.
+            List<PurchaseDTO> purchases = purchaseService.listByCustomer(customer.getCustomerId())
+                    .stream().map(purchaseMapper::toDTO).toList();
             return ResponseEntity.ok(purchases);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -277,15 +285,14 @@ public class PurchaseController {
                         .orElseThrow(() -> new IllegalArgumentException("Business no found con id: " + businessId));
                 businessesById.putIfAbsent(businessId, business);
 
-                if (!businessInventoryRepository.existsByBusinessAndProduct(business, product)) {
+                BusinessInventoryEntity inventory = businessInventoryRepository.findByBusinessAndProduct(business, product);
+                if (inventory == null) {
                     throw new IllegalArgumentException(
                             String.format("El product %s no está available en la store seleccionada", product.getTitle()));
                 }
 
                 Integer quantity = itemRequest.getQuantity() != null ? itemRequest.getQuantity() : 1;
-                BigDecimal unitPrice = itemRequest.getUnitPrice() != null
-                        ? itemRequest.getUnitPrice()
-                        : (product.getPrice() != null ? product.getPrice() : BigDecimal.ZERO);
+                BigDecimal unitPrice = inventory.currentPrice();
                 BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
 
                 total = total.add(subtotal);
@@ -402,6 +409,7 @@ public class PurchaseController {
     public ResponseEntity<List<PurchaseItemDTO>> listItemsByBusiness(
             @PathVariable Long businessId,
             @RequestParam(name = "onlyPending", defaultValue = "true") boolean onlyPending) {
+        ownershipGuard.requireBusinessOwner(businessId);
         List<PurchaseItemEntity> items = onlyPending
                 ? purchaseItemRepository.findByBusiness_BusinessIdAndApprovedFalse(businessId)
                 : purchaseItemRepository.findByBusiness_BusinessId(businessId);
@@ -417,6 +425,7 @@ public class PurchaseController {
         
         PurchaseItemEntity item = purchaseItemRepository.findById(itemId)
                 .orElseThrow(() -> new IllegalArgumentException("Item no found"));
+        ownershipGuard.requireBusinessOwner(item.getBusiness().getBusinessId());
 
         boolean approved = request == null || request.getApproved() == null ? true : request.getApproved();
         item.setApproved(approved);
@@ -471,29 +480,6 @@ public class PurchaseController {
                 return existing.orElseThrow();
             }
         }
-        //TODO IMPORTANTE aqui me quedé
-        ProductEntity newProduct = productRepository.save(buildProductFromRequest(itemRequest));
-        return newProduct;
+        throw new IllegalArgumentException("Product not found");
     }
-
-    private ProductEntity buildProductFromRequest(CheckoutItemRequest itemRequest) {
-        ProductEntity product = new ProductEntity();
-        product.setTitle(itemRequest.getTitle());
-        product.setPrice(itemRequest.getUnitPrice());
-        product.setDescription(itemRequest.getDescription());
-        product.setCategory(ProductCategory.fromKey(itemRequest.getCategory()));
-        product.setImageUrl(itemRequest.getImageUrl());
-        product.setBrand(itemRequest.getBrand());
-        product.setBasePrice(itemRequest.getBasePrice());
-        product.setCode(itemRequest.getCode());
-        //product.setQuantity(itemRequest.getQuantity().toString());
-        return product;
-    }
-
-   /* private String generateProductCode(CheckoutItemRequest itemRequest) {
-        if (itemRequest.getCode() != null && !itemRequest.getCode().isBlank()) {
-            return itemRequest.getCode();
-        }
-        return "CHK-" + UUID.randomUUID();
-    }*/
 }

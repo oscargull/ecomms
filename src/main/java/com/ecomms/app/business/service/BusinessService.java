@@ -172,71 +172,31 @@ public class BusinessService implements BusinessServiceInterface {
         if (business == null) {
             throw new IllegalArgumentException("El business es obligatorio para complete el setup.");
         }
-        UserEntity existingUser = business.getUser();
-        if (existingUser == null) {
-            // Comment en español: si el business no tiene user asociado, lo creamos en base al SetupRequest.
-            userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
-                throw new IllegalArgumentException("El name de user ya está en uso.");
-            });
-
-            if (StringUtils.hasText(request.getEmail())) {
-                String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
-                userRepository.findByEmail(normalizedEmail).ifPresent(existing -> {
-                    throw new IllegalArgumentException("El email ya está en uso.");
-                });
-            }
-
-            UserEntity newUser = new UserEntity();
-            newUser.setUsername(request.getUsername());
-            newUser.setPassword(passwordEncoder.encode(request.getPassword()));
-            newUser.setActive(Boolean.TRUE);
-
-            if (StringUtils.hasText(request.getName())) {
-                newUser.setName(request.getName());
-            }
-            if (StringUtils.hasText(request.getEmail())) {
-                newUser.setEmail(request.getEmail().trim().toLowerCase(Locale.ROOT));
-            }
-
-            newUser.setRoles(resolveUserRoles());
-
-            existingUser = userRepository.save(newUser);
-            customerService.createCustomerFromUser(existingUser);
-            business.setUser(existingUser);
-            repository.save(business);
+        // Public endpoint: never touch the account of a store that already has an owner.
+        if (business.getUser() != null) {
+            throw new IllegalStateException("El business ya tiene un propietario.");
         }
 
-        final UserEntity user = existingUser;
-        if (!user.getUsername().equalsIgnoreCase(request.getUsername())) {
-            userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
-                if (existing.getUser_id() != user.getUser_id()) {
-                    throw new IllegalArgumentException("El name de user ya está en uso.");
-                }
-            });
-            user.setUsername(request.getUsername());
-        }
+        userRepository.findByUsername(request.getUsername()).ifPresent(existing -> {
+            throw new IllegalArgumentException("El name de user ya está en uso.");
+        });
 
-        if (StringUtils.hasText(request.getEmail())) {
-            String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
-            String currentEmail = user.getEmail() != null ? user.getEmail().toLowerCase(Locale.ROOT) : null;
-            if (currentEmail == null || !currentEmail.equals(normalizedEmail)) {
-                userRepository.findByEmail(normalizedEmail).ifPresent(existing -> {
-                    if (existing.getUser_id() != user.getUser_id()) {
-                        throw new IllegalArgumentException("El email ya está en uso.");
-                    }
-                });
-                user.setEmail(normalizedEmail);
-            }
-        }
+        UserEntity user = new UserEntity();
+        user.setUsername(request.getUsername());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setActive(Boolean.TRUE);
+        user.setRoles(resolveUserRoles());
 
         if (StringUtils.hasText(request.getName())) {
             user.setName(request.getName());
         }
-
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setActive(Boolean.TRUE);
-
-        user.setRoles(resolveUserRoles());
+        if (StringUtils.hasText(request.getEmail())) {
+            String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
+            userRepository.findByEmail(email).ifPresent(existing -> {
+                throw new IllegalArgumentException("El email ya está en uso.");
+            });
+            user.setEmail(email);
+        }
 
         UserEntity saved = userRepository.save(user);
         customerService.createCustomerFromUser(saved);

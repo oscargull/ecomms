@@ -129,9 +129,13 @@ public class SecurityConfig {
 											// public for now
 								"/static/**",
 								"/assets/**",
-								"/api/businesses/**",
 								"/*.js", "/*.css", "/*.json", "/*.tsx", "/*.ts",
 								"/*.jsx", "/*.html", "/*.svg")
+						.permitAll()
+
+						// Guests may submit a store for admin approval. Other store writes need
+						// a login (falls to anyRequest) and BusinessOwnershipGuard checks the owner.
+						.requestMatchers(HttpMethod.POST, "/api/businesses/register-business")
 						.permitAll()
 
 						// Endpoints de setup de business accesibles sin autenticación (GET &
@@ -171,14 +175,15 @@ public class SecurityConfig {
 						// Delivery endpoints - GET /active is public, others require
 						// authentication
 						.requestMatchers(HttpMethod.GET, "/api/delivery/active").permitAll()
-						// Endpoint dedicado para AgentAuto - completamente público
-						.requestMatchers(HttpMethod.POST, "/api/delivery/agentauto/**")
-						.permitAll()
 						// Active deliveries: public, filtered per caller (admin all,
 						// user own, guest anonymized) in DeliveryVisibility
 						.requestMatchers(HttpMethod.GET, "/api/delivery/redis/active")
 						.permitAll()
-						.requestMatchers("/api/delivery/**").hasAnyRole("USER", "ADMIN")
+						// Reading a delivery: its customer, the stores in it and admins (checked in the controller)
+						.requestMatchers("/api/delivery/purchases/**").hasAnyRole("USER", "ADMIN")
+						.requestMatchers(HttpMethod.GET, "/api/delivery/redis/*").hasAnyRole("USER", "ADMIN")
+						// Starting or changing one by hand: back-office only
+						.requestMatchers("/api/delivery/**").hasRole("ADMIN")
 
 						// Delivery endpoints for orders (back-office)
 						.requestMatchers("/api/orders/delivery/**").hasAnyRole("USER", "ADMIN")
@@ -189,14 +194,19 @@ public class SecurityConfig {
 						.hasAnyRole("USER", "ADMIN")
 
 						// Customer/Sales endpoints
-						// Endpoints públicos para AgentAuto
-						.requestMatchers(HttpMethod.GET, "/api/purchases/businesses/**")
-						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/purchases/items/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/purchases/checkout").permitAll()
-						// Endpoints de purchase del customer (customer, user o admin)
-						.requestMatchers("/api/purchases/**", "/api/customers/**")
+						// Store items and approvals are also checked against the owner in the controller
+						.requestMatchers("/api/purchases/checkout",
+								"/api/purchases/my-purchases",
+								"/api/purchases/*/summary-delivery",
+								"/api/purchases/businesses/**",
+								"/api/purchases/items/**",
+								"/api/customers/my-customer",
+								"/api/customers/favorites/**",
+								"/api/customers/*/location",
+								"/api/businesses/nearby/customer/**")
 						.hasAnyRole("USER", "ADMIN")
+						// Any other purchase or customer record: back-office only
+						.requestMatchers("/api/purchases/**", "/api/customers/**").hasRole("ADMIN")
 
 						// Chat endpoint - público para permitir uso desde la landing (Welcome)
 						// sin login.
@@ -220,8 +230,7 @@ public class SecurityConfig {
 								"/api/businesses",
 								"/api/businesses/**",
 								"/api/businesses/pending",
-								"/api/businesses/nearby/**",
-								"/api/businesses/nearby/customer/**")
+								"/api/businesses/nearby/**")
 						.permitAll()
 
 						// All other requests require authentication

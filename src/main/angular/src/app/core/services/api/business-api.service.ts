@@ -48,6 +48,14 @@ export interface InventoryItem {
   tags?: string[];
 }
 
+export interface BusinessStats {
+  totalSales: number;
+  salesLast30Days: number;
+  totalOrders: number;
+  ordersByStatus: Record<string, number>;
+  topProducts: { productId: number; title: string; soldQuantity: number; totalRevenue: number }[];
+}
+
 export interface RegisterBusinessPayload {
   name: string;
   type: string;
@@ -99,6 +107,12 @@ export class BusinessApiService extends BaseApiService {
   getInventory(id: number): Observable<InventoryItem[]> {
     return this.http
       .get<InventoryItem[]>(`${this.baseUrl}/businesses/${id}/inventory`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  getStatistics(id: number): Observable<BusinessStats> {
+    return this.http
+      .get<BusinessStats>(`${this.baseUrl}/businesses/${id}/statistics`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 

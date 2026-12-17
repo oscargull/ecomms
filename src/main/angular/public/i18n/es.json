@@ -174,6 +174,24 @@
     "customers": "Clientes",
     "analytics": "Estadísticas",
     "addProduct": "Agregar Producto",
+    "stats": {
+      "totalSales": "Ventas totales",
+      "last30Days": "Últimos 30 días",
+      "orders": "Pedidos",
+      "averageOrder": "Pedido medio",
+      "topProducts": "Más vendidos",
+      "units": "uds.",
+      "byStatus": "Pedidos por estado",
+      "empty": "Todavía no hay ventas. Los datos aparecen con el primer pedido.",
+      "status": {
+        "PENDING": "Pendientes",
+        "CONFIRMED": "Confirmados",
+        "PREPARING": "En preparación",
+        "SHIPPED": "En camino",
+        "DELIVERED": "Entregados",
+        "CANCELLED": "Cancelados"
+      }
+    },
     "inventoryEmpty": "No hay productos en el inventario todavía.",
     "settings": {
       "title": "Ajustes de la tienda",

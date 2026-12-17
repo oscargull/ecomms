@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 // Local POI lookup for store claiming (vault dec-007). The `poi` table is owned and
-// filled by amazin-ai (`python -m geo.fetch_pois`), so it is read with plain SQL.
+// filled by ecomms-ai (`python -m geo.fetch_pois`), so it is read with plain SQL.
 @Slf4j
 @RestController
 @RequestMapping("/api/location")
@@ -48,7 +48,7 @@ public class PoiController {
                         rs.getDouble("lat"), rs.getDouble("lon"), rs.getString("tags")),
                 lat - dLat, lat + dLat, lng - dLon, lng + dLon, lat, lat, lng, lng);
         } catch (DataAccessException e) {
-            log.warn("POI lookup failed (is the poi table loaded? run `python -m geo.fetch_pois` in amazin-ai): {}", e.getMessage());
+            log.warn("POI lookup failed (is the poi table loaded? run `python -m geo.fetch_pois` in ecomms-ai): {}", e.getMessage());
             return ResponseEntity.noContent().build();
         }
         return found.isEmpty() ? ResponseEntity.noContent().build() : ResponseEntity.ok(found.get(0));

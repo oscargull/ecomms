@@ -18,6 +18,8 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import java.security.Principal;
+
 /**
  * Configuración de WebSocket para el dashboard de administración en time real y notifications toast.
  * Permite comunicación biaddressal entre el customer React y el server Spring Boot.
@@ -59,7 +61,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     /**
      * CONNECT: an optional "Authorization: Bearer <jwt>" header sets the session user,
      * so convertAndSendToUser(username, ...) reaches it. No header = guest session.
-     * SUBSCRIBE: /topic/admin/** is for admins only.
+     * SUBSCRIBE: see maySubscribe. SEND: never.
      */
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
@@ -78,14 +80,28 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         }
                     }
                 } else if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
-                    String destination = accessor.getDestination();
-                    if (destination != null && destination.startsWith("/topic/admin/")
-                            && !(accessor.getUser() instanceof Authentication auth && DeliveryVisibility.isAdmin(auth))) {
-                        throw new MessageDeliveryException("Admin topic requires ADMIN role");
+                    if (!maySubscribe(accessor.getDestination(), accessor.getUser())) {
+                        throw new MessageDeliveryException("Not allowed to subscribe to this destination");
                     }
+                } else if (StompCommand.SEND.equals(accessor.getCommand())) {
+                    // only the server publishes; otherwise anyone could put fake deliveries on everyone's map
+                    throw new MessageDeliveryException("Clients can't send messages");
                 }
                 return message;
             }
         });
+    }
+
+    /**
+     * Exact names, not prefixes: the broker takes wildcards, so "/topic/**" would also bring the admin topics.
+     */
+    static boolean maySubscribe(String destination, Principal user) {
+        if ("/topic/deliveries.public".equals(destination)) {
+            return true;
+        }
+        if (destination != null && destination.matches("/user/queue/[\\w.-]+")) {
+            return user != null;
+        }
+        return user instanceof Authentication auth && DeliveryVisibility.isAdmin(auth);
     }
 }
