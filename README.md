@@ -1,73 +1,138 @@
-# E-COMMS
+<p align="center"><img src="docs/logo.png" width="420" alt="E-COMMS"></p>
 
-**Map-based economic simulation platform.** Stores are nodes, trade routes are edges, and the admin acts as policymaker — running price shocks, delivery disruptions, and counterfactual scenarios against a simulated local economy.
+**English** · [Español](README.es.md)
 
-Started as a course e-commerce project (`locallyapp`), became a smart-local-commerce platform, and pivoted into economic simulation on top of the existing codebase. The commerce domain stays as the simulation substrate.
+A gamified ecommerce platform on a real map. Every user can buy and also run a store at a real spot in the city, and each order becomes a delivery you can watch crossing the streets. Spring Boot behind, Angular in front, and Zamora as the board.
 
-> **Status: pivot in progress.** The commerce layer is real and running; the simulation layer (scenario/shock/snapshot tables, bulk engine, counterfactual views) is being built out. See the Obsidian vault (`Amazin/AMAZIN.md`) for decision history.
+![Home: map of Zamora with the stores and four deliveries moving through the streets](docs/home.gif)
 
-## The simulation idea
+It started as a small course project, a plain online shop. The map turned out to be the interesting part, and it grew into a simulated economy underneath.
 
-Two tiers sharing one economic model package (`simcore`):
+## Status
 
-- **Live tier** — dozens to hundreds of agent-driven users acting through the real app API: WebSocket deliveries, Redis state, map animation. A showcase, not the main act.
-- **Bulk tier** — a vectorized Python engine (numpy/polars) running thousands of stores × hundreds of ticks, writing snapshot tables directly to Postgres. Gravity-model demand, price elasticity, (s,S) restock, cost-per-km trade. Counterfactual = run twice with the same seed, diff the snapshots.
-
-Build order: auth migration → scenario/shock/snapshot tables → one shock end-to-end (fuel price → delivery cost → regional prices → map heat layer) → counterfactual diff view → analytics `@Tool`s for the chatbot → forecasting (GBM) + trade-graph GNN, evaluated by "recover the planted elasticity".
-
-## Architecture
-
-### Backend — Spring Boot (`com.ecomms.app`)
-
-PostgreSQL (Supabase or local), Redis, Spring AI, Firebase. Modules:
-
-| Module | Role |
+| Part | Status |
 |---|---|
-| `business/` | stores: location (OSM-sourced), delivery radius/cost, suppliers, inventory |
-| `product/` | catalog with pgvector embedding search (OpenFoodFacts-sourced) |
-| `delivery/` | routes + WebSocket tracking (router microservice, OSRM fallback) |
-| `transaction/` | purchase and order workflows |
-| `user/`, `customer/` | accounts, favorites |
-| `notification/` | Firebase push + FCM user tokens |
-| `payments/` | payment processing (MetaMask/Ethereum stubs) |
-| `chat/`, `ai/` | chatbot + Spring AI embeddings and `@Tool`s |
-| `admin/` | platform administration, dashboard, sim endpoints |
-| `location/`, `config/`, `common/` | geo primitives, Spring config, auth (JWT), Redis, shared utils |
+| Accounts and catalog | works |
+| Stores on the map, inventory, offers and suppliers | works |
+| Live deliveries on the map | works |
+| Store analytics | works |
+| Product data from [Open Food Facts](https://world.openfoodfacts.org/) | works |
+| Semantic search and chatbot | works |
+| Cart, checkout, favorites and the store's customers | works locally; still needs a load test with many users |
+| Currency, prices for scanned products, simulated customers | not started, see [To do](#to-do) |
 
-Security model: JWT auth, two DB roles (ADMIN, USER) plus GUEST derived state; product/business browsing is public.
+![Store analytics: sales, top products and orders by status](docs/analytics.png)
 
-### Frontend — Angular (`src/main/angular/`)
+## How the backend is built
 
-The current frontend: signals-based state, route guards, feature modules, Spartan UI. Map-centric (delivery routes, trade flows) — the natural surface for simulation output like regional price heat layers.
+Spring Boot with a layered MVC design. Each domain package (`business/`, `product/`, `transaction/`, `delivery/`...) has its own `controller`, `service`, `repository`, `model` and `dto`, and a request goes through the same steps everywhere:
 
-`src/main/frontend/` is the legacy React app, kept until the Angular migration finishes, then removed.
+```mermaid
+flowchart LR
+  H[Request] --> J[JWT filter]
+  J --> S[Rules by role]
+  S --> C[Controller<br/>validates the DTO]
+  C --> G[Ownership guard]
+  G --> V[Service<br/>transaction]
+  V --> R[JPA repository]
+  R --> P[(PostgreSQL<br/>+ pgvector)]
+  V --> M[Mapper] --> D[Response DTO]
+```
 
-### Family repos
+- There are no sessions. A filter reads the JWT on every request and `SecurityConfig` decides by role which routes are open and to whom.
+- The role is not enough: `BusinessOwnershipGuard` checks that the store, order or customer in the URL belongs to you, so one user can't read or change another user's data by changing an id.
+- Controllers receive request DTOs checked with Bean Validation, and `GlobalExceptionHandler` turns a failed check into a 400 with the fields that failed.
+- Services hold the logic and the transactions. Mappers turn entities into the DTOs that go out, so the API doesn't have to follow the shape of the tables.
+- Repositories are Spring Data JPA. Product embeddings live in a pgvector column, which is what semantic search compares against.
+- Everything live goes through Redis pub/sub and STOMP over WebSocket: deliveries, notices to stores and the admin dashboard.
 
-- **`amazin-ai`** — Python side: router service (route microservice), live-sim agents (AgentAuto), and the bulk simulation engine.
-- **`amazin-app`** — Android client: Supabase login, FCM push registration, barcode scanning to add products to a store's inventory.
+## How a delivery works
 
-## Data grounding
+```mermaid
+flowchart TB
+  C[Order] --> A[Each store approves its items]
+  A --> R{Router service up?}
+  R -->|yes| M[Ranked routes]
+  R -->|no| O[OSRM]
+  M --> D[(Redis<br/>active delivery)]
+  O --> D
+  D -->|pub/sub| W[WebSocket]
+  W --> B[Map in the browser]
+```
 
-Product and price data come from real sources: OpenFoodFacts for the catalog (14 fixed category buckets) and Open Prices for price backfill — Spain catalog first, local Zamora POI data now, worldwide later. No LLM-beautified data.
+When the last store approves, the backend works out a route through all of them and stores the delivery in Redis with its start time and duration. The browser gets the whole route once and animates it on its own from those two numbers, so there is no position being sent every second. The durations are compressed: crossing the city takes between 20 and 60 seconds.
 
-## Build & run
+What arrives over the WebSocket depends on who is looking. An admin sees every delivery, a user the ones they take part in, and a guest an anonymous version.
 
-Backend (requires a `.env`):
+## Running it
 
-```bash
+You need JDK 25, Node 22, Redis and a PostgreSQL with [pgvector](https://github.com/pgvector/pgvector). Create the database and, inside it, the extension:
+
+```sql
+CREATE EXTENSION vector;
+```
+
+Then the backend. Fill in the passwords in `.env` first; it has to be a file, exporting the variables is not enough.
+
+```sh
+git clone https://github.com/oscargull/ecomms.git && cd ecomms
+cp .env.example .env
+docker compose up -d redis   # if you don't have one already
 ./mvnw spring-boot:run
-./mvnw test
-./mvnw package -DskipTests
 ```
 
-Angular frontend:
+And the frontend, at `http://localhost:4200`:
 
-```bash
+```sh
 cd src/main/angular
-npx ng serve     # dev server
-npx ng build     # production build
-npx tsc --noEmit # type-check
+npm ci
+npx ng serve
 ```
 
-External services it expects: router microservice on `:8010` (from `amazin-ai`, OSRM fallback built in) and a PostgreSQL instance (Supabase pooler or local Docker).
+The tables and the `admin` user are created on the first start. The log complains about the Firebase credentials, which are only for push notifications. The map starts without stores. You pick the place for yours in My store, but that needs the `poi` table with the shops of the city, and what fills it is the Python repo that is not public yet.
+
+Backend tests, with the database and Redis running:
+
+```sh
+./mvnw test
+```
+
+## What is where
+
+Backend, in `src/main/java/com/ecomms/app/`:
+
+| Package | What |
+|---|---|
+| `business/`, `supplier/` | stores, inventory, offers, restocking, statistics |
+| `product/` | catalog, Open Food Facts, vector search |
+| `transaction/` | customer purchases and orders to suppliers |
+| `delivery/` | routes, active deliveries and who can see them |
+| `user/`, `customer/`, `common/` | accounts, JWT, who owns which store |
+| `chat/`, `ai/` | chatbot and embeddings |
+| `notification/` | push through Firebase |
+
+Frontend, in `src/main/angular/src/app/`:
+
+| Path | What |
+|---|---|
+| `features/` | one folder per page |
+| `shared/components/map/maplibre/` | the map: style, store markers and the delivery layer |
+| `core/` | API clients, session, cart and the WebSocket |
+
+The scanner is a separate Android app, [ecomms-app](https://github.com/oscargull/ecomms-app). The route service and the simulation are in Python, in a repo that is not public yet.
+
+## To do
+
+The idea for the game side: scan a real product, it lands in your store with a price, you sell it, and with what you earn you open another kind of store somewhere else.
+
+1. Fictional currency, with every movement recorded
+2. A price for what you scan: today it only adds the unit
+3. Simulated customers, so there is something going on with few players
+4. Buying new kinds of store
+5. Trading between users
+
+And before that, a load test with many users at once, and frontend tests, where today there is only the one from the Angular template and it fails.
+
+## Built with
+
+Spring Boot, PostgreSQL, Redis, Angular, [Spartan UI](https://www.spartan.ng/) and [MapLibre](https://maplibre.org/). Map by [OpenFreeMap](https://openfreemap.org/), data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, routes by [OSRM](https://project-osrm.org/).
