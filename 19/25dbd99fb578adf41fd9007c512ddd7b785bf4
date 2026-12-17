@@ -1,0 +1,30 @@
+README.md
+  s_b1e7d9fb77de20::t_eee6547e1ab135 81
+  s_3d29ce70929541::t_2dd5f2da3b5de8 1,3,5,7,9,11,13,15-40,42,44,46,48,50-52,54,56-61,63,65-69,71,73,75-77,79,83-91,93,95-115,117
+README.es.md
+  s_3d29ce70929541::t_fe8174cc1c0bd0 1-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1925dbd99fb578adf41fd9007c512ddd7b785bf4",
+  "prompts": {},
+  "sessions": {
+    "s_3d29ce70929541": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3a9e1b8d-ff07-4544-b992-229f2d37577c",
+        "model": "unknown"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    },
+    "s_b1e7d9fb77de20": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "45ef6795-d157-41ff-99e2-2116bfbb0b50",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "oscargull <oscar@gullon.org>"
+    }
+  }
+}
